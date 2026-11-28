@@ -29,7 +29,7 @@ describe('ship rules text', () => {
   });
 
   it('reads the V0.8 crate tables, equal neighbours joined (§8.1)', () => {
-    expect(crateText(RULES_V08, 'standard')).toBe('1→沉、2～3→掉 2、4～5→掉 1、6→全到');
+    expect(crateText(RULES_V08, 'standard')).toBe('1→沉、2→掉 2、3～4→掉 1、5～6→全到');
     expect(crateText(RULES_V08, 'gambler')).toBe('1～4→沉、5→全到 ×1.5、6→全到 ×2.5');
     expect(crateText(RULES_V08, 'freighter')).toBe('1～3→掉 3、4～5→掉 2、6→掉 1');
     expect(crateText(RULES_V08, 'breaker')).toBe('1→沉、2～4→掉 2、5→掉 1、6→全到、7→全到 ×1.5、8→全到 ×2、9 以上→全到 ×2.5');

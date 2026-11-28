@@ -210,7 +210,7 @@ describe('ship cards (V0.8 prototype crate tables)', () => {
   it('gives the crates lost at each final value instead of a share', async () => {
     const context = await v08();
     const standard = card(context, 'standard');
-    expect(standard.curve.map((r) => (r.sinks ? 'sink' : r.lose))).toEqual(['sink', 2, 2, 1, 1, 0]);
+    expect(standard.curve.map((r) => (r.sinks ? 'sink' : r.lose))).toEqual(['sink', 2, 1, 1, 0, 0]);
     expect(standard.curve.every((r) => r.sinks || r.percent === 100)).toBe(true);
     expect(standard.sinkPercent).toBe(17);
     expect(card(context, 'freighter').curve.map((r) => r.lose)).toEqual([3, 3, 3, 2, 2, 1]);
@@ -229,7 +229,7 @@ describe('ship cards (V0.8 prototype crate tables)', () => {
 
   it('counts the repairyard of the player', async () => {
     const standard = card(await v08({ facility: 'repairyard' }), 'standard');
-    expect(standard.curve.map((r) => (r.sinks ? 'sink' : r.lose))).toEqual(['sink', 1, 1, 1, 1, 0]);
+    expect(standard.curve.map((r) => (r.sinks ? 'sink' : r.lose))).toEqual(['sink', 1, 0, 1, 0, 0]);
   });
   it('sinks every final value below the raise minimum once the raise is declared, and only on the gambler', async () => {
     const context = await v08();
@@ -241,6 +241,6 @@ describe('ship cards (V0.8 prototype crate tables)', () => {
 
   it('counts a repairyard raised this round as picked', async () => {
     const standard = shipCards(await v08(), { building: 'repairyard' }).find((c) => c.id === 'standard')!;
-    expect(standard.curve.map((r) => (r.sinks ? 'sink' : r.lose))).toEqual(['sink', 1, 1, 1, 1, 0]);
+    expect(standard.curve.map((r) => (r.sinks ? 'sink' : r.lose))).toEqual(['sink', 1, 0, 1, 0, 0]);
   });
 });

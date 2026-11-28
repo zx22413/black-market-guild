@@ -108,15 +108,15 @@ describe('V0.8 prototype tide effects (rounds after 暗潮將至)', () => {
   });
 
   it('查緝潮: the arms inspection allows one crate less, stacking with 嚴查', () => {
-    const inspected = (state: MatchState, arms: number, voyageEvent: 'calm-seas' | 'black-market-rush' = 'calm-seas') =>
-      find(playRound(withDemand(state, G(0, 0, 0, 1)), { loads: { p1: G(0, 0, 0, arms) }, voyageEvent }).events, 'v08-effect')
+    const inspected = (state: MatchState, arms: number, voyageEvent: 'calm-seas' | 'black-market-rush' = 'calm-seas', demand = 1) =>
+      find(playRound(withDemand(state, G(0, 0, 0, demand)), { loads: { p1: G(0, 0, 0, arms) }, voyageEvent }).events, 'v08-effect')
         .filter((e) => e.effect === 'inspected')
         .reduce((n, e) => n + e.crates, 0);
     expect(inspected(at({ ...PHASE_TWO, tide: 'storm' }), 1)).toBe(0);
     expect(inspected(at({ ...PHASE_TWO, tide: 'inspection' }), 1)).toBe(1);
-    // Allowance 0 − 1 (嚴查) − 1 (查緝潮): two arms against a demand of one lose both.
-    expect(inspected(at({ ...PHASE_TWO, tide: 'inspection' }, G(3, 3, 1, 3)), 2, 'black-market-rush')).toBe(2);
-    expect(inspected(at({ ...PHASE_TWO, tide: 'storm' }, G(3, 3, 1, 3)), 2, 'black-market-rush')).toBe(1);
+    // Against a demand of two: allowance 2 − 1 (嚴查) − 1 (查緝潮) loses both arms; without 查緝潮 one is let through.
+    expect(inspected(at({ ...PHASE_TWO, tide: 'inspection' }, G(3, 3, 1, 3)), 2, 'black-market-rush', 2)).toBe(2);
+    expect(inspected(at({ ...PHASE_TWO, tide: 'storm' }, G(3, 3, 1, 3)), 2, 'black-market-rush', 2)).toBe(1);
   });
 
   it('崩盤潮: drops move twice as many cells, four times with 貨滿為患, none in the final market', () => {

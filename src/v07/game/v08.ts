@@ -214,6 +214,23 @@ export function byPriceDesc(rules: Rules, prices: Goods): GoodId[] {
   return [...GOODS].sort((a, b) => priceAt(rules, b, prices[b]) - priceAt(rules, a, prices[a]) || GOODS.indexOf(a) - GOODS.indexOf(b));
 }
 
+/**
+ * The crates a voyage's crate table takes off `cargo` (v08.loseCheapestFirst: cheapest current price first, else
+ * priciest first; ties in good order either way); never more than aboard.
+ */
+export function takeLost(rules: Rules, cargo: Goods, count: number, prices: Goods): Goods {
+  if (rules.v08.loseCheapestFirst !== 1) return takeHighest(rules, cargo, count, prices);
+  const order = [...GOODS].sort((a, b) => priceAt(rules, a, prices[a]) - priceAt(rules, b, prices[b]) || GOODS.indexOf(a) - GOODS.indexOf(b));
+  let left = count;
+  const taken: Record<GoodId, number> = { ...NO_GOODS };
+  for (const good of order) {
+    const n = Math.min(left, cargo[good]);
+    taken[good] = n;
+    left -= n;
+  }
+  return taken;
+}
+
 /** `count` crates taken from `cargo`, highest current price first (ties in good order); never more than aboard. */
 export function takeHighest(rules: Rules, cargo: Goods, count: number, prices: Goods): Goods {
   let left = count;

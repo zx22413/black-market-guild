@@ -46,7 +46,7 @@ const done =
   (a: Action): boolean =>
     a.type === 'invest' && (a.shipType ?? 'standard') === ship && unitsOf(a.load) > 0 && same(a.material, material) && (a.raise === true) === raise;
 
-const saved = (v.tables.standard.lose[3] ?? 0) - v.repairyard.save;
+const saved = (v.tables.standard.lose[2] ?? 0) - v.repairyard.save;
 
 export const GROWTH: TutorialScript = {
   id: 'growth',
@@ -57,10 +57,10 @@ export const GROWTH: TutorialScript = {
   seats: SEATS,
   rounds: [
     {
-      // Round 1: you build the repairyard and sail spice and arms; a 3 loses 2 crates, the repairyard saves one.
+      // Round 1: you build the repairyard and sail spice and arms; a 2 loses 2 crates, the repairyard saves one.
       demand: goods({ wood: 1, iron: 1, spice: 2, arms: 1 }),
       event: 'calm-seas',
-      rolls: { p1: 3 },
+      rolls: { p1: 2 },
       you: {
         invest: {
           demo: { material: REPAIRYARD, load: { spice: 1, arms: 1 } },
@@ -102,7 +102,7 @@ export const GROWTH: TutorialScript = {
       [F.ship('standard'), F.shipNext, F.crate('spice'), F.crate('arms'), F.materials, F.material('repairyard')],
     ),
     step(voyage(1), '少掉 1 箱', [F.beat], [
-      `你擲到 3，本來掉 ${v.tables.standard.lose[3] ?? 0} 箱，修船廠讓你只掉 ${saved} 箱。掉的是最貴的軍火，香料送到了。`,
+      `你擲到 2，本來掉 ${v.tables.standard.lose[2] ?? 0} 箱，修船廠讓你只掉 ${saved} 箱。先掉最便宜的香料，軍火送到了。`,
     ]),
 
     // ── Round 2: a ship skill ──

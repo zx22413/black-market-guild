@@ -43,7 +43,7 @@ const buildAndSail = (a: Action): boolean =>
   a.privateLoad === undefined;
 const built = (a: Action): boolean => buildAndSail(a) && a.type === 'invest' && a.material !== undefined;
 
-const stormLoss = v.tables.standard.lose[3] ?? 0;
+const stormLoss = v.tables.standard.lose[2] ?? 0;
 
 export const TIDE: TutorialScript = {
   id: 'tide',
@@ -84,10 +84,10 @@ export const TIDE: TutorialScript = {
       you: { invest: { demo: { load: { iron: 1, spice: 1, arms: 1 } }, choose: true, allow: sailing('standard') } },
     },
     {
-      // Round 4: 最後的大市集 under the storm tide; you and 凡德商行 both end on a 3.
+      // Round 4: 最後的大市集 under the storm tide; you and 凡德商行 both end on a 2.
       demand: goods({ wood: 1, iron: 1, spice: 1, arms: 1 }),
       event: 'advance',
-      rolls: { p1: 3, [BOT.vande]: 3 },
+      rolls: { p1: 2, [BOT.vande]: 2 },
       bots: { [BOT.vande]: { load: { iron: 2 } } },
       you: { invest: { demo: { load: { iron: 1, spice: 1, arms: 1 } }, choose: true, allow: sailing('standard') } },
     },
@@ -159,7 +159,7 @@ export const TIDE: TutorialScript = {
       [F.ship('standard'), F.shipNext],
     ),
     step({ kind: 'voyage', round: 4, owners: ['p1', BOT.vande] }, '押對的差別', [F.beat], [
-      `你和${vande}最終值都是 3。${vande}沒有修船廠，掉 ${stormLoss} 箱再加風暴潮 ${e.tideStormExtraLoss} 箱，2 箱鐵全沒了。`,
+      `你和${vande}最終值都是 2。${vande}沒有修船廠，掉 ${stormLoss} 箱再加風暴潮 ${e.tideStormExtraLoss} 箱，2 箱鐵全沒了。`,
       `你不怕風暴潮，修船廠還幫你少掉 ${v.repairyard.save} 箱，只掉 ${stormLoss - v.repairyard.save} 箱。`,
     ]),
     step({ kind: 'end' }, '暗潮到這裡', [F.rank], [

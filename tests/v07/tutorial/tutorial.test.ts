@@ -255,10 +255,10 @@ describe('growth: a building and a ship skill (V0.8)', () => {
   const { events, finalState } = playTutorial(GROWTH);
   const resolved = (shipId: string) => events.find((e): e is Extract<MatchEvent, { type: 'ship-resolved' }> => e.type === 'ship-resolved' && e.shipId === shipId);
 
-  it('round 1: you build the repairyard, and your 3 loses 1 crate (the arms) instead of 2', () => {
+  it('round 1: you build the repairyard, and your 2 loses 1 crate (the spice, the cheapest) instead of 2', () => {
     expect(events.find((e) => e.type === 'materials-used' && e.round === 1)).toMatchObject({ uses: [{ playerId: 'p1', material: { kind: 'build', building: 'repairyard' } }] });
-    expect(modifiers(events, 1, 'r1-p1')).toMatchObject({ final: 3 });
-    expect(resolved('r1-p1')).toMatchObject({ outcome: 'arrived', lost: { wood: 0, iron: 0, spice: 0, arms: 1 } });
+    expect(modifiers(events, 1, 'r1-p1')).toMatchObject({ final: 2 });
+    expect(resolved('r1-p1')).toMatchObject({ outcome: 'arrived', lost: { wood: 0, iron: 0, spice: 1, arms: 0 } });
   });
 
   it('round 2: you open the gambler, raise, and a 6 sells at ×4', () => {
@@ -292,9 +292,9 @@ describe('dark tide: the bet and the last market (V0.8)', () => {
     expect(events.find((e) => e.type === 'final-round')).toMatchObject({ round: 4, effect: 'final-market' });
   });
 
-  it('round 3: both 3s, the repairyard keeps yours to 1 lost crate while the rival loses all its iron', () => {
-    expect(modifiers(events, 4, 'r4-p1')).toMatchObject({ final: 3 });
-    expect(modifiers(events, 4, 'r4-p2')).toMatchObject({ final: 3 });
+  it('round 3: both 2s, the repairyard keeps yours to 1 lost crate while the rival loses all its iron', () => {
+    expect(modifiers(events, 4, 'r4-p1')).toMatchObject({ final: 2 });
+    expect(modifiers(events, 4, 'r4-p2')).toMatchObject({ final: 2 });
     const mine = resolved('r4-p1')!;
     expect(mine.outcome).toBe('arrived');
     expect(Object.values(mine.lost ?? {}).reduce((a, b) => a + b, 0)).toBe(1);

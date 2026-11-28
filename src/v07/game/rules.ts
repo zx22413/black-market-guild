@@ -345,11 +345,19 @@ export const RULES_V08: Rules = {
   v08: {
     ...V08_OFF,
     crates: 1,
+    // 2026-11-29 (user playtest): losing the priciest crate first felt bad; the cheapest goes first now.
+    loseCheapestFirst: 1,
     skills: 1,
     buildings: 1,
     // 2026-11-15 simplification: no island variants (the variant code stays, off).
     islandVariants: 0,
-    tables: { ...V08_OFF.tables, breaker: { ...V08_OFF.tables.breaker, multiplier: { ...V08_OFF.tables.breaker.multiplier, 7: 150, 8: 200, 9: 250 } } },
+    // 2026-11-29 (user playtest: the base table was too harsh): a final of 3 loses 1 crate, a 5 arrives in full
+    // (the standard and hidden ships share the base table).
+    tables: {
+      ...V08_OFF.tables,
+      standard: { ...V08_OFF.tables.standard, lose: { 1: -1, 2: 2, 3: 1, 4: 1, 5: 0, 6: 0 } },
+      hidden: { ...V08_OFF.tables.hidden, lose: { 1: -1, 2: 2, 3: 1, 4: 1, 5: 0, 6: 0 } },
+      breaker: { ...V08_OFF.tables.breaker, multiplier: { ...V08_OFF.tables.breaker.multiplier, 7: 150, 8: 200, 9: 250 } } },
     costs: {
       open: { wood: 0, iron: 2, spice: 0, arms: 0 },
       upgrade: { wood: 1, iron: 2, spice: 0, arms: 0 },

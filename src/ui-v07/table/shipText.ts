@@ -7,7 +7,7 @@ import { SHIP_TYPE_TEXT } from '../labels';
 /** How a round of ship choosing works (§8), for the top of the ships chapter. */
 export function shipRuleIntro(rules: Rules): string {
   if (cratesOn(rules)) {
-    return `每回合最多派一艘船：投資時先選船型，再從倉庫裝貨，至少 1 箱才能出航。基本載量 ${rules.capacity.base} 箱。船費出航時付，沉了不退。\n航行骰（1d6，結算前沒人看得到）加上護衛、海盜、航海事件與島嶼的修正，就是最終值。最終值對照船的掉貨表，決定沉沒或掉幾箱；先掉變價前最貴的貨，掉進海裡的不算到港量。\n收入 ＝ 到港箱數 × 新價格 × 倍率。`;
+    return `每回合最多派一艘船：投資時先選船型，再從倉庫裝貨，至少 1 箱才能出航。基本載量 ${rules.capacity.base} 箱。船費出航時付，沉了不退。\n航行骰（1d6，結算前沒人看得到）加上護衛、海盜、航海事件與島嶼的修正，就是最終值。最終值對照船的掉貨表，決定沉沒或掉幾箱；先掉變價前最便宜的貨，掉進海裡的不算到港量。\n收入 ＝ 到港箱數 × 新價格 × 倍率。`;
   }
   return `每名玩家每回合最多派一艘船：投資時先選船型，再從倉庫裝貨，至少裝 1 單位才出航，基本載量 ${rules.capacity.base} 單位。船費出航時付，沉沒不退。本版沒有建築，材料只用來裝船販售。航行骰（1d6，結算前沒有人看得到）加上護衛、海盜、航海事件與島嶼的修正，就是這艘船的最終值；每艘船各有一條「最終值對應貨物價值比例」的曲線，曲線上收入為 0 就是沉沒。`;
 }
@@ -38,7 +38,7 @@ function crateCell(rules: Rules, type: ShipTypeId, final: number): string {
 }
 
 /**
- * V0.8 (§8.1): the crate table in words, equal neighbours joined: 「1→沉、2～3→掉 2、4～5→掉 1、6→全到」; an
+ * V0.8 (§8.1): the crate table in words, equal neighbours joined: 「1→沉、2→掉 2、3～4→掉 1、5～6→全到」; an
  * uncapped ship goes on to its last listed multiplier, which reads 「9 以上」.
  */
 export function crateText(rules: Rules, type: ShipTypeId): string {

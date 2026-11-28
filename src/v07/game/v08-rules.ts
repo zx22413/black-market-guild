@@ -18,6 +18,8 @@ export interface CrateTable {
 export interface V08Rules {
   /** 1 = crate-count voyages replace the percent curves (lost crates, then a multiplier). */
   readonly crates: number;
+  /** 1 = the crate table's losses go cheapest crate first (ties in good order); 0 = priciest first. */
+  readonly loseCheapestFirst: number;
   /** 1 = ship skills can be opened and upgraded with materials. */
   readonly skills: number;
   /** 1 = one building per match can be built with materials. */
@@ -246,6 +248,7 @@ export const V08_OFF: V08Rules = {
   skills: 0,
   buildings: 0,
   islandVariants: 0,
+  loseCheapestFirst: 0,
   tables: {
     standard: { lose: { 1: -1, 2: 2, 3: 2, 4: 1, 5: 1, 6: 0 }, multiplier: flat(1, 6, 100) },
     hidden: { lose: { 1: -1, 2: 2, 3: 2, 4: 1, 5: 1, 6: 0 }, multiplier: flat(1, 6, 100) },

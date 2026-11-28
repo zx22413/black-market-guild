@@ -27,6 +27,7 @@ export {
   skillLevel,
   stormShielded,
   takeHighest,
+  takeLost,
   v08On,
 } from './v08';
 export type { CrateContext, CrateTerms } from './v08';

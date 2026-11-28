@@ -7,7 +7,7 @@ import { shipDelay, shipSinks } from './rules';
 import { GOODS, type Deployment, type FinalRoundEffect, type MatchEvent, type VoyageEventId, type MatchState, type Ship, type Step, type VoyageModifier, type VoyageOutcome } from './types';
 import { activeTide, beaconShift, bossSide, darkNight, diceToRoll, eventShift, eventsOn, isLateCard, moonlessShift, islandFaded, ownShipApplies, ownShipShift, pirateModifier, publicEvents, seaFogShift, stormTideLossActs, tideShift } from './v08-events';
 import { armShips, armedShift } from './v08-armory';
-import { crateTerms, extraDieFrom, facilityOf, repairyardSaved, rerolls, skillLevel, stormShielded, takeHighest, unshieldedTerms, v08On, type CrateContext, type CrateTerms } from './v08';
+import { crateTerms, extraDieFrom, facilityOf, repairyardSaved, rerolls, skillLevel, stormShielded, takeLost, unshieldedTerms, v08On, type CrateContext, type CrateTerms } from './v08';
 
 /** §5 step 1: draws and reveals the voyage event as the round opens. */
 export function revealVoyageEvent(state: MatchState): Step {
@@ -203,7 +203,7 @@ const effect = (state: MatchState, ship: Ship, kind: 'reroll' | 'reroll-saved' |
 /** For the report only: what a voyage's terms pay for its cargo at the price before the market change (no roles, no island bonus). */
 function paidAt(state: MatchState, ship: Ship, terms: CrateTerms): number {
   if (terms.sinks) return 0;
-  const lost = takeHighest(state.rules, ship.cargo, terms.lose, state.prices);
+  const lost = takeLost(state.rules, ship.cargo, terms.lose, state.prices);
   const value = GOODS.reduce((sum, g) => sum + (ship.cargo[g] - lost[g]) * priceAt(state.rules, g, state.prices[g]), 0);
   return Math.floor((value * terms.percent) / 100);
 }
@@ -240,15 +240,15 @@ function rollSkills(state: MatchState, ship: Ship): Rolled {
 }
 
 /**
- * V0.8 prototype: the crates an arrived ship loses. With hidden.privateLoses the private crates join the pool (highest
- * price first, regular crates of a good before private ones); `privateCargo` then keeps only the private crates that arrive.
+ * V0.8 prototype: the crates an arrived ship loses. With hidden.privateLoses the private crates join the pool (in the
+ * crate table's order, regular crates of a good before private ones); `privateCargo` then keeps only the private crates that arrive.
  */
 function loseCrates(state: MatchState, ship: Ship, count: number): Pick<Ship, 'lost' | 'privateCargo'> {
   const priv = ship.privateCargo;
   if (priv === undefined || state.rules.v08.hidden.privateLoses !== 1) {
-    return { lost: takeHighest(state.rules, ship.cargo, count, state.prices), ...(priv === undefined ? {} : { privateCargo: priv }) };
+    return { lost: takeLost(state.rules, ship.cargo, count, state.prices), ...(priv === undefined ? {} : { privateCargo: priv }) };
   }
-  const pool = takeHighest(state.rules, mapGoods((g) => ship.cargo[g] + priv[g]), count, state.prices);
+  const pool = takeLost(state.rules, mapGoods((g) => ship.cargo[g] + priv[g]), count, state.prices);
   const lost = mapGoods((g) => Math.min(pool[g], ship.cargo[g]));
   return { lost, privateCargo: mapGoods((g) => priv[g] - (pool[g] - lost[g])) };
 }

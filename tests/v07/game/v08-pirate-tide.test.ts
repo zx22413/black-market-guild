@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RULES_V07, RULES_V08, priceAt, type MatchEvent, type MatchState, type V08EventsState } from '../../../src/v07/game';
+import { RULES_V07, RULES_V08, GOODS, priceAt, type MatchEvent, type MatchState, type V08EventsState } from '../../../src/v07/game';
 import { G, cash, edit, find, plain, playRound, withDemand } from './helpers';
 
 // V0.8 simulation prototype, 海盜潮 without percents (v08.events.tidePirateArrivalCrates; playtest notes §10.14):
@@ -25,15 +25,15 @@ describe('V0.8 pirate tide takes a crate', () => {
   });
 
   it('hands the priciest arriving crate to the pirate; the owner sells the rest', () => {
-    // 1 wood and 2 arms; the pirate's −1 makes a 5, which loses the priciest crate (1 arms) at sea.
+    // 1 wood and 2 arms; the pirate's −1 makes a 5, which arrives in full; the tide takes the priciest crate (1 arms).
     const { state, events } = sail(inPirateTide(G(3, 3, 1, 2)), G(1, 0, 0, 2));
-    expect(find(events, 'ship-resolved')[0]!.lost).toEqual(G(0, 0, 0, 1));
+    expect(GOODS.reduce((n, g) => n + (find(events, 'ship-resolved')[0]!.lost?.[g] ?? 0), 0)).toBe(0);
     const armsPrice = priceAt(V08, 'arms', state.prices.arms);
     expect(cash(events, 'pirate-loot', 'p2')).toBe(armsPrice);
     expect(effects(events, 'pirate-tide')).toMatchObject([{ playerId: 'p1', value: armsPrice }]);
-    // Only the wood is sold.
-    const unpirated = sail(inPirateTide(), G(1), false).events;
-    expect(cash(events, 'sale', 'p1')).toBe(cash(unpirated, 'sale', 'p1'));
+    // The owner sells everything but that crate.
+    const unpirated = sail(inPirateTide(G(3, 3, 1, 2)), G(1, 0, 0, 2), false).events;
+    expect(cash(events, 'sale', 'p1')).toBe(cash(unpirated, 'sale', 'p1') - armsPrice);
   });
 
   it('takes nothing without a pirate, and nothing from an armory owner (the tide shield)', () => {

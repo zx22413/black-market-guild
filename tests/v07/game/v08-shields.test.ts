@@ -128,8 +128,11 @@ describe('V0.8 bots and the tide shields', () => {
   const candidates = (kinds: V08EventsState['tideCandidates'], rules: Rules = V08) => at({ tideCandidates: kinds }, G(3, 3, 3, 3), rules);
 
   it('value each building’s shield after the reveal when its tide matches', () => {
+    // Only the three shields off (the bots' pirate valuation of the pre-shield rules left as it is).
+    const off = RULES_V08_PRE_SHIELDS.v08;
+    const unshielded: Rules = { ...V08, v08: { ...V08.v08, repairyard: off.repairyard, armory: off.armory, tradehouse: off.tradehouse } };
     for (const [tide, building] of [['storm', 'repairyard'], ['pirate', 'armory'], ['crash', 'tradehouse']] as const) {
-      expect(build(revealed(tide), building)).toBeGreaterThan(build(revealed(tide, RULES_V08_PRE_SHIELDS), building));
+      expect(build(revealed(tide), building)).toBeGreaterThan(build(revealed(tide, unshielded), building));
     }
   });
 

@@ -41,14 +41,14 @@ describe('V0.8 prototype: off by default', () => {
 });
 
 describe('V0.8 prototype: crate-count voyages', () => {
-  it('loses crates highest price first and sells the rest at the new price', () => {
-    // Arms 200, spice 150, wood 125: a final of 2 loses 2 crates (arms, spice); 1 wood arrives against a demand of 2 and rises to 150.
+  it('loses crates cheapest first and sells the rest at the new price', () => {
+    // Arms 200, spice 150, wood 125: a final of 2 loses 2 crates (wood, spice); 1 arms arrives against a demand of 1 and stays at 200.
     const { events } = playRound(ready(), { loads: { p1: G(1, 0, 1, 1) }, rolls: { p1: 2 } });
-    expect(resolved(events)).toMatchObject({ outcome: 'arrived', lost: G(0, 0, 1, 1) });
-    expect(find(events, 'market-settled')[0]!.arrived).toEqual(G(1));
-    expect(cash(events, 'sale', 'p1')).toBe(150);
-    // A 4 loses only the arms: wood 150 + spice (1 arrived against 2, up two cells) 200.
-    expect(cash(playRound(ready(), { loads: { p1: G(1, 0, 1, 1) }, rolls: { p1: 4 } }).events, 'sale', 'p1')).toBe(350);
+    expect(resolved(events)).toMatchObject({ outcome: 'arrived', lost: G(1, 0, 1, 0) });
+    expect(find(events, 'market-settled')[0]!.arrived).toEqual(G(0, 0, 0, 1));
+    expect(cash(events, 'sale', 'p1')).toBe(200);
+    // A 4 loses only the wood: spice (1 arrived against 2, up two cells) 200 + arms 200.
+    expect(cash(playRound(ready(), { loads: { p1: G(1, 0, 1, 1) }, rolls: { p1: 4 } }).events, 'sale', 'p1')).toBe(400);
   });
 
   it('sinks the standard ship on a 1 and never loses more crates than aboard', () => {
@@ -243,25 +243,25 @@ describe('V0.8 prototype: ship skills', () => {
     expect(resolved(events).privateCargo).toEqual(G(0, 0, 0, 1));
   });
 
-  it('loses private crates with the regular cargo, highest price first', () => {
+  it('loses private crates with the regular cargo, cheapest first', () => {
     const four = playRound(edit(ready(), 'p1', { skills: { hidden: 2 } }), {
-      loads: { p1: G(1) },
+      loads: { p1: G(0, 0, 0, 1) },
       shipTypes: { p1: 'hidden' },
-      invest: { p1: { privateLoad: G(0, 0, 0, 1) } },
+      invest: { p1: { privateLoad: G(1) } },
       rolls: { p1: 4 },
     });
-    // A 4 loses one crate: the private arms (200) before the wood (125).
+    // A 4 loses one crate: the private wood (125) before the arms (200).
     expect(resolved(four.events)).toMatchObject({ outcome: 'arrived', lost: G(0), privateCargo: G(0) });
-    expect(find(four.events, 'market-settled')[0]!.arrived).toEqual(G(1));
+    expect(find(four.events, 'market-settled')[0]!.arrived).toEqual(G(0, 0, 0, 1));
     const outside = { ...V08, v08: { ...V08.v08, hidden: { ...V08.v08.hidden, privateLoses: 0 } } };
     const kept = playRound(edit(ready(outside), 'p1', { skills: { hidden: 2 } }), {
-      loads: { p1: G(1) },
+      loads: { p1: G(0, 0, 0, 1) },
       shipTypes: { p1: 'hidden' },
-      invest: { p1: { privateLoad: G(0, 0, 0, 1) } },
+      invest: { p1: { privateLoad: G(1) } },
       rolls: { p1: 4 },
     });
-    // Without privateLoses the private arms are safe and the wood is lost instead.
-    expect(resolved(kept.events)).toMatchObject({ lost: G(1), privateCargo: G(0, 0, 0, 1) });
+    // Without privateLoses the private wood is safe and the arms are lost instead.
+    expect(resolved(kept.events)).toMatchObject({ lost: G(0, 0, 0, 1), privateCargo: G(1) });
   });
 
   it('keeps private crates out of the arrival volume when hidden.privateArrives is 0', () => {
@@ -343,7 +343,7 @@ describe('V0.8 prototype: ship skills', () => {
 describe('V0.8 prototype: buildings and island variants', () => {
   it('repairyard: a final of 2-3 loses one crate fewer (lumber island: the freighter too)', () => {
     const { events } = playRound(edit(ready(), 'p1', { facility: 'repairyard' }), { loads: { p1: G(1, 0, 1, 1) }, rolls: { p1: 2 } });
-    expect(resolved(events).lost).toEqual(G(0, 0, 0, 1));
+    expect(resolved(events).lost).toEqual(G(1));
     expect(effects(events, 'repairyard')[0]!.crates).toBe(1);
     const yard = { ...plainContext, facility: 'repairyard' } as const;
     expect(crateTerms(V08, 'standard', 4, yard).lose).toBe(1);

@@ -14,7 +14,7 @@ import {
   salvageCount,
   shipCostFor,
   skillLevel,
-  takeHighest,
+  takeLost,
   traitOf,
   type Action,
   type GoodId,
@@ -222,7 +222,7 @@ function loadOutlook(view: PlayerView, plan: Plan, load: Goods, privateLoad: Goo
       continue;
     }
     // With hidden.privateLoses the private crates join the pool the losses come from (regular crates of a good first).
-    const pool = privateLoses ? takeHighest(rules, add(load, privateLoad), terms.lose, view.prices) : takeHighest(rules, load, terms.lose, view.prices);
+    const pool = privateLoses ? takeLost(rules, add(load, privateLoad), terms.lose, view.prices) : takeLost(rules, load, terms.lose, view.prices);
     const lost: Goods = { wood: Math.min(pool.wood, load.wood), iron: Math.min(pool.iron, load.iron), spice: Math.min(pool.spice, load.spice), arms: Math.min(pool.arms, load.arms) };
     const lostHere = GOODS.reduce((sum, g) => sum + lost[g] * unit(g), 0);
     const privateLost = privateLoses ? GOODS.reduce((sum, g) => sum + (pool[g] - lost[g]) * privateUnit(g), 0) : 0;
@@ -450,7 +450,7 @@ function expectedLoot(view: PlayerView, ship: ViewShip, owner: PublicPlayer, pir
     if (terms.sinks) {
       take = (cargoValue * (halves ? normal / 2 : armory ? Math.min(normal, rules.v08.armory.lootPercent) : normal)) / 100;
     } else {
-      const lost = takeHighest(rules, cargo, terms.lose, view.prices);
+      const lost = takeLost(rules, cargo, terms.lose, view.prices);
       const gross = ((cargoValue - value(lost)) * terms.percent) / 100;
       const loot = arrivalLoot(rules, tide, normal, armory);
       // v08.events.tidePirateArrivalCrates: the tide's crates counted as their share of the cargo.

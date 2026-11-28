@@ -37,7 +37,7 @@ const FINAL_VALUE_TEXT = '出航時擲一顆骰子，加上航海事件、島嶼
 const CARGO_SHARE_TEXT = '船抵達時，船東拿到船上貨物價值的幾成：100% 是原價，超過 100% 是加成；「沉」代表貨物全損。貨值以抵達那回合的價格計。';
 
 // V0.8 prototype (rules.v08.crates, not rules): the table gives crates lost instead of a share of the cargo's value.
-const CRATE_LOSS_TEXT = '這個最終值會掉幾箱貨，先掉最貴的，剩下的照到港那回合的價格賣。「×」是加成倍率，「沉」是整船貨都沒了。';
+const CRATE_LOSS_TEXT = '這個最終值會掉幾箱貨，先掉最便宜的，剩下的照到港那回合的價格賣。「×」是加成倍率，「沉」是整船貨都沒了。';
 const times = (percent: number): string => `×${percent / 100}`;
 /** What a row of the crate table pays: 「沉」, 「全到」, 「掉 2」, with the multiplier when it is not 1. */
 export function crateRowText(row: { readonly sinks: boolean; readonly lose: number | null; readonly percent: number }): string {
