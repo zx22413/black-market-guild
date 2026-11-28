@@ -351,14 +351,9 @@ export const RULES_V08: Rules = {
     buildings: 1,
     // 2026-11-15 simplification: no island variants (the variant code stays, off).
     islandVariants: 0,
-    // 2026-11-29 (user playtest: the base table was too harsh): a final of 3 loses 1 crate, a 5 arrives in full
-    // (the standard and hidden ships share the base table).
-    tables: {
-      ...V08_OFF.tables,
-      standard: { ...V08_OFF.tables.standard, lose: { 1: -1, 2: 2, 3: 1, 4: 1, 5: 0, 6: 0 } },
-      hidden: { ...V08_OFF.tables.hidden, lose: { 1: -1, 2: 2, 3: 1, 4: 1, 5: 0, 6: 0 } },
-      // 2026-11-29: the breaker loosens too (3～5 lose 1), one crate worse than the base table only at 5.
-      breaker: { ...V08_OFF.tables.breaker, lose: { 1: -1, 2: 2, 3: 1, 4: 1, 5: 1, 6: 0 }, multiplier: { ...V08_OFF.tables.breaker.multiplier, 7: 150, 8: 200, 9: 250 } } },
+    // 2026-11-29: a looser base table (3 loses 1, 5 arrives) was tried and reverted: the freighter and the gambler
+    // fell out of use in the bot simulations; only the cheapest-first order stays.
+    tables: { ...V08_OFF.tables, breaker: { ...V08_OFF.tables.breaker, multiplier: { ...V08_OFF.tables.breaker.multiplier, 7: 150, 8: 200, 9: 250 } } },
     costs: {
       open: { wood: 0, iron: 2, spice: 0, arms: 0 },
       upgrade: { wood: 1, iron: 2, spice: 0, arms: 0 },

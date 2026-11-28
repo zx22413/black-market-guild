@@ -38,7 +38,7 @@ function crateCell(rules: Rules, type: ShipTypeId, final: number): string {
 }
 
 /**
- * V0.8 (§8.1): the crate table in words, equal neighbours joined: 「1→沉、2→掉 2、3～4→掉 1、5～6→全到」; an
+ * V0.8 (§8.1): the crate table in words, equal neighbours joined: 「1→沉、2～3→掉 2、4～5→掉 1、6→全到」; an
  * uncapped ship goes on to its last listed multiplier, which reads 「9 以上」.
  */
 export function crateText(rules: Rules, type: ShipTypeId): string {

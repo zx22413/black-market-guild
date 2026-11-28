@@ -27,7 +27,6 @@ const BANNED: readonly { readonly word: string; readonly why: string }[] = [
   { word: '查緝額度', why: '「額度再少 1」reads as a cap players never see; say 需求以內的軍火也查扣 (2026-11-29)' },
   { word: '先掉最貴', why: 'crate losses take the cheapest crate first (2026-11-29)' },
   { word: '先掉變價前最貴', why: 'crate losses take the cheapest crate first (2026-11-29)' },
-  { word: '2～3 掉 2', why: 'the base table loses 1 crate at 3 and none at 5 (2026-11-29)' },
   { word: '4 倍', why: '貨滿為患 no longer multiplies 崩盤潮’s drops; it lowers demand (2026-11-28)' },
 ];
 

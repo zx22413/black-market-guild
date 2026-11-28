@@ -114,9 +114,9 @@ describe('V0.8 prototype tide effects (rounds after 暗潮將至)', () => {
         .reduce((n, e) => n + e.crates, 0);
     expect(inspected(at({ ...PHASE_TWO, tide: 'storm' }), 1)).toBe(0);
     expect(inspected(at({ ...PHASE_TWO, tide: 'inspection' }), 1)).toBe(1);
-    // Against a demand of two: allowance 2 − 1 (嚴查) − 1 (查緝潮) loses both arms; without 查緝潮 one is let through.
+    // Against a demand of two: allowance 2 − 1 (嚴查) − 1 (查緝潮) loses both arms; without 查緝潮 (崩盤潮 moves no final) one is let through.
     expect(inspected(at({ ...PHASE_TWO, tide: 'inspection' }, G(3, 3, 1, 3)), 2, 'black-market-rush', 2)).toBe(2);
-    expect(inspected(at({ ...PHASE_TWO, tide: 'storm' }, G(3, 3, 1, 3)), 2, 'black-market-rush', 2)).toBe(1);
+    expect(inspected(at({ ...PHASE_TWO, tide: 'crash' }, G(3, 3, 1, 3)), 2, 'black-market-rush', 2)).toBe(1);
   });
 
   it('崩盤潮: drops move twice as many cells, four times with 貨滿為患, none in the final market', () => {
