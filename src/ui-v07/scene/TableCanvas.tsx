@@ -25,6 +25,7 @@ import { berthsOf } from './berth';
 import { SeaPassage } from './SeaPassage';
 import { ShipModel } from './ships/ShipModel';
 import { MarketPiece, SeatIsland, TableWarmup } from './StillParts';
+import { SkillWarmup } from './SkillWarmup';
 
 /** Where along its lane a ship rests (same as LANE_T in src/ui/scene/Ships.tsx). */
 const LANE_POINT: Readonly<Record<ShipState, number>> = { docked: 0, atSea: 0.3, sailing: 0.5, sunk: 0.5, arrived: 0.86 };
@@ -139,6 +140,8 @@ export interface TableCanvasProps {
   readonly skills?: Readonly<Record<PlayerId, readonly ShipTypeId[]>>;
   /** V0.8 prototype: a new key makes what the skill built on that ship flash and hop (the skill just went off). */
   readonly skillPulses?: ReadonlyMap<ShipId, string>;
+  /** V0.8 prototype: ship skills can be opened this match, so their models and the dock works are warmed in the background (SkillWarmup). */
+  readonly warmSkills?: boolean;
   /** What the market island shows (`marketShow`); without it the market stands open at its opening prices. */
   readonly market?: MarketShow;
 }
@@ -264,7 +267,7 @@ function sailGale(weather: VoyageEventId | null): number {
   return weather === 'storm' ? 1 : weather === 'tailwind' ? 0.6 : 0;
 }
 
-export function TableCanvas({ seats, weather, ships, camera, cameraPoints, safe, ringed, wrapShip, pins, children, onReady, onClick, onSelectShip, modelTip, onSelectIsland, dim = false, tide = null, tideRising = false, works, pulses, market, litSeats, facilities, facilityPulses, skills, skillPulses }: TableCanvasProps) {
+export function TableCanvas({ seats, weather, ships, camera, cameraPoints, safe, ringed, wrapShip, pins, children, onReady, onClick, onSelectShip, modelTip, onSelectIsland, dim = false, tide = null, tideRising = false, works, pulses, market, litSeats, facilities, facilityPulses, skills, skillPulses, warmSkills = false }: TableCanvasProps) {
   // Buildings already standing when the table appears are simply there; one raised later comes down on screen.
   const [standing] = useState(() => new Set(Object.entries(facilities ?? {}).flatMap(([id, b]) => (b ? [id] : []))));
   // The runs of the dock works whose yard has changed its ship already (the ship swaps inside the dust).
@@ -451,6 +454,12 @@ export function TableCanvas({ seats, weather, ships, camera, cameraPoints, safe,
             })}
             {children}
             <TableWarmup seatAngles={angles} onDone={onReady} />
+            {/* Its own boundary: the skills' models load after the table is up and never hold it back. */}
+            {warmSkills && (
+              <Suspense fallback={null}>
+                <SkillWarmup />
+              </Suspense>
+            )}
           </Suspense>
         </SwellProvider>
         <PinTracker pins={pins} elements={labels} />

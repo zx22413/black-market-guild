@@ -574,6 +574,7 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
         facilityPulses={resolution.facilityPulses}
         skills={skills}
         skillPulses={resolution.skillPulses}
+        warmSkills={rules.v08.skills === 1}
         ships={ships}
         cameraPoints={camera}
         {...(step?.cameraRig ? { camera: step.cameraRig(safe) } : {})}

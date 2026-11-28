@@ -16,7 +16,7 @@ import { BAY_COUNT, GLINTS, HULL_HALF_WIDTH, POLE_COUNT, glintPose, worksPose, w
 // occlusion in its vertex colours, and `<piece>-flag` meshes painted in the owner's colour. It stands in the water, so
 // it does not ride the swell with the ship. The timing is dockWorksShow.ts.
 
-const URL = `${import.meta.env.BASE_URL}models/dockworks.glb`;
+export const DOCK_WORKS_URL = `${import.meta.env.BASE_URL}models/dockworks.glb`;
 
 /** How far under the water a piece starts (scene units): the tallest pole is 5.4 high. */
 const DEPTH = 6.2;
@@ -47,7 +47,7 @@ const FOLDS: readonly (readonly [number, number, number, number])[] = [
 const AFLOAT = 0.4;
 
 function useWorksMeshes(): ReadonlyMap<string, BufferGeometry> {
-  const { scene } = useGLTF(URL);
+  const { scene } = useGLTF(DOCK_WORKS_URL);
   return useMemo(() => {
     const found = new Map<string, BufferGeometry>();
     scene.traverse((o) => {
@@ -300,4 +300,4 @@ export function DockWorks({ angle, berth = 0, type, color, mode, rate = 1, onSwa
   );
 }
 
-useGLTF.preload(URL);
+useGLTF.preload(DOCK_WORKS_URL);
