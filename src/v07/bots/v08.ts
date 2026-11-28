@@ -49,7 +49,7 @@ import {
   type TideKind,
   type VoyageEventId,
 } from '../game';
-import { OTHERS_LOAD_SHARE, tideArrivalPercent, averagePrice, currentPrice, expectedOwnModifier, expectedPrice, expectedRoundsLeft, me, othersExpectedArrivals, seizureRisk, survivingUnits } from './estimates';
+import { OTHERS_LOAD_SHARE, tideArrivalPercent, averagePrice, currentPrice, expectedOwnModifier, expectedPrice, expectedRoundsLeft, me, othersExpectedArrivals, survivingUnits } from './estimates';
 import type { Personality } from './personality';
 
 // V0.8 simulation prototype (rules.v08): the heuristic bot's invest scoring under crate-count voyages, ship skills and
@@ -183,7 +183,7 @@ function inspectionShare(view: PlayerView, arms: number): number {
 }
 
 /**
- * Expected income of a load on a ship (crates lost highest price first), the expected value sunk, and the expected value
+ * Expected income of a load on a ship (crates lost in the crate table's order), the expected value sunk, and the expected value
  * of crates lost on arrival. Private crates sell in full when the ship arrives; a protected good keeps today's price.
  */
 function loadOutlook(view: PlayerView, plan: Plan, load: Goods, privateLoad: Goods, protect: GoodId | null, cache: V08Cache) {
@@ -202,10 +202,14 @@ function loadOutlook(view: PlayerView, plan: Plan, load: Goods, privateLoad: Goo
   const kept = (g: GoodId) => (g === 'arms' ? 1 - inspected : 1);
   // v08.tradehouse.immuneCrashTide: this round's crash tide does not deepen the drop on my own crates.
   const crashShield = plan.facility === 'tradehouse' && plan.delayed !== true && crashShieldActs(rules, view.events);
+  // Customs (§9.4) names one good, any good, so each good aboard shares the chance a customs officer boards (the old
+  // flat 50 % on arms came from a guard that no longer confiscates; 2026-11-29 runs saw customs take ~3 % of arms).
+  const named = GOODS.filter((g) => load[g] > 0).length;
+  const customsRisk = secret || named === 0 ? 0 : CUSTOMS_ON_ME / named;
   const unit = (g: GoodId) => {
     const expected = priceFor(view, g, load[g], cache, crashShield);
     const price = protect === g ? Math.max(expected, currentPrice(view, g)) : expected;
-    return price * (secret ? 1 : 1 - seizureRisk(g)) * kept(g);
+    return price * (1 - customsRisk) * kept(g);
   };
   const cargoValue = GOODS.reduce((sum, g) => sum + load[g] * unit(g), 0);
   // Private crates move the price like cargo when they count as arrivals (hidden.privateArrives).
