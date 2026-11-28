@@ -357,7 +357,8 @@ export const RULES_V08: Rules = {
       ...V08_OFF.tables,
       standard: { ...V08_OFF.tables.standard, lose: { 1: -1, 2: 2, 3: 1, 4: 1, 5: 0, 6: 0 } },
       hidden: { ...V08_OFF.tables.hidden, lose: { 1: -1, 2: 2, 3: 1, 4: 1, 5: 0, 6: 0 } },
-      breaker: { ...V08_OFF.tables.breaker, multiplier: { ...V08_OFF.tables.breaker.multiplier, 7: 150, 8: 200, 9: 250 } } },
+      // 2026-11-29: the breaker loosens too (3～5 lose 1), one crate worse than the base table only at 5.
+      breaker: { ...V08_OFF.tables.breaker, lose: { 1: -1, 2: 2, 3: 1, 4: 1, 5: 1, 6: 0 }, multiplier: { ...V08_OFF.tables.breaker.multiplier, 7: 150, 8: 200, 9: 250 } } },
     costs: {
       open: { wood: 0, iron: 2, spice: 0, arms: 0 },
       upgrade: { wood: 1, iron: 2, spice: 0, arms: 0 },
