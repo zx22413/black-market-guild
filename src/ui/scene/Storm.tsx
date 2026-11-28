@@ -1,8 +1,8 @@
 import { Line } from '@react-three/drei';
-import { useMemo, useRef, useState } from 'react';
+import { useContext, useMemo, useRef, useState } from 'react';
 import { Object3D, Quaternion, Vector3, type AmbientLight, type DirectionalLight, type InstancedMesh, type Mesh, type MeshBasicMaterial } from 'three';
 import { FLASH_SECONDS, boltPath, flashLevel, nextStrikeDelay, strikePoint, type ScenePoint } from './stormMath';
-import { useLiveFrame } from './liveFrame';
+import { OffstageContext, useLiveFrame } from './liveFrame';
 
 /** Rain falls through a box over the whole table, wider than deep like the table itself. */
 const RAIN_DROPS = 380;
@@ -83,6 +83,9 @@ function Lightning({ seatAngles, onStrike }: StormProps) {
   const struckAt = useRef(-Infinity);
   const boltGroup = useRef<Object3D>(null);
   const impactRef = useRef<Mesh>(null);
+  // In the shader warm-up (never drawn) the bolt stands visible, so its line and burst get compiled too: hidden, the
+  // first bolt of the match compiled them as it struck.
+  const offstage = useContext(OffstageContext);
 
   // Each bolt is laid out (hidden) ahead of its strike, so it is already drawn on the brightest
   // first frame of the flash; the next one is laid out once the current flash has faded.
@@ -120,11 +123,11 @@ function Lightning({ seatAngles, onStrike }: StormProps) {
     <>
       <ambientLight ref={ambient} color="#dfe6ff" intensity={0} />
       <directionalLight ref={key} color="#e8eeff" position={[10, 80, -20]} intensity={0} />
-      <group ref={boltGroup} visible={false}>
+      <group ref={boltGroup} visible={offstage}>
         <Line points={bolt as [number, number, number][]} color="#b9c8ff" lineWidth={16} transparent opacity={0.3} />
         <Line points={bolt as [number, number, number][]} color="#fbfbff" lineWidth={5} />
       </group>
-      <mesh ref={impactRef} position={bolt[bolt.length - 1] as [number, number, number]} visible={false}>
+      <mesh ref={impactRef} position={bolt[bolt.length - 1] as [number, number, number]} visible={offstage}>
         <icosahedronGeometry args={[1, 0]} />
         <meshBasicMaterial color="#f4f6ff" transparent opacity={0} depthWrite={false} />
       </mesh>

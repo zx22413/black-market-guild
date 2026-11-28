@@ -59,7 +59,7 @@ SetupScreen ──SessionOptions──▶ startGameSession ──runMatch──�
 | `Islands.tsx`、`IslandBase.tsx`、`IslandModel.tsx`、`islandBaseShapes.ts` | 玩家小島（固定地基蓋資產建築）與目標島；島體為程序產生的低面數岩壁。選了有 Blender 地基的島（目前是走私港、燈塔島、香料群島、海盜灣、礦山島、船塢島、自由港、要塞島，八座都換了）時，`PlayerIsland` 的 `base` 改畫 `IslandModel`（`public/models/islands/<島>-body.glb`），不畫岩壁、草地與 Kenney 碼頭；會跟著標的物轉向的高台另外一個 GLB（自由港的房子直接站在本體的鋪石臂上，沒有高台，`base.headland: false`）。兩者與水線（`islandBaseShapes.ts`，給浪花與航線測試）都由 `scripts/blender/build-island.py -- <島>` 照 `scripts/blender/island_<島>.py` 產生（共用零件在 `island_kit.py`，設計稿用 `blockout-island.py`），水線寫在 `islandBases/<島>.ts`。 |
 | `Ships.tsx`、`Routes.tsx` | 航道（曲線虛線）；船、護衛小艇與海盜船沿航道滑行，可當部署目標點選。 |
 | `Effects.tsx` | 沉船場面（衝起後落回的水冠、兩圈有高度的低面數浪圈往外擴散、水花、殘骸旁冒出的氣泡、浮出後漂開再沉下的木桶與木箱，只在畫面上發生沉沒時播放一次）；殘骸本身的傾斜在 `Ships.tsx`。 |
-| `Storm.tsx`、`stormMath.ts` | 暴風雨事件：往左下斜打的低面數雨絲，以及每 3～9 秒一次打在桌面遠側島嶼空隙海面上的閃電（鋸齒光束、落點閃光，整個桌面跟著閃兩下）。閃電時間跟著真實時鐘走。 |
+| `Storm.tsx`、`stormMath.ts` | 暴風雨事件：往左下斜打的低面數雨絲，以及每 3～9 秒一次打在桌面遠側島嶼空隙海面上的閃電（鋸齒光束、落點閃光，整個桌面跟著閃兩下）。閃電時間跟著真實時鐘走。在著色器預熱的場景裡（`OffstageContext`）閃電一直顯示，讓它的線條與落點閃光也先編譯好，否則第一道閃電落下時會卡一下。 |
 | `Wind.tsx`、`windMath.ts` | 順風事件：Wind Waker 風格的風線，在島的台地上方往左下（與雨同向）掃過桌面；每條線從頭畫出、往前滑、再從尾巴收掉，兩端收細，帶一點 S 形擺動（不繞圈：直立的圈從桌面鏡頭看會變成 Ω 形）。 |
 | `SeaFog.tsx`、`fogMath.ts` | 海霧事件：貼著海面、平躺的柔和霧帶（霧團圖片由 canvas 即時畫出，不用外部素材），順著風向往左下慢慢漂、濃淡緩緩起伏；島的懸崖、碼頭和船會從霧裡冒出來。漂出桌面的霧帶從另一側回來，邊緣先淡出所以不會突然跳出。 |
 | `Night.tsx`、`nightMath.ts` | 無月之夜事件：參考 Dorfromantik 的夜晚模式做成月夜而非全黑——深藍天空、比島亮的藍灰海面、偏灰藍的月光與補光（`WeatherLook.fill`），開放海面鋪滿細長的白色浪痕（`seaLines`），浪痕與岸邊浪花都帶一點白色微光（`seaGlow`），在暗處也看得到；海面以島嶼群為中心往畫面四角壓暗（`WeatherLook.vignette`，在海面著色器裡做，只影響海）；每座島靠碼頭的台地上立一根燈柱（木柱、暖橘燈箱與小屋頂，光暈與照在草地上的微弱閃爍點光源）；航行中的船在桅杆上掛燈籠（`VoyageShip` 的 `lantern`）。暖光只當點綴。 |

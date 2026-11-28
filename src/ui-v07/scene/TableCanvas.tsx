@@ -457,7 +457,7 @@ export function TableCanvas({ seats, weather, ships, camera, cameraPoints, safe,
             {/* Its own boundary: the skills' models load after the table is up and never hold it back. */}
             {warmSkills && (
               <Suspense fallback={null}>
-                <SkillWarmup />
+                <SkillWarmup lightKey={`${weather ?? ''}|${islandKey}|${[...(litSeats ?? [])].join(',')}`} />
               </Suspense>
             )}
           </Suspense>

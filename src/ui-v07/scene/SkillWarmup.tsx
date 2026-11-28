@@ -1,6 +1,6 @@
 import { useGLTF } from '@react-three/drei';
 import { createPortal, useFrame, useThree } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { AdditiveBlending, DoubleSide, Scene, type BufferGeometry, type Mesh } from 'three';
 import { SHIP_TYPE_IDS } from '../../v07/game';
 import { OffstageContext } from '../../ui/scene/liveFrame';
@@ -15,9 +15,13 @@ import { skillModelUrl } from './ships/skillRig';
 // match with skills needs it). Without it the first skill opened loads the upgraded hull and its parts on the spot and
 // compiles the dock works' shaders in the middle of the show: a frame of half a second as the staging goes up.
 //
-// One ship of each type with its skill open, and a stand-in for each material the dock works draw (DockWorks itself
-// plays sounds and changes the ship when it runs, so it is not mounted here). They stand in a scene that is never
-// drawn and stay mounted: disposing their materials would free the programs again.
+// One ship of each type with its skill open, by day and on a moonless night (lanterns lit, the ghost ship's rags
+// glowing), and a stand-in for each material the dock works draw (DockWorks itself plays sounds and changes the ship
+// when it runs, so it is not mounted here). They stand in a scene that is never drawn and stay mounted: disposing their
+// materials would free the programs again. Every lit material needs its own program for each number of lights, and
+// the table's lights change with the islands and the weather (a moonless night hangs a lantern at every dock and
+// lights the landmarks' beacons), so they are compiled again under the table's own lights whenever those change
+// (`lightKey`): the weather is out before the ships are loaded, so a skill opened then finds its programs ready.
 
 const WARM_COLOR = '#fcf4e2';
 /** Frames to wait after loading before compiling, so the first frames of the table are not the ones that pay. */
@@ -32,8 +36,11 @@ const modelUrls = (): string[] => [
   DOCK_WORKS_URL,
 ];
 
-/** Suspends until every model is in; render it inside its own Suspense so the table never waits for it. */
-export function SkillWarmup() {
+/**
+ * Suspends until every model is in; render it inside its own Suspense so the table never waits for it. `lightKey`
+ * changes whenever the table's lights may have (its weather, islands, lit islands).
+ */
+export function SkillWarmup({ lightKey }: { readonly lightKey: string }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
@@ -48,11 +55,16 @@ export function SkillWarmup() {
     });
     return found as BufferGeometry | null;
   }, [works]);
+  // Frames since the lights last changed; the pass runs once they have settled (the new weather's lights are in).
   const frames = useRef(0);
+  useEffect(() => {
+    frames.current = 0;
+  }, [lightKey]);
   useFrame(() => {
     frames.current += 1;
     if (frames.current !== SETTLE_FRAMES) return;
     scene.add(stage);
+    // The lights are read now; only the linking finishes in the background.
     gl.compileAsync(scene, camera).catch((error: unknown) => console.warn('Skill warm-up failed', error));
     scene.remove(stage);
   });
@@ -60,6 +72,9 @@ export function SkillWarmup() {
     <OffstageContext.Provider value>
       {SHIP_TYPE_IDS.map((type) => (
         <ShipModel key={type} type={type} color={WARM_COLOR} night={false} underway={false} skill />
+      ))}
+      {SHIP_TYPE_IDS.map((type) => (
+        <ShipModel key={`${type}-night`} type={type} color={WARM_COLOR} night underway={false} skill />
       ))}
       <DockWorksMaterials piece={piece} />
     </OffstageContext.Provider>,
