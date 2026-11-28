@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useLayoutEffect, useRef } from 'react';
-import type { PerspectiveCamera } from 'three';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { PerspectiveCamera } from 'three';
 import type { FitPoint, SafeArea } from '../../ui/scene/CameraRig';
 import { applyPose, CLIMB_MS, Flight, keepFlightThroughRemount, recordPose, type CameraPose } from './cameraHandoff';
 import { frame, placeCamera, type Framing } from './focusMath';
@@ -27,16 +27,29 @@ export function FocusCamera({ points, safe }: { readonly points: readonly FitPoi
   const flight = useRef<Flight | null | undefined>(undefined);
   useEffect(() => keepFlightThroughRemount(flight), [camera]);
 
+  // The framing is worked out on a camera of its own, the table's lens and nothing else: the real camera may still carry
+  // the ship close-up's lens and view offset (the climb back to the table is under way), and framing through those
+  // aimed the table off to one side; when the climb ended the camera slid back across.
+  const probe = useMemo(() => new PerspectiveCamera(TABLE_FOV), []);
+
   useLayoutEffect(() => {
     camera.aspect = width / height;
     if (camera.fov !== TABLE_FOV) camera.fov = TABLE_FOV;
+    // A cut from the ship close-up (no climb: reduced motion) must not keep its view offset; a climb sets its own each frame.
+    if (!flight.current) camera.clearViewOffset();
     camera.updateProjectionMatrix();
-    const best = frame(camera, points, width, height, safe);
+    probe.aspect = width / height;
+    probe.near = camera.near;
+    probe.far = camera.far;
+    probe.updateProjectionMatrix();
+    const best = frame(probe, points, width, height, safe);
     target.current = best;
-    // `frame` moved the camera; put it back where it was so it glides from there.
-    current.current ??= best;
-    placeCamera(camera, current.current);
-  }, [camera, width, height, points, safe]);
+    // The first framing is placed at once; later ones glide there from where the camera is.
+    if (current.current === null) {
+      current.current = best;
+      placeCamera(camera, best);
+    }
+  }, [camera, probe, width, height, points, safe]);
 
   useFrame((_, delta) => {
     if (flight.current === undefined) flight.current = Flight.start('ship', camera, CLIMB_MS);

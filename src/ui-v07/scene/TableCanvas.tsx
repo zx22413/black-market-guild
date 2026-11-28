@@ -11,11 +11,8 @@ import type { IslandId, PlayerId, ShipId, ShipTypeId, V08BuildingId, VoyageEvent
 import { Facility } from './Facility';
 import type { FitPoint, SafeArea } from '../../ui/scene/CameraRig';
 import { Clouds } from '../../ui/scene/Clouds';
-import { EffectWarmup } from '../../ui/scene/EffectWarmup';
 import { GoldRush } from '../../ui/scene/GoldRush';
-import { PlayerIsland, TargetIsland } from '../../ui/scene/Islands';
 import type { MarketShow } from '../../ui/scene/MarketIsland';
-import { islandLook } from './IslandLook';
 import { backdropTop, islandAnnex, islandBaseFoam, islandBaseShores } from './islandScenery';
 import { islandFoam, islandShorelines, playerIslandHeading, playerIslandSeed } from '../../ui/scene/islandShape';
 import { PLAYER_ISLAND_RADIUS, TARGET_ISLAND_RADIUS, seatAngles, seatPosition, type Vec3 } from '../../ui/scene/layout';
@@ -27,7 +24,7 @@ import { VoyageShip, lanePose } from '../../ui/scene/Ships';
 import { berthsOf } from './berth';
 import { SeaPassage } from './SeaPassage';
 import { ShipModel } from './ships/ShipModel';
-import { ShipWarmup } from './ShipWarmup';
+import { MarketPiece, SeatIsland, TableWarmup } from './StillParts';
 
 /** Where along its lane a ship rests (same as LANE_T in src/ui/scene/Ships.tsx). */
 const LANE_POINT: Readonly<Record<ShipState, number>> = { docked: 0, atSea: 0.3, sailing: 0.5, sunk: 0.5, arrived: 0.86 };
@@ -393,15 +390,18 @@ export function TableCanvas({ seats, weather, ships, camera, cameraPoints, safe,
             {weather === 'moonless-night' && <Night seatAngles={angles} />}
             {weather === 'black-market-rush' && <GoldRush />}
             <Routes angles={angles} colors={seats.map((s) => s.color)} berths={seats.map((seat) => ships.filter((s) => s.owner === seat.id).map((s) => berths.get(s.id) ?? 0))} />
-            <TargetIsland seatAngles={angles} night={weather === 'moonless-night'} {...(market ? { show: market } : {})} />
+            <MarketPiece seatAngles={angles} night={weather === 'moonless-night'} {...(market ? { show: market } : {})} />
             {seats.map((seat, i) => (
               <IslandPulse key={seat.id} angle={angles[i]!} pulseKey={pulses?.get(seat.id)?.key ?? null} tone={pulses?.get(seat.id)?.tone ?? 'gain'}>
                 <group
                   {...(onSelectIsland && !seat.isViewer ? { onClick: clickedIsland(seat.id), onPointerOver: islandCursor(true), onPointerOut: islandCursor(false) } : {})}
                 >
-                <PlayerIsland
-                  {...islandLook(seat.island, playerIslandHeading(angles[i]!), weather === 'moonless-night' || (litSeats?.has(seat.id) ?? false))}
-                  seat={{ assets: seat.buildings, color: seat.color }}
+                <SeatIsland
+                  island={seat.island}
+                  heading={playerIslandHeading(angles[i]!)}
+                  lit={weather === 'moonless-night' || (litSeats?.has(seat.id) ?? false)}
+                  assets={seat.buildings}
+                  color={seat.color}
                   angle={angles[i]!}
                   seed={playerIslandSeed(i)}
                   selectable={ringed?.has(seat.id) ?? false}
@@ -450,7 +450,7 @@ export function TableCanvas({ seats, weather, ships, camera, cameraPoints, safe,
               );
             })}
             {children}
-            <EffectWarmup seatAngles={angles} onDone={onReady} extra={<ShipWarmup />} />
+            <TableWarmup seatAngles={angles} onDone={onReady} />
           </Suspense>
         </SwellProvider>
         <PinTracker pins={pins} elements={labels} />

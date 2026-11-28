@@ -254,6 +254,17 @@ export function islandAnnex(island: IslandId | null, heading: number): IslandAnn
   return annex ? { ...annex, turn: backdropTurn(heading) } : null;
 }
 
+/** Each landmark design's height, measured once: building its parts to measure them is slow, and the table camera asks on every render. */
+const heights = new WeakMap<LandmarkDesign, number>();
+function landmarkHeight(design: LandmarkDesign): number {
+  let height = heights.get(design);
+  if (height === undefined) {
+    height = bounds(landmarkParts(design)).max[1];
+    heights.set(design, height);
+  }
+  return height;
+}
+
 /**
  * The top of the chosen island's backdrop in island space (+z toward the dock, y from the plateau
  * origin), on the side it is turned to; null if the island has no scenery. The table camera keeps it
@@ -262,7 +273,7 @@ export function islandAnnex(island: IslandId | null, heading: number): IslandAnn
 export function backdropTop(island: IslandId | null, heading: number): Vec3 | null {
   const piece = island ? ISLAND_SCENERY[island]?.pieces.find((p) => p.backdrop) : undefined;
   if (!piece) return null;
-  const top = piece.at[1] + bounds(landmarkParts(LANDMARK_DESIGNS[piece.design])).max[1] * piece.scale;
+  const top = piece.at[1] + landmarkHeight(LANDMARK_DESIGNS[piece.design]) * piece.scale;
   const turn = backdropTurn(heading);
   const [x, , z] = piece.at;
   return [x * Math.cos(turn) + z * Math.sin(turn), top, -x * Math.sin(turn) + z * Math.cos(turn)];
