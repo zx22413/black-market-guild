@@ -802,3 +802,7 @@ button:disabled {
   font-family: 'Noto Serif TC', var(--font-strong);
   font-weight: 900;
 }
+.cinnabar-chop text.chop-en {
+  font-family: 'Stardos Stencil', var(--font-strong);
+  font-weight: 700;
+}

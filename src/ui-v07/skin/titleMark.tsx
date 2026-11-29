@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { i18n } from '../../i18n';
 
 // The game's name, 暗潮商戰 / Contrabay (docs/title-wordmark.html, H3-A): stencilled and spray-painted
 // like the marks on a smuggler's crate, with the 2×2 cinnabar chop (P1) as its seal. Drawn as SVG
@@ -81,21 +82,34 @@ const CHOP_CELLS = [
 ] as const;
 
 /**
- * The 2×2 cinnabar chop (P1): a red block with the four characters cut out, its edge and face worn.
+ * The cinnabar chop (P1): a red block with the name cut out, its edge and face worn: 暗潮商戰 in a 2×2 for Chinese,
+ * CONTRA over BAY (Stardos Stencil) for English (docs/art/chop-en-options.html, option A). `lang` defaults to the interface language.
  * It stands for the game itself; the round wax seal stays the mark of a sealed, secret choice.
  */
-export function CinnabarChop({ className }: { readonly className?: string }) {
+export function CinnabarChop({ className, lang }: { readonly className?: string; readonly lang?: 'zh' | 'en' }) {
   const id = useSvgId();
+  const face = lang ?? (i18n.locale() === 'en' ? 'en' : 'zh');
   return (
     <svg className={`cinnabar-chop ${className ?? ''}`} viewBox="0 0 200 200" aria-hidden="true" focusable="false">
       <defs>
         <mask id={`${id}-cut`}>
           <rect width="200" height="200" fill="#fff" />
-          {CHOP_CELLS.map(([c, x, y]) => (
-            <text key={c} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="72" fill="#000">
-              {c}
-            </text>
-          ))}
+          {face === 'en' ? (
+            <>
+              <text className="chop-en" x="100" y="72" textAnchor="middle" dominantBaseline="central" fontSize="52" textLength="150" lengthAdjust="spacingAndGlyphs" fill="#000">
+                CONTRA
+              </text>
+              <text className="chop-en" x="100" y="140" textAnchor="middle" dominantBaseline="central" fontSize="78" textLength="132" lengthAdjust="spacingAndGlyphs" fill="#000">
+                BAY
+              </text>
+            </>
+          ) : (
+            CHOP_CELLS.map(([c, x, y]) => (
+              <text key={c} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="72" fill="#000">
+                {c}
+              </text>
+            ))
+          )}
         </mask>
         <filter id={`${id}-worn`} x="-5%" y="-5%" width="110%" height="110%">
           <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="4" result="n" />

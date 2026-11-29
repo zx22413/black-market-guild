@@ -204,7 +204,7 @@ V0.7 的卡牌插圖（`cards/<種類>-<id>.svg`，400×300）與從插圖抽出
 
 ## 網頁圖示
 
-`public/favicon.png`（64px）與 `public/apple-touch-icon.png`（180px）是遊戲的朱印（`src/ui-v07/skin/titleMark.tsx` 的 `CinnabarChop`）：紅底挖出「暗潮商戰」四字，由 [`scripts/draw-favicon.py`](../../scripts/draw-favicon.py)（需要 Pillow）用 macOS 內建的「宋體-繁 粗體」（Songti TC Bold）畫成；圖檔本身是本專案原創，字型只用來描出字形，不隨檔案散布。改設計後重跑 `python3 -I scripts/draw-favicon.py public`。
+`public/favicon.png`（64px）、`public/favicon-32.png`（32px）與 `public/apple-touch-icon.png`（180px、整張方形，圓角交給 iOS）是遊戲的網頁圖示：深夜海面上，一艘黑色帆船剪影橫過一輪大月亮，下面是三層越來越暗的潮水（月亮牽引潮汐，呼應「暗潮」）。圖中沒有文字，中英文介面共用；設計準則是 1～3 個實色、大形狀、沒有漸層與細線，16 px 也看得出月亮與帆船。設計稿（四個候選）在 [`docs/art/favicon-options.png`](../../docs/art/favicon-options.png)。由 [`scripts/draw-favicon.py`](../../scripts/draw-favicon.py)（只需要 Pillow，不用字型）全部用程式畫出，本專案原創、無外部素材。舊版是紅色朱印挖出「暗潮商戰」四字，已換掉。改設計後重跑 `python3 -I scripts/draw-favicon.py public`。
 
 ## V0.8 原型的建築縮圖
 
