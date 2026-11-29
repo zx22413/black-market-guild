@@ -2,6 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { CONNECT_RULE, CREATE_RULE, MAX_ROOM_SOCKETS, MESSAGE_RULE, hit, originAllowed, type WindowRule } from './limits';
 import { recordEvents } from './analytics';
 import { serveStats } from './stats';
+import { servePage } from './preview';
 
 // Shared Worker and Durable Object code for online rooms. Each rules version supplies its room
 // module (src/online for V0.6, src/v07/online for V0.7); the HTTP and WebSocket plumbing,
@@ -20,6 +21,8 @@ export interface Env {
   readonly ANALYTICS: D1Database;
   /** Opens the /stats dashboard (`wrangler secret put ADMIN_KEY`); without it the dashboard is closed. */
   readonly ADMIN_KEY?: string;
+  /** The built game (dist/); the Worker answers the home page itself so `?lang=en` can get English link-preview tags (server/preview.ts). */
+  readonly ASSETS: Fetcher;
 }
 
 /** A parsed client message; every protocol version starts with `hello`. */
@@ -118,6 +121,10 @@ export function createWorker(online: OnlineModule): ExportedHandler<Env> {
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
+      if (!url.pathname.startsWith('/api/')) {
+        // Only the home page reaches the Worker (wrangler.jsonc run_worker_first): English for `?lang=en`, the static file otherwise.
+        return (await servePage(request, env.ASSETS)) ?? env.ASSETS.fetch(request);
+      }
       if (url.pathname === '/api/rooms' && request.method === 'POST') {
         return createRoom(online, request, env);
       }

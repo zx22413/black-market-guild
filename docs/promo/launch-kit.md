@@ -342,7 +342,7 @@ V0.8 已部署（協定版本 9）。獨立遊戲板（bsn=60603、snA=584）與
 部署：`npm run deploy`（build + wrangler deploy）。**先看 `/stats` 最上面的「目前線上對局」，有人在打就等**。部署後：開 <https://contrabay.lbdog.uk/?lang=en> 與不帶參數的網址各看一次，硬重新整理。
 
 已知缺口（沒有擋部署）：
-- 連結預覽（Reddit、itch、Discord 的卡片）讀的是靜態 `index.html`，`og:image`、標題、說明仍是中文；英文版分享卡 `public/og-card-en.jpg` 已做好但還沒接上。要接要讓 Worker 依 `?lang=en` 改寫 meta（動 `server/worker.ts`）。
+- 連結預覽（Reddit、itch、Discord 的卡片）讀的是靜態 `index.html`。**2026-11-30 已接上**：`server/preview.ts` 讓 Worker 在 `/`（`wrangler.jsonc` 的 `run_worker_first` 加了 `"/"`，`assets.binding` 是 `ASSETS`）依 `?lang=en` 把標題、說明、`og:*` 與 `og:image`（`og-card-en.jpg`）改成英文；不帶參數或 `?lang=zh` 仍是中文。改首頁的預覽標籤時兩種語言都要看（`tests/server/preview.test.ts`）。
 - 分析事件還沒記語言，`/stats` 看不出英文玩家有多少。要記要先在 `src/analytics/events.ts` 的白名單加欄位。
 - 語言檔進了 `labels` 這個 chunk（約 234 kB，gzip 74 kB），兩種語言一起載入；之後想省可以依語言拆分。
 
