@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FAST_MS, GOOD_WINDOWS, MAX_GOOD_WINDOWS, IDLE_AFTER_MS, IDLE_FRAME_MS, PHONE_FRAME_MS, SLOW_MS, phoneFrameMs, goodWindowsFor, isPhone, judgeWindow, phoneDprLevels, startState } from '../../src/ui-v07/perf/dprPolicy';
+import { FAST_MS, GOOD_WINDOWS, MAX_GOOD_WINDOWS, IDLE_AFTER_MS, IDLE_FRAME_MS, MOTION_FRAME_MS, MOTION_TAIL_MS, PHONE_FRAME_MS, phoneRhythm, SLOW_MS, phoneFrameMs, goodWindowsFor, isPhone, judgeWindow, phoneDprLevels, startState } from '../../src/ui-v07/perf/dprPolicy';
 
 const LEVELS = phoneDprLevels(3);
 
@@ -98,5 +98,34 @@ describe('phoneFrameMs', () => {
   it('drops to 20fps once the phone has been left alone long enough', () => {
     expect(phoneFrameMs(IDLE_AFTER_MS)).toBe(IDLE_FRAME_MS);
     expect(IDLE_FRAME_MS).toBeGreaterThan(PHONE_FRAME_MS);
+  });
+});
+
+describe('phoneFrameMs while the camera moves', () => {
+  it('draws at 60fps while the camera is moving and for a short tail after', () => {
+    expect(phoneFrameMs(0, 0)).toBe(MOTION_FRAME_MS);
+    expect(phoneFrameMs(0, MOTION_TAIL_MS - 1)).toBe(MOTION_FRAME_MS);
+    expect(MOTION_FRAME_MS).toBeLessThan(PHONE_FRAME_MS);
+  });
+
+  it('goes back to the 30fps cap once the camera has rested past the tail', () => {
+    expect(phoneFrameMs(0, MOTION_TAIL_MS)).toBe(PHONE_FRAME_MS);
+  });
+
+  it('a moving camera wins over idle (a show plays with no touch)', () => {
+    expect(phoneFrameMs(IDLE_AFTER_MS * 10, 0)).toBe(MOTION_FRAME_MS);
+  });
+
+  it('a camera that never moved keeps the old behaviour', () => {
+    expect(phoneFrameMs(0)).toBe(PHONE_FRAME_MS);
+    expect(phoneFrameMs(IDLE_AFTER_MS)).toBe(IDLE_FRAME_MS);
+  });
+});
+
+describe('phoneRhythm', () => {
+  it('names the rhythm the frame time belongs to', () => {
+    expect(phoneRhythm(0, 0)).toBe('motion');
+    expect(phoneRhythm(0, Infinity)).toBe('active');
+    expect(phoneRhythm(IDLE_AFTER_MS, Infinity)).toBe('idle');
   });
 });

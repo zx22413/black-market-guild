@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Quaternion, Vector3 } from 'three';
 import { perfFlags, subscribePerfFlags } from '../../ui/scene/perfFlags';
-import { IDLE_AFTER_MS, PHONE_FRAME_MS, UNCAPPED_FRAME_MS, WINDOW_MS, isPhone, judgeWindow, phoneDprLevels, phoneFrameMs, startState, type DprState } from './dprPolicy';
+import { PHONE_FRAME_MS, UNCAPPED_FRAME_MS, WINDOW_MS, isPhone, judgeWindow, phoneDprLevels, phoneFrameMs, phoneRhythm, startState, type DprState, type PhoneRhythm } from './dprPolicy';
 
 /** Longest frame (ms) that counts: a longer gap is a hidden tab or a scene being loaded, not drawing speed. */
 const IGNORE_OVER_MS = 250;
@@ -27,8 +27,12 @@ export const framesCapped = phone !== null;
 /** The frame time (ms) the table is aiming at now: the phone's cap, or full speed on a desktop or when the panel lifts the cap. */
 const targetFrameMs = (): number => (phone && !perfFlags.uncapped ? PHONE_FRAME_MS : UNCAPPED_FRAME_MS);
 
-/** Whether the limiter is in its idle (slower) rhythm: frame times then say nothing about how sharp the picture can be. */
-let idle = false;
+/**
+ * The limiter's rhythm now. Only the steady 30fps one says how sharp the picture can be: idle frames
+ * are slower on purpose, and while the camera moves the sharpness is left alone (a resize mid-move
+ * is itself a hitch, and 60fps frame times would be judged against the 30fps thresholds).
+ */
+let rhythm: PhoneRhythm = 'active';
 
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void): (() => void) => {
@@ -70,15 +74,15 @@ export function AdaptiveDpr() {
 
 function Watch({ phone: p }: { readonly phone: Phone }) {
   const sample = useRef({ total: 0, count: 0, span: 0 });
-  const wasIdle = useRef(false);
+  const wasRhythm = useRef<PhoneRhythm>('active');
   useFrame((_, delta) => {
     const ms = delta * 1000;
-    if (idle !== wasIdle.current) {
-      // Entering or leaving idle: what was measured so far belongs to the other rhythm.
-      wasIdle.current = idle;
+    if (rhythm !== wasRhythm.current) {
+      // Changing rhythm: what was measured so far belongs to the other one.
+      wasRhythm.current = rhythm;
       sample.current = { total: 0, count: 0, span: 0 };
     }
-    if (idle || ms > IGNORE_OVER_MS) return;
+    if (rhythm !== 'active' || ms > IGNORE_OVER_MS) return;
     const w = sample.current;
     w.total += ms;
     w.count += 1;
@@ -99,8 +103,9 @@ const WAKE_EVENTS = ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'w
  * Inside a canvas whose `frameloop` is "never" (only on a phone, see `framesCapped`): draws a frame
  * on the display's own timing but no more often than the phone's cap, so the GPU idles between
  * frames. The cap is 30fps; after `IDLE_AFTER_MS` with no touch and a still camera it drops to 20fps,
- * and any touch or camera move brings 30fps back at once. The 10% slack lets a 60Hz screen deliver
- * every second tick as 33ms despite timer jitter.
+ * and any touch brings 30fps back at once. While the camera moves (and `MOTION_TAIL_MS` after) it
+ * draws at 60fps, so sweeps and cuts are smooth; a 120Hz screen still gets every second tick. The
+ * 10% slack lets a 60Hz screen deliver every tick (or every second one) despite timer jitter.
  */
 export function FrameLimiter() {
   const advance = useThree((s) => s.advance);
@@ -109,6 +114,7 @@ export function FrameLimiter() {
     let raf = 0;
     let last = -Infinity;
     let lastWake = performance.now();
+    let lastMove = -Infinity;
     const seenPosition = new Vector3().copy(camera.position);
     const seenRotation = new Quaternion().copy(camera.quaternion);
     const wake = () => {
@@ -118,8 +124,9 @@ export function FrameLimiter() {
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const idleFor = now - lastWake;
-      idle = !perfFlags.uncapped && idleFor >= IDLE_AFTER_MS;
-      if (now - last < (perfFlags.uncapped ? 0 : phoneFrameMs(idleFor) * 0.9)) return;
+      const sinceMove = now - lastMove;
+      rhythm = perfFlags.uncapped ? 'active' : phoneRhythm(idleFor, sinceMove);
+      if (now - last < (perfFlags.uncapped ? 0 : phoneFrameMs(idleFor, sinceMove) * 0.9)) return;
       last = now;
       // With frameloop "never" r3f reads the timestamp as seconds (rAF gives ms): ms here ran everything 1000x fast.
       advance(now / 1000);
@@ -127,12 +134,13 @@ export function FrameLimiter() {
         seenPosition.copy(camera.position);
         seenRotation.copy(camera.quaternion);
         lastWake = now;
+        lastMove = now;
       }
     };
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
-      idle = false;
+      rhythm = 'active';
       WAKE_EVENTS.forEach((e) => window.removeEventListener(e, wake));
     };
   }, [advance, camera]);

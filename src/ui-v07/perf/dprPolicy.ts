@@ -33,8 +33,27 @@ export const IDLE_AFTER_MS = 2000;
 /** Idle frame time (ms): 20fps. Most of a match is spent waiting for a decision, so this is where the heat goes. */
 export const IDLE_FRAME_MS = 1000 / 20;
 
-/** The frame time a phone aims at after `idleMs` without touch or camera movement. */
-export const phoneFrameMs = (idleMs: number): number => (idleMs >= IDLE_AFTER_MS ? IDLE_FRAME_MS : PHONE_FRAME_MS);
+/**
+ * Frame time (ms) while the camera moves: 60fps. A sweep, a dive to a ship or a cut drawn at 30fps
+ * moves twice as far each frame and reads as a stutter (playtest 2026-11-29: phone camera moves
+ * were the worst of three devices), so the cap is lifted for the move only; a still table stays cool.
+ */
+export const MOTION_FRAME_MS = 1000 / 60;
+/** How long after the camera's last move it keeps the motion rhythm, so a move that eases out or pauses for a beat is not cut back to 30fps halfway. */
+export const MOTION_TAIL_MS = 400;
+
+export type PhoneRhythm = 'motion' | 'active' | 'idle';
+
+/** Which rhythm a phone draws in, `idleMs` after the last touch or camera move and `sinceMoveMs` after the camera last moved. */
+export function phoneRhythm(idleMs: number, sinceMoveMs: number = Infinity): PhoneRhythm {
+  if (sinceMoveMs < MOTION_TAIL_MS) return 'motion';
+  return idleMs >= IDLE_AFTER_MS ? 'idle' : 'active';
+}
+
+const RHYTHM_FRAME_MS: Readonly<Record<PhoneRhythm, number>> = { motion: MOTION_FRAME_MS, active: PHONE_FRAME_MS, idle: IDLE_FRAME_MS };
+
+/** The frame time a phone aims at: 60fps while the camera moves, else 30fps, else 20fps after `idleMs` without touch or camera movement. */
+export const phoneFrameMs = (idleMs: number, sinceMoveMs: number = Infinity): number => RHYTHM_FRAME_MS[phoneRhythm(idleMs, sinceMoveMs)];
 /** How long one verdict looks at the frames, in ms. */
 export const WINDOW_MS = 2000;
 /** Good windows in a row before stepping up (10s of headroom), when no step up has had to be undone. */
