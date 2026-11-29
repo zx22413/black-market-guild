@@ -345,3 +345,5 @@ V0.8 已部署（協定版本 9）。獨立遊戲板（bsn=60603、snA=584）與
 - 連結預覽（Reddit、itch、Discord 的卡片）讀的是靜態 `index.html`，`og:image`、標題、說明仍是中文；英文版分享卡 `public/og-card-en.jpg` 已做好但還沒接上。要接要讓 Worker 依 `?lang=en` 改寫 meta（動 `server/worker.ts`）。
 - 分析事件還沒記語言，`/stats` 看不出英文玩家有多少。要記要先在 `src/analytics/events.ts` 的白名單加欄位。
 - 語言檔進了 `labels` 這個 chunk（約 234 kB，gzip 74 kB），兩種語言一起載入；之後想省可以依語言拆分。
+
+**2026-11-30 已部署**（Worker 版本 `c870b146`，`contrabay.lbdog.uk`）：語言切換、英文介面與教學與開發日誌、`?lang=en`、英文問卷、補位電腦英文名、新 icon。部署後用 `curl` 確認首頁送出的主程式檔和建置的一致、`favicon-32.png` 與 `og-card-en.jpg` 都是 200；用瀏覽器開正式站 `?lang=en` 看選單是英文、主控台沒有錯誤，按「繁體中文」後重新載入成中文、網址的 `?lang=` 被清掉。沒有測線上房間（要 Turnstile）。接下來：連結預覽接英文卡、分析記語言（見上一段「已知缺口」）。
