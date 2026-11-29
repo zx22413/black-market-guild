@@ -6,7 +6,7 @@ import { CASH_REASON_LABELS, ISLAND_LABELS, ROLE_LABELS, SHIP_TYPE_LABELS, VOYAG
 import { FACILITY_LABELS } from '../table/v08Text';
 import { gambleText, type Gamble } from './gambleShow';
 import { shipMeter } from './shipMeter';
-import { dieTop, type BeatView } from './beatTimeline';
+import { dieTop, dieTumbles, type BeatView } from './beatTimeline';
 import type { BeatStep, ShipBeat } from './shipBeat';
 import { useBeatPlayback, type BeatPlayback } from './useBeatPlayback';
 import './beat.css';
@@ -152,12 +152,14 @@ export interface BeatDieProps {
   readonly top?: number;
   /** 最後的大市集: the dice thrown, while they are the thing on screen (`BeatView.gamble`); the single die otherwise. */
   readonly gamble?: { readonly dice: Gamble; readonly picked: boolean } | null;
+  /** The die rolls in with a tumble (`dieTumbles`); by default until a step moves it, unless the dice are on screen. */
+  readonly tumbles?: boolean;
 }
 
-export function BeatDie({ value, step, stepsShown, type, top = 6, gamble = null }: BeatDieProps) {
+export function BeatDie({ value, step, stepsShown, type, top = 6, gamble = null, tumbles = stepsShown === 0 && !gamble }: BeatDieProps) {
   const meter = shipMeter(type);
   const sinkMax = Math.max(0, ...meter.filter((c) => c.sinks).map((c) => c.value));
-  const tumbling = useTumble(value, stepsShown === 0 && !gamble, Math.max(top, meter.length));
+  const tumbling = useTumble(value, tumbles, Math.max(top, meter.length));
   // While the dice are still in the air the meter says nothing of where they will land.
   const face = gamble ? (gamble.picked ? gamble.dice.value : null) : (tumbling ?? value);
   return (
@@ -221,7 +223,7 @@ export function BeatCard({ beat, playback, names, viewer, onDone }: BeatCardProp
           {current && <Actor step={current} />}
           {current?.kind === 'pirate' && <span className="beat-flash" />}
         </div>
-        <BeatDie value={view.die} step={lastStep} stepsShown={view.stepsShown} type={beat.type} top={dieTop(beat)} gamble={gamble} />
+        <BeatDie value={view.die} step={lastStep} stepsShown={view.stepsShown} type={beat.type} top={dieTop(beat)} gamble={gamble} tumbles={dieTumbles(beat, view)} />
       </div>
 
       <div className="beat-caption" aria-live="polite">

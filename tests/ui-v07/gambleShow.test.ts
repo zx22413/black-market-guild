@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RULES_V08, type MatchEvent } from '../../src/v07/game';
 import { runMatchSync, setupFromSeats, type SeatConfig } from '../../src/v07/match';
 import { beatSound } from '../../src/ui-v07/audio/beatSounds';
-import { BEAT_PACE, beatCues, beatView } from '../../src/ui-v07/beats/beatTimeline';
+import { BEAT_PACE, beatCues, beatView, dieTumbles } from '../../src/ui-v07/beats/beatTimeline';
 import { gambleOf, gambleText } from '../../src/ui-v07/beats/gambleShow';
 import { buildShipBeat, type ShipBeat } from '../../src/ui-v07/beats/shipBeat';
 import type { SkillMoment } from '../../src/ui-v07/beats/skillShow';
@@ -130,5 +130,22 @@ describe('the final market in a ship beat', () => {
     expect(beatSound(b, at(b, 'intro'), at(b, 'start'))).toBe('dice');
     expect(beatSound(b, at(b, 'start'), at(b, 'gamble'))).toBe('gamble-pick');
     expect(beatSound(b, at(b, 'gamble'), at(b, 'gamble'))).toBeNull();
+  });
+});
+
+describe('the single die after the final market', () => {
+  // The two dice already landed and the high one was kept: when the outcome or the cargo takes the tag over, the die
+  // left showing must not tumble again as if it were only now being rolled (2026-11-29, seen in the V0.8 trailer).
+  it('does not tumble once the dice of the final market have been thrown', () => {
+    const b = beat({});
+    expect(dieTumbles(b, at(b, 'gamble'))).toBe(false);
+    expect(dieTumbles(b, at(b, 'outcome'))).toBe(false);
+    expect(dieTumbles(b, at(b, 'cargo'))).toBe(false);
+  });
+
+  it('still tumbles a ship rolling one die, until a step changes it', () => {
+    const one = beat({ gamble: null });
+    expect(dieTumbles(one, at(one, 'start'))).toBe(true);
+    expect(dieTumbles(one, at(one, 'outcome'))).toBe(true);
   });
 });

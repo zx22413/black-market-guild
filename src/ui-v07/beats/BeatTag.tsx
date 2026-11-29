@@ -1,7 +1,7 @@
 import type { PlayerId } from '../../v07/game';
 import { CASH_REASON_LABELS, SHIP_TYPE_LABELS } from '../labels';
 import { GoodIcon } from '../table3d/GoodIcon';
-import { dieTop, type BeatView } from './beatTimeline';
+import { dieTop, dieTumbles, type BeatView } from './beatTimeline';
 import { gambleText } from './gambleShow';
 import { crateStates, type ShipBeat } from './shipBeat';
 import { BeatDie, currentStep, signed, stepTitle } from './ShipBeatStage';
@@ -36,7 +36,7 @@ export function BeatTag({ beat, view, names, viewer }: BeatTagProps) {
   return (
     <div className="beat-tag" data-focus="beat">
       <div className="beat-tag-top">
-        <BeatDie value={view.die} step={lastStep} stepsShown={view.stepsShown} type={beat.type} top={dieTop(beat)} gamble={gamble} />
+        <BeatDie value={view.die} step={lastStep} stepsShown={view.stepsShown} type={beat.type} top={dieTop(beat)} gamble={gamble} tumbles={dieTumbles(beat, view)} />
         <div className="beat-tag-say" aria-live="polite">
           <small>{owner}</small>
           {gambleSay && (

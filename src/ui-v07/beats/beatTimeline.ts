@@ -163,3 +163,11 @@ export function beatView(beat: ShipBeat, cues: readonly Cue[], started: number):
     done: count('done') > 0,
   };
 }
+
+/**
+ * Whether the die shown rolls in with a tumble: a ship's one die, until a step moves it. In the final market the dice
+ * were already thrown and the high one kept, so the die left once the tag moves on lands as it is.
+ */
+export function dieTumbles(beat: ShipBeat, view: BeatView): boolean {
+  return view.stepsShown === 0 && view.gamble === null && beat.gamble === null;
+}
