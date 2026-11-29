@@ -1,7 +1,7 @@
+import './i18n/boot';
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import { initLocale } from './i18n/locale';
 import './v07.css';
 
 // Dev-only: the ship-resolution beat prototypes (src/ui-v07/dev): the card at /v07.html?dev=beat,
@@ -48,9 +48,6 @@ if (new URLSearchParams(window.location.search).get('perf') === '1') {
 
 // Dev-only full-resolution capture of the 3D canvas (`await window.bmgCapture()`, see src/ui/dev/capture.ts).
 if (import.meta.env.DEV) void import('../ui/dev/capture').then((m) => m.installCapture());
-
-// The page's language (?lang=, the saved choice, the browser's), set before anything renders.
-initLocale();
 
 const container = document.querySelector<HTMLDivElement>('#app');
 if (!container) {

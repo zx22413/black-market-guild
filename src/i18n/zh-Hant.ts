@@ -3,6 +3,9 @@
 // fixed in docs/i18n/en-glossary.md.
 
 import { labelsZh } from './zh/labels';
+import { lessonsZh } from './zh/lessons';
+import { scenariosZh } from './zh/scenarios';
+import { tutuiZh } from './zh/tutui';
 import { miscZh } from './zh/misc';
 import { menuZh } from './zh/menu';
 import { investZh } from './zh/invest';
@@ -12,6 +15,9 @@ import { onlineZh } from './zh/online';
 
 export const zhHant = {
   ...labelsZh,
+  ...lessonsZh,
+  ...scenariosZh,
+  ...tutuiZh,
   ...miscZh,
   ...menuZh,
   ...investZh,
