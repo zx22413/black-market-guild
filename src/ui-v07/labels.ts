@@ -88,6 +88,10 @@ export function islandText(rules: Rules, island: IslandId): { readonly pro: stri
   if (island === 'lighthouse' && ownShipMinRaw > 0) {
     return { pro: `自己的船出航 +1（原始骰要 ${ownShipMinRaw} 以上，骰到更小照樣會沉）；海關免部署費`, con: '自己的船最終值最大 5（海嘯號也一樣）' };
   }
+  if (island === 'smuggler-port' && rules.islands.traits['smuggler-port'].armsUncoverable !== 1) {
+    // V0.8 (2026-11-29): the smuggler port's arms can be covered like anyone's; only the guard's fee is left.
+    return { ...ISLAND_TEXT['smuggler-port'], con: `部署護衛 +${rules.islands.traits['smuggler-port'].feeDelta.guard} G` };
+  }
   return ISLAND_TEXT[island];
 }
 

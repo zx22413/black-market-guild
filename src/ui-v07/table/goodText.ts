@@ -27,7 +27,9 @@ const TRAIT: Readonly<Record<GoodId, string | null>> = {
 function armsExtra(rules: Rules): string {
   const v = rules.v08;
   return [
-    v.inspection.enabled === 1 ? '軍火的到港量超過需求時，超過的部分被銀行查扣（自己的掩護擋得住，走私港的軍火除外）。' : '',
+    v.inspection.enabled === 1
+      ? `軍火的到港量超過需求時，超過的部分被銀行查扣（自己的掩護擋得住${rules.islands.traits['smuggler-port'].armsUncoverable === 1 ? '，走私港的軍火除外' : ''}）。`
+      : '',
     v.buildings === 1 && v.armory.armedBonus > 0 ? `船東有軍械庫時，船上有軍火 +${v.armory.armedBonus}。` : '',
   ].join('');
 }

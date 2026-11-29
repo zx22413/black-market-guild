@@ -260,7 +260,6 @@ export const COVER: TutorialScript = scenario({
     step(voyaged(['p1']), '海關落空', [F.beat], [`${anchor}派海關指名你的軍火。你有掩護，他一毛都拿不到。`]),
     step(MARKET, '查緝也擋下', [F.marketCard], [
       '軍火超過需求，查緝來了。你有掩護，那箱軍火保住了，等一下賣得到錢。',
-      '走私港的軍火不能掩護。',
     ]),
     done('下一課：外交官。'),
   ],

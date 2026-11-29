@@ -75,7 +75,7 @@ export function skillText(rules: Rules, ship: ShipTypeId): string {
     case 'freighter':
       return `抵達的那回合，從別人的沉船上撈 ${v.freighter.salvageL1} 箱最貴的貨`;
     case 'hidden':
-      return '等於自己的走私商人在船上，不佔角色（走私港的軍火除外）';
+      return `等於自己的走私商人在船上，不佔角色${rules.islands.traits['smuggler-port'].armsUncoverable === 1 ? '（走私港的軍火除外）' : ''}`;
     case 'breaker':
       return `原始骰擲出 ${v.breaker.extraFromL1}，再擲 1d${v.breaker.extraDieSides} 加上去`;
   }

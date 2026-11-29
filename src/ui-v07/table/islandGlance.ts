@@ -17,6 +17,7 @@ export interface GlanceItem {
 const good = (g: GoodId): GlanceIcon => ({ kind: 'good', good: g });
 const role = (r: RoleId): GlanceIcon => ({ kind: 'role', role: r });
 const ship: GlanceIcon = { kind: 'ship' };
+const UNCOVERABLE_ARMS = '軍火不能被掩護';
 
 export const ISLAND_GLANCE: Readonly<Record<IslandId, readonly GlanceItem[]>> = {
   'spice-isles': [
@@ -39,7 +40,7 @@ export const ISLAND_GLANCE: Readonly<Record<IslandId, readonly GlanceItem[]>> = 
   'smuggler-port': [
     { sign: 1, icon: good('arms'), text: '每回合 +1' },
     { sign: 1, icon: ship, text: '幽靈號船費 0' },
-    { sign: -1, icon: good('arms'), text: '軍火不能被掩護' },
+    { sign: -1, icon: good('arms'), text: UNCOVERABLE_ARMS },
     { sign: -1, icon: role('guard'), text: '部署費 +50 G' },
   ],
   'free-port': [
@@ -72,6 +73,10 @@ export function islandGlance(rules: Rules, island: IslandId): readonly GlanceIte
   }
   if (island === 'lighthouse' && ownShipMinRaw > 0) {
     return ISLAND_GLANCE.lighthouse.map((item, i) => (i === 0 ? { ...item, text: `出航 +1（骰 ${ownShipMinRaw} 以上）` } : item));
+  }
+  if (island === 'smuggler-port' && rules.islands.traits['smuggler-port'].armsUncoverable !== 1) {
+    // V0.8 (2026-11-29): its arms can be covered, so that drawback goes (labels.ts islandText).
+    return ISLAND_GLANCE['smuggler-port'].filter((item) => item.text !== UNCOVERABLE_ARMS);
   }
   return ISLAND_GLANCE[island];
 }

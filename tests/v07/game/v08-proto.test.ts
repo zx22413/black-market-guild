@@ -23,6 +23,11 @@ const ready = (rules = V08): MatchState => withDemand(plain(4, rules).players.re
 /** The prototype without the hidden ship's self-cover (v08.hidden.selfCoverL1). */
 const NO_SELF_COVER = { ...V08, v08: { ...V08.v08, hidden: { ...V08.v08.hidden, selfCoverL1: 0 } } };
 /** The prototype before the 2026-11-14 tuning: private crates stayed out of the arrival volume. */
+/** The smuggler port's old drawback (v08 before 2026-11-29): its arms cannot be covered. */
+const UNCOVERABLE_PORT = {
+  ...V08,
+  islands: { ...V08.islands, traits: { ...V08.islands.traits, 'smuggler-port': { ...V08.islands.traits['smuggler-port'], armsUncoverable: 1 } } },
+};
 const PRIVATE_OUTSIDE = { ...V08, v08: { ...V08.v08, hidden: { ...V08.v08.hidden, privateArrives: 0 } } };
 const resolved = (events: ReturnType<typeof playRound>['events'], shipId = 'r1-p1') => find(events, 'ship-resolved').find((e) => e.shipId === shipId)!;
 const effects = (events: ReturnType<typeof playRound>['events'], effect: string) => find(events, 'v08-effect').filter((e) => e.effect === effect);
@@ -156,9 +161,14 @@ describe('V0.8 prototype: arms inspection (軍火超量查緝)', () => {
     expect(seized(armsRound(ready(), { shipTypes: { p1: 'hidden' } }).events)).toEqual({ p1: 1, p2: 1 });
   });
 
-  it("lets the owner's own smuggler cover the ship, except at the smuggler port", () => {
+  it("lets the owner's own smuggler cover the ship, at the smuggler port too (2026-11-29)", () => {
     expect(seized(armsRound(ready(), { roles: { p1: ['smuggler', 'p1'] } }).events)).toEqual({ p2: 1 });
     const port = edit(ready(), 'p1', { island: 'smuggler-port' });
+    expect(seized(armsRound(port, { roles: { p1: ['smuggler', 'p1'] } }).events)).toEqual({ p2: 1 });
+  });
+
+  it('leaves the smuggler port arms uncovered when its armsUncoverable switch is on', () => {
+    const port = edit(ready(UNCOVERABLE_PORT), 'p1', { island: 'smuggler-port' });
     expect(seized(armsRound(port, { roles: { p1: ['smuggler', 'p1'] } }).events)).toEqual({ p1: 2 });
   });
 
@@ -280,7 +290,7 @@ describe('V0.8 prototype: ship skills', () => {
     expect(cash(playRound(l1, { loads: { p1: G(1) }, shipTypes: { p1: 'hidden' }, rolls: { p1: 6 } }).events, 'ship-cost', 'p1')).toBe(-40);
   });
 
-  it('covers an opened hidden ship from the arms inspection without a smuggler, except at the smuggler port', () => {
+  it('covers an opened hidden ship from the arms inspection without a smuggler (not at an uncoverable smuggler port)', () => {
     const round = (state: MatchState) =>
       playRound(edit(state, 'p1', { stock: G(3, 3, 1, 3) }), { loads: { p1: G(0, 0, 0, 2), p2: G(0, 0, 0, 1) }, shipTypes: { p1: 'hidden' }, rolls: { p1: 6, p2: 6 } });
     const opened = edit(ready(), 'p1', { skills: { hidden: 1 } });
@@ -290,7 +300,9 @@ describe('V0.8 prototype: ship skills', () => {
     expect(effects(round(opened).events, 'inspection-covered').map((e) => ({ playerId: e.playerId, shipId: e.shipId, crates: e.crates, value: e.value }))).toEqual([
       { playerId: 'p1', shipId: 'r1-p1', crates: 1, value: priceAt(V08, 'arms', price) },
     ]);
-    const port = edit(opened, 'p1', { island: 'smuggler-port' });
+    // The smuggler port covers like anyone since 2026-11-29; with its old switch on, the skill does not cover its arms.
+    expect(Object.fromEntries(effects(round(edit(opened, 'p1', { island: 'smuggler-port' })).events, 'inspected').map((e) => [e.playerId, e.crates]))).toEqual({ p2: 1 });
+    const port = edit(edit(ready(UNCOVERABLE_PORT), 'p1', { skills: { hidden: 1 } }), 'p1', { island: 'smuggler-port' });
     expect(Object.fromEntries(effects(round(port).events, 'inspected').map((e) => [e.playerId, e.crates]))).toEqual({ p1: 2 });
     expect(effects(round(port).events, 'inspection-covered')).toEqual([]);
     // A covered ship the bank would not have reached anyway is not reported: p2 has more arms than the covered p1.

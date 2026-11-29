@@ -325,9 +325,15 @@ export const RULES_V08: Rules = {
   version: 'V0.8',
   // 2026-11-16 island balance (test values): the free port keeps its full capacity and pays half of every ship's fee
   // (v08.islands.freePortFeePercent below); no other drawback.
+  // 2026-11-29 (user, fewer exceptions): the smuggler port's arms can be covered like anyone's; its only drawback is the
+  // guard's +50 G (bot win rate 24.9 % → 27.0 %, docs/simulations/2026-11-29-v08-exceptions-comparison.md).
   islands: {
     ...RULES_V07.islands,
-    traits: { ...RULES_V07.islands.traits, 'free-port': trait({}) },
+    traits: {
+      ...RULES_V07.islands.traits,
+      'free-port': trait({}),
+      'smuggler-port': { ...RULES_V07.islands.traits['smuggler-port'], armsUncoverable: 0 },
+    },
   },
   // 2026-11-14 tuning baseline (docs/proposals/2026-11-playtest-feedback-and-direction.md §10.9), test values only:
   // the gambler's fee drops to 50 G; the freighter, the steadiest ship, costs 75 G (2026-11-15).
@@ -401,7 +407,9 @@ export const RULES_V08: Rules = {
       bossDemandShift: -1,
       // 2026-11-28 (user): 嚴查 also takes one arms crate off each covered ship. With 查緝潮 the allowance is already low
       // enough that every uncovered arms crate is seized, so lowering it again did nothing in most rounds.
-      bossCoveredArmsLoss: 1,
+      // 2026-11-29 (user, fewer exceptions): off again; covers keep everything under 嚴查 too. 嚴查 comes up about once
+      // in eight matches and the bot runs barely moved (docs/simulations/2026-11-29-v08-exceptions-comparison.md).
+      bossCoveredArmsLoss: 0,
       finalBoth: 1,
     },
     // 2026-11-16: the lighthouse's +1 needs a raw die of 3 or more (user's idea: a 1 or 2 can still sink you); the

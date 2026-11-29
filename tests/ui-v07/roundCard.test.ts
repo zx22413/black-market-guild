@@ -26,8 +26,13 @@ describe('round cards (V0.8 prototype, not rules)', () => {
     ]);
   });
 
-  it('words 嚴查 with the crate it takes off covered ships', () => {
-    expect(bossText(rules, 'black-market-rush')).toBe('需求以內的軍火再多查扣 1 箱，有掩護的船也扣 1 箱軍火。');
+  it('words 嚴查 without a covered-ship loss in the current rules', () => {
+    expect(bossText(rules, 'black-market-rush')).toBe('需求以內的軍火再多查扣 1 箱。');
+  });
+
+  it('words 嚴查 with the crate it takes off covered ships when that switch is on', () => {
+    const strict = { ...rules, v08: { ...rules.v08, events: { ...rules.v08.events, bossCoveredArmsLoss: 1 } } };
+    expect(bossText(strict, 'black-market-rush')).toBe('需求以內的軍火再多查扣 1 箱，有掩護的船也扣 1 箱軍火。');
   });
 
   it('calls a boss side without a name of its own 暗潮面', () => {

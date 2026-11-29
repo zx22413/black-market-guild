@@ -18,6 +18,13 @@ describe('island lines by rules', () => {
     expect(islandGlance(RULES_V08, 'lighthouse')[0]!.text).toBe('出航 +1（骰 3 以上）');
     expect(islandText(RULES_V08, 'mine')).toEqual({ ...ISLAND_TEXT.mine, con: '木材只在第 1、4、7、10 回合生產' });
   });
+
+  it('drops the smuggler port arms drawback once its arms can be covered (2026-11-29)', () => {
+    expect(islandText(RULES_V07, 'smuggler-port')).toBe(ISLAND_TEXT['smuggler-port']);
+    expect(islandText(RULES_V08, 'smuggler-port')).toEqual({ ...ISLAND_TEXT['smuggler-port'], con: '部署護衛 +50 G' });
+    expect(islandGlance(RULES_V07, 'smuggler-port')).toBe(ISLAND_GLANCE['smuggler-port']);
+    expect(islandGlance(RULES_V08, 'smuggler-port').map((i) => i.text)).toEqual(['每回合 +1', '幽靈號船費 0', '部署費 +50 G']);
+  });
 });
 
 describe('crate table row text', () => {
