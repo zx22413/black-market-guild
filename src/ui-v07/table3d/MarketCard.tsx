@@ -3,6 +3,7 @@ import { marketSound } from '../audio/marketSounds';
 import { useSoundOnce } from '../audio/useUiSounds';
 import { soundEngine } from '../audio/soundEngine';
 import type React from 'react';
+import { t } from '../../i18n';
 import { RULES_CURRENT } from '../../v07/game';
 import { GOOD_LABELS, stepLabel } from '../labels';
 import { GoodIcon } from './GoodIcon';
@@ -53,7 +54,7 @@ export function MarketCard({ rows, shown }: { readonly rows: readonly MarketRow[
   }, [rows, shown]);
   return (
     <div className="market-card" data-focus="market-card">
-      <header>黑市成交</header>
+      <header>{t('invest.market.results')}</header>
       <table>
         <tbody>
           {rows.slice(0, shown).map((r) => {
@@ -66,9 +67,9 @@ export function MarketCard({ rows, shown }: { readonly rows: readonly MarketRow[
                   <GoodIcon good={r.good} size="sm" /> {GOOD_LABELS[r.good]}
                 </th>
                 <td>
-                  需 {r.demand}
+                  {t('invest.market.need', { count: r.demand })}
                 </td>
-                <td>到 {r.arrived}</td>
+                <td>{t('invest.market.arrived', { count: r.arrived })}</td>
                 <td>
                   <PriceScale before={r.before} after={r.after} />
                 </td>
@@ -80,9 +81,9 @@ export function MarketCard({ rows, shown }: { readonly rows: readonly MarketRow[
               {(r.seized > 0 || r.covered > 0) && (
                 <tr className="mk-seized" style={{ animationDelay: `${settled + SEIZED_MS}ms` }}>
                   <td colSpan={5}>
-                    <b className="mk-stamp" style={{ animationDelay: `${settled + SEIZED_MS}ms` }}>查緝</b>
-                    {r.seized > 0 && `查扣 ${r.seized} 箱，這 ${r.seized} 箱賣不到錢`}
-                    {r.covered > 0 && <span className="mk-covered">{r.seized > 0 && '　'}掩護保住 {r.covered} 箱</span>}
+                    <b className="mk-stamp" style={{ animationDelay: `${settled + SEIZED_MS}ms` }}>{t('invest.market.inspection')}</b>
+                    {r.seized > 0 && t('invest.market.seized', { count: r.seized })}
+                    {r.covered > 0 && <span className="mk-covered">{r.seized > 0 && t('invest.market.gap')}{t('invest.market.covered', { count: r.covered })}</span>}
                   </td>
                 </tr>
               )}

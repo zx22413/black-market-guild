@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
+import { joinList, t } from '../../i18n';
 import { GoodIcon } from '../table3d/GoodIcon';
 import { ArrowIcon } from '../table3d/icons';
 import { GOODS, type PlayerId, type ShipTypeId } from '../../v07/game';
@@ -20,21 +21,21 @@ type Names = Readonly<Record<PlayerId, string>>;
 export const signed = (n: number): string => (n > 0 ? `+${n}` : `−${-n}`);
 
 export function stepTitle(step: BeatStep, names: Names, top = 6): { readonly name: string; readonly who: string } {
-  const who = step.actors.map((id) => names[id] ?? id).join('、');
+  const who = joinList(step.actors.map((id) => names[id] ?? id));
   switch (step.kind) {
     case 'guard':
       // V0.8 prototype: the owner's armory is in this step (the armed ship's bonus counts with the guards'); the events
       // give one number for both, so with guards aboard too the step names both.
-      if (step.armory) return step.actors.length === 0 ? { name: FACILITY_LABELS.armory, who: '船上有軍火' } : { name: `${ROLE_LABELS.guard}＋${FACILITY_LABELS.armory}`, who };
+      if (step.armory) return step.actors.length === 0 ? { name: FACILITY_LABELS.armory, who: t('resolve.step.armed') } : { name: t('resolve.step.guardArmory', { guard: ROLE_LABELS.guard, armory: FACILITY_LABELS.armory }), who };
       return { name: ROLE_LABELS.guard, who };
     case 'pirate':
       return { name: ROLE_LABELS.pirate, who };
     case 'event':
-      return { name: step.source ? (VOYAGE_EVENT_LABELS[step.source as keyof typeof VOYAGE_EVENT_LABELS] ?? '航海事件') : '航海事件', who: '航海事件' };
+      return { name: step.source ? (VOYAGE_EVENT_LABELS[step.source as keyof typeof VOYAGE_EVENT_LABELS] ?? t('resolve.event.kind')) : t('resolve.event.kind'), who: t('resolve.event.kind') };
     case 'island':
-      return { name: step.source ? (ISLAND_LABELS[step.source as keyof typeof ISLAND_LABELS] ?? '島嶼') : '島嶼', who: '島嶼特色' };
+      return { name: step.source ? (ISLAND_LABELS[step.source as keyof typeof ISLAND_LABELS] ?? t('resolve.step.island')) : t('resolve.step.island'), who: t('resolve.step.islandTrait') };
     case 'clamp':
-      return { name: '骰值上下限', who: `最低 1、最高 ${top}` };
+      return { name: t('resolve.step.clamp'), who: t('resolve.step.clampWho', { top }) };
   }
 }
 
@@ -129,7 +130,7 @@ function GambleDice({ gamble, picked, top }: { readonly gamble: Gamble; readonly
     };
   }, [gamble, picked, count, top]);
   return (
-    <div className={`gamble-dice ${picked ? 'picked' : ''}`} role="img" aria-label={picked ? `${gambleText(gamble, true).note}，${gambleText(gamble, true).title}` : gambleText(gamble, false).note}>
+    <div className={`gamble-dice ${picked ? 'picked' : ''}`} role="img" aria-label={picked ? t('resolve.gamble.aria', { note: gambleText(gamble, true).note, title: gambleText(gamble, true).title }) : gambleText(gamble, false).note}>
       {gamble.dice.map((d, i) => {
         const down = i < landed;
         const state = !down ? 'tumble' : !picked ? 'landed' : i === gamble.kept ? 'kept' : 'dropped';
@@ -173,7 +174,7 @@ export function BeatDie({ value, step, stepsShown, type, top = 6, gamble = null,
           {value ?? '?'}
         </div>
       )}
-      <ol className="beat-meter" aria-label={sinkMax === 0 ? `${SHIP_TYPE_LABELS[type]}不會沉` : `${SHIP_TYPE_LABELS[type]}：1～${sinkMax} 沉沒，${sinkMax + 1} 以上抵達`}>
+      <ol className="beat-meter" aria-label={sinkMax === 0 ? t('resolve.meter.safe', { ship: SHIP_TYPE_LABELS[type] }) : t('resolve.meter.range', { ship: SHIP_TYPE_LABELS[type], max: sinkMax, next: sinkMax + 1 })}>
         {meter.map((cell) => (
           <li key={cell.value} className={`${cell.sinks ? 'sink' : 'safe'} ${face === cell.value ? 'on' : ''}`}>
             {cell.value}
@@ -211,9 +212,9 @@ export function BeatCard({ beat, playback, names, viewer, onDone }: BeatCardProp
   return (
     <div className="beat-card">
       <header className="beat-head">
-        <span>第 {beat.round} 回合 · 航程結算</span>
+        <span>{t('resolve.beat.head', { round: beat.round })}</span>
         <strong>
-          {beat.owner === viewer ? '你' : owner}的{SHIP_TYPE_LABELS[beat.type]}
+          {beat.owner === viewer ? t('resolve.owned.mine', { thing: SHIP_TYPE_LABELS[beat.type] }) : t('resolve.owned.other', { owner, thing: SHIP_TYPE_LABELS[beat.type] })}
         </strong>
       </header>
 
@@ -227,25 +228,25 @@ export function BeatCard({ beat, playback, names, viewer, onDone }: BeatCardProp
       </div>
 
       <div className="beat-caption" aria-live="polite">
-        {!view.showStart && <span className="beat-big">出航</span>}
+        {!view.showStart && <span className="beat-big">{t('resolve.beat.sail')}</span>}
         {gamble && (
           <span key={view.gamble} className="beat-big">
             {gambleText(gamble.dice, gamble.picked).title}
             <small>{gambleText(gamble.dice, gamble.picked).note}</small>
           </span>
         )}
-        {view.showStart && !gamble && !lastStep && !view.showOutcome && <span className="beat-big">起始骰值 {view.die ?? beat.start}</span>}
+        {view.showStart && !gamble && !lastStep && !view.showOutcome && <span className="beat-big">{t('resolve.beat.startRoll', { n: view.die ?? beat.start })}</span>}
         {current && (
           <span key={view.stepsShown} className="beat-big">
             {stepTitle(current, names, dieTop(beat)).name} <b className={current.delta > 0 ? 'up' : 'down'}>{signed(current.delta)}</b>
             <small>{stepTitle(current, names, dieTop(beat)).who}</small>
           </span>
         )}
-        {view.showOutcome && <span className={`beat-stamp ${sank ? 'down' : 'up'}`}>{sank ? '沉沒' : '抵達'}</span>}
+        {view.showOutcome && <span className={`beat-stamp ${sank ? 'down' : 'up'}`}>{sank ? t('resolve.stamp.sunk') : t('resolve.beat.arrived')}</span>}
       </div>
 
       <p className="beat-trail">
-        起始 {view.gamble === 'thrown' ? '？' : view.gamble === 'picked' ? view.die : beat.start}
+        {t('resolve.beat.start', { n: view.gamble === 'thrown' ? t('resolve.reveal.unknown') : view.gamble === 'picked' ? (view.die ?? '') : beat.start })}
         {beat.steps.slice(0, view.stepsShown).map((s, i) => (
           <span key={i}>
             <ArrowIcon />
@@ -254,7 +255,7 @@ export function BeatCard({ beat, playback, names, viewer, onDone }: BeatCardProp
         ))}
         {view.showOutcome && (
           <>
-            {' ＝ '}
+            {t('resolve.beat.equals')}
             <b>{beat.final}</b>
           </>
         )}
@@ -262,7 +263,7 @@ export function BeatCard({ beat, playback, names, viewer, onDone }: BeatCardProp
 
       {view.showCargo && (
         <div className="beat-cargo">
-          <span className="beat-label">船上的貨</span>
+          <span className="beat-label">{t('resolve.beat.cargo')}</span>
           {cargo.map((g, i) => (
             <span key={i} className={`beat-crate good-${g}`} style={{ animationDelay: `${i * 90}ms` }}>
               <GoodIcon good={g} />
@@ -270,7 +271,7 @@ export function BeatCard({ beat, playback, names, viewer, onDone }: BeatCardProp
           ))}
           {beat.confiscated.map((c) => (
             <span key={c.good} className="beat-note down">
-              <GoodIcon good={c.good} size="sm" /> {c.units} 被沒收
+              <GoodIcon good={c.good} size="sm" /> {t('resolve.beat.confiscated', { units: c.units })}
             </span>
           ))}
         </div>
@@ -283,7 +284,7 @@ export function BeatCard({ beat, playback, names, viewer, onDone }: BeatCardProp
               {c.amount >= 0 ? '+' : '−'}
               {Math.abs(c.amount)} G
             </b>
-            <span>{c.playerId === viewer ? '你' : (names[c.playerId] ?? c.playerId)}</span>
+            <span>{c.playerId === viewer ? t('resolve.you') : (names[c.playerId] ?? c.playerId)}</span>
             <small>{CASH_REASON_LABELS[c.reason]}</small>
           </li>
         ))}
@@ -292,21 +293,21 @@ export function BeatCard({ beat, playback, names, viewer, onDone }: BeatCardProp
             <b className="up">
               +{g.units} <GoodIcon good={g.good} size="sm" />
             </b>
-            <span>{g.playerId === viewer ? '你' : (names[g.playerId] ?? g.playerId)}</span>
-            <small>打撈公司撈到</small>
+            <span>{g.playerId === viewer ? t('resolve.you') : (names[g.playerId] ?? g.playerId)}</span>
+            <small>{t('resolve.beat.salvageCo')}</small>
           </li>
         ))}
       </ul>
 
       <footer className="beat-foot">
         <button type="button" onClick={stop(() => jump(0))}>
-          再看一次
+          {t('resolve.beat.replay')}
         </button>
         <button type="button" onClick={stop(() => jump(total))}>
-          跳到結果
+          {t('resolve.beat.toResult')}
         </button>
         <button type="button" className="primary" onClick={stop(() => (view.done ? onDone?.() : advance()))}>
-          {view.done ? '繼續' : '下一步'}
+          {view.done ? t('resolve.continue') : t('resolve.beat.next')}
         </button>
       </footer>
     </div>
@@ -325,7 +326,7 @@ export function ShipBeatStage({ beat, names, viewer, onDone }: ShipBeatStageProp
   const playback = useBeatPlayback(beat);
   const owner = names[beat.owner] ?? beat.owner;
   return (
-    <div className="beat-backdrop" onClick={() => (playback.next() ? undefined : onDone?.())} role="dialog" aria-label={`${owner}的船：結算`}>
+    <div className="beat-backdrop" onClick={() => (playback.next() ? undefined : onDone?.())} role="dialog" aria-label={t('resolve.beat.aria', { owner })}>
       <BeatCard beat={beat} playback={playback} names={names} viewer={viewer} {...(onDone ? { onDone } : {})} />
     </div>
   );

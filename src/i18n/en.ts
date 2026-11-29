@@ -1,5 +1,6 @@
 import type { Catalog } from './core';
 import { labelsEn } from './en/labels';
+import { miscEn } from './en/misc';
 import { menuEn } from './en/menu';
 import { investEn } from './en/invest';
 import { resolveEn } from './en/resolve';
@@ -11,6 +12,7 @@ import type { MessageKey } from './zh-Hant';
 
 export const en: Catalog<MessageKey> = {
   ...labelsEn,
+  ...miscEn,
   ...menuEn,
   ...investEn,
   ...resolveEn,

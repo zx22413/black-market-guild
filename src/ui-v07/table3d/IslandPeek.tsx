@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { t } from '../../i18n';
 import { GOODS, type Rules } from '../../v07/game';
 import { clauses } from '../table/clauses';
 import { FACILITY_LABELS, SKILL_LABELS, facilityShield, facilityText, skillText } from '../table/v08Text';
@@ -34,7 +35,7 @@ function Lines({ text, sign }: { readonly text: string; readonly sign?: 'pro' | 
       {clauses(text).map((line) => (
         <li key={line}>
           {sign && (
-            <i className="sign" aria-label={sign === 'pro' ? '好處' : '代價'}>
+            <i className="sign" aria-label={sign === 'pro' ? t('invest.island.pro') : t('invest.island.con')}>
               {sign === 'pro' ? '＋' : '－'}
             </i>
           )}
@@ -54,14 +55,14 @@ export function IslandPeek({ seat, board, rules, cash, onClose }: IslandPeekProp
   const lines = island ? islandText(rules, island) : null;
   const shield = facility ? facilityShield(rules, facility) : null;
   return (
-    <aside className="island-peek" style={{ '--seat': seat.color } as CSSProperties} aria-label={`${seat.name}的島`}>
+    <aside className="island-peek" style={{ '--seat': seat.color } as CSSProperties} aria-label={t('invest.peek.label', { name: seat.name })}>
       <header className="peek-head">
         <b className="peek-owner">{seat.name}</b>
-        <span className="peek-cash" title="現金">
+        <span className="peek-cash" title={t('invest.peek.cash')}>
           <img src={tokenIconUrl('coin')} alt="" />
           {cash.toLocaleString()} G
         </span>
-        <button type="button" className="peek-close" onClick={onClose} aria-label="回到全景">
+        <button type="button" className="peek-close" onClick={onClose} aria-label={t('invest.peek.back')}>
           <CloseIcon />
         </button>
       </header>
@@ -74,11 +75,11 @@ export function IslandPeek({ seat, board, rules, cash, onClose }: IslandPeekProp
             </h3>
             <Lines text={lines.pro} sign="pro" />
             {/* 「沒有缺點」 is not a cost: said plainly, without the minus. */}
-            {lines.con === '沒有缺點' ? <p className="peek-none">{lines.con}</p> : <Lines text={lines.con} sign="con" />}
+            {lines.con === t('island.none') ? <p className="peek-none">{lines.con}</p> : <Lines text={lines.con} sign="con" />}
           </section>
         )}
         <section className="peek-sec">
-          <h4 className="peek-label">建築</h4>
+          <h4 className="peek-label">{t('invest.peek.building')}</h4>
           {facility ? (
             <>
               <p className="peek-item">
@@ -89,33 +90,33 @@ export function IslandPeek({ seat, board, rules, cash, onClose }: IslandPeekProp
               <Lines text={facilityText(rules, facility)} />
             </>
           ) : (
-            <p className="peek-none">還沒蓋</p>
+            <p className="peek-none">{t('invest.peek.noBuilding')}</p>
           )}
         </section>
         <section className="peek-sec">
-          <h4 className="peek-label">船的技能</h4>
+          <h4 className="peek-label">{t('invest.peek.skills')}</h4>
           {skills.length === 0 ? (
-            <p className="peek-none">還沒開啟</p>
+            <p className="peek-none">{t('invest.peek.noSkills')}</p>
           ) : (
-            skills.map((t) => (
-              <div key={t} className="peek-skill">
+            skills.map((ship) => (
+              <div key={ship} className="peek-skill">
                 <p className="peek-item">
-                  <b>{SKILL_LABELS[t]}</b>
-                  <small>{SHIP_TYPE_LABELS[t]}</small>
+                  <b>{SKILL_LABELS[ship]}</b>
+                  <small>{SHIP_TYPE_LABELS[ship]}</small>
                 </p>
-                <Lines text={skillText(rules, t)} />
+                <Lines text={skillText(rules, ship)} />
               </div>
             ))
           )}
         </section>
         <section className="peek-sec">
-          <h4 className="peek-label">倉庫</h4>
+          <h4 className="peek-label">{t('invest.warehouse')}</h4>
           {goods.length > 0 ? (
             <p className="peek-goods">
               <GoodChips goods={goods} />
             </p>
           ) : (
-            <p className="peek-none">空</p>
+            <p className="peek-none">{t('invest.empty')}</p>
           )}
         </section>
       </div>

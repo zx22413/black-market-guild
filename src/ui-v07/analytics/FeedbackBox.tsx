@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { flushNow, track } from './track';
 import type { MatchMode } from './matchStats';
+import { i18n, t } from '../../i18n';
 
 // The result screen's one-tap question (docs/online/public-launch-plan.md §4.4): 👍／👎, an
 // optional line, and the outside survey once its link exists. Asked until answered once.
@@ -45,10 +46,11 @@ export function FeedbackBox({ mode }: { readonly mode: MatchMode }) {
   if (sent) {
     return (
       <div className="feedback-box">
-        <p>謝謝你的回饋！</p>
-        {SURVEY_URL && (
+        <p>{t('menu.feedback.thanks')}</p>
+        {/* The survey form is in Chinese, so only the Chinese page offers it until there is an English one. */}
+        {SURVEY_URL && i18n.locale() === 'zh-Hant' && (
           <a href={SURVEY_URL} target="_blank" rel="noreferrer">
-            想多說一點？填 1 分鐘的問卷
+            {t('menu.feedback.survey')}
           </a>
         )}
       </div>
@@ -56,13 +58,13 @@ export function FeedbackBox({ mode }: { readonly mode: MatchMode }) {
   }
   return (
     <div className="feedback-box">
-      <p>這局好玩嗎？</p>
-      <div className="feedback-choices" role="radiogroup" aria-label="這局好玩嗎">
+      <p>{t('menu.feedback.ask')}</p>
+      <div className="feedback-choices" role="radiogroup" aria-label={t('menu.feedback.askAria')}>
         <button type="button" role="radio" aria-checked={like === true} className={like === true ? 'on' : ''} onClick={() => setLike(true)}>
-          👍 好玩
+          {t('menu.feedback.like')}
         </button>
         <button type="button" role="radio" aria-checked={like === false} className={like === false ? 'on' : ''} onClick={() => setLike(false)}>
-          👎 不太行
+          {t('menu.feedback.dislike')}
         </button>
       </div>
       {like !== null && (
@@ -71,15 +73,15 @@ export function FeedbackBox({ mode }: { readonly mode: MatchMode }) {
             value={text}
             maxLength={TEXT_MAX}
             rows={2}
-            placeholder={like ? '哪裡最好玩？（選填）' : '哪裡卡住或看不懂？（選填）'}
+            placeholder={like ? t('menu.feedback.likePlaceholder') : t('menu.feedback.dislikePlaceholder')}
             onChange={(e) => setText(e.target.value)}
           />
           <div className="feedback-send">
             <button type="button" onClick={() => send(false)}>
-              不用了
+              {t('menu.feedback.skip')}
             </button>
             <button type="button" className="primary" onClick={() => send(true)}>
-              送出
+              {t('menu.feedback.send')}
             </button>
           </div>
         </>

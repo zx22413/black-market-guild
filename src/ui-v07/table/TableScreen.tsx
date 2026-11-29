@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { joinList, labels, t } from '../../i18n';
 import { RULES_CURRENT, type Goods, type IslandId, type PlayerId, type ShipId } from '../../v07/game';
 import { ISLAND_LABELS, VOYAGE_EVENT_LABELS, VOYAGE_EVENT_TEXT } from '../labels';
 import { eventLine } from '../log';
@@ -14,7 +15,7 @@ import { ShipsPanel } from './ShipsPanel';
 import { Card } from './parts';
 import type { FormProps } from './forms';
 
-const PHASE_LABELS = { 'island-choice': '選島', invest: '投資', 'role-deployment': '部署角色' } as const;
+const PHASE_LABELS = labels('shared.phase', ['island-choice', 'invest', 'role-deployment'] as const);
 
 interface TableScreenProps {
   readonly session: GameSession;
@@ -47,7 +48,7 @@ export function TableScreen({ session, onExit }: TableScreenProps) {
   const shipOwnerName = useCallback(
     (id: ShipId) => {
       const ship = played.flatMap((e) => (e.type === 'ships-launched' ? e.ships : [])).find((s) => s.id === id);
-      return ship ? `${nameOf(ship.owner)}的船` : id;
+      return ship ? t('shared.ship.of', { name: nameOf(ship.owner) }) : id;
     },
     [played, nameOf],
   );
@@ -71,25 +72,25 @@ export function TableScreen({ session, onExit }: TableScreenProps) {
     <div className="v7-table">
       <header className="v7-top">
         <div className="v7-title">
-          <strong>{board.round === 0 ? '選島' : `第 ${board.round} / ${RULES_CURRENT.rounds} 回合`}</strong>
+          <strong>{board.round === 0 ? PHASE_LABELS['island-choice'] : t('shared.table.round', { round: board.round, total: RULES_CURRENT.rounds })}</strong>
           {phase && <span className="v7-phase">{PHASE_LABELS[phase]}</span>}
         </div>
         {board.voyageEvent && (
           <span className="v7-event" title={VOYAGE_EVENT_TEXT[board.voyageEvent]}>
-            航海事件：{VOYAGE_EVENT_LABELS[board.voyageEvent]}（{VOYAGE_EVENT_TEXT[board.voyageEvent]}）
+            {t('shared.table.event', { label: VOYAGE_EVENT_LABELS[board.voyageEvent], text: VOYAGE_EVENT_TEXT[board.voyageEvent] })}
           </span>
         )}
         <div className="v7-top-actions">
           {!caughtUp && !holding && (
             <button className="v7-btn" onClick={playback.skip}>
-              略過演出 ▶▶
+              {t('shared.table.skip')}
             </button>
           )}
           <button className="v7-btn" aria-expanded={logOpen} onClick={() => setLogOpen(!logOpen)}>
-            航海日誌
+            {t('shared.table.log')}
           </button>
           <button className="v7-btn" onClick={onExit}>
-            離開
+            {t('shared.table.leave')}
           </button>
         </div>
       </header>
@@ -98,11 +99,11 @@ export function TableScreen({ session, onExit }: TableScreenProps) {
 
       <div className="v7-body">
         <aside className="v7-info">
-          <Card title="商會">
+          <Card title={t('shared.table.guilds')}>
             <PlayersPanel board={board} order={order} nameOf={nameOf} viewerId={viewerId} waiting={playback.waiting} />
           </Card>
           {board.round > 0 && (
-            <Card title="本回合的船">
+            <Card title={t('shared.table.ships')}>
               <ShipsPanel board={board} nameOf={nameOf} myCargo={myCargo} viewerId={viewerId} />
             </Card>
           )}
@@ -110,16 +111,16 @@ export function TableScreen({ session, onExit }: TableScreenProps) {
 
         <main className="v7-act" ref={actRef}>
           {holding && (
-            <Card title={`第 ${board.round} 回合結束`}>
-              <p className="v7-muted">看一下結算結果，準備好了就進入下一回合。</p>
+            <Card title={t('shared.table.roundEnd', { round: board.round })}>
+              <p className="v7-muted">{t('shared.table.roundEndText')}</p>
               <button className="v7-primary" onClick={playback.release}>
-                進入下一回合
+                {t('shared.table.next')}
               </button>
             </Card>
           )}
 
           {request && activeView && formProps && (
-            <Card title={`${PHASE_LABELS[request.context.decision.phase]}${viewerId ? `・${nameOf(viewerId)}` : ''}`}>
+            <Card title={viewerId ? t('shared.table.phaseWho', { phase: PHASE_LABELS[request.context.decision.phase], name: nameOf(viewerId) }) : PHASE_LABELS[request.context.decision.phase]}>
               {phase === 'island-choice' && <IslandForm key={request.id} {...formProps} />}
               {phase === 'invest' && <InvestForm key={request.id} {...formProps} />}
               {phase === 'role-deployment' && <DeployForm key={request.id} {...formProps} />}
@@ -127,28 +128,28 @@ export function TableScreen({ session, onExit }: TableScreenProps) {
           )}
 
           {caughtUp && !request && snapshot.status === 'running' && !playback.handoffTo && (
-            <Card title="等待中">
-              <p className="v7-muted">{waitingNames.length > 0 ? `等待 ${waitingNames.join('、')} 決定…` : '結算中…'}</p>
+            <Card title={t('shared.table.waiting')}>
+              <p className="v7-muted">{waitingNames.length > 0 ? t('shared.table.waitingFor', { names: joinList(waitingNames) }) : t('shared.table.settling')}</p>
             </Card>
           )}
 
-          {!caughtUp && !holding && <p className="v7-muted v7-playing">演出中…</p>}
+          {!caughtUp && !holding && <p className="v7-muted v7-playing">{t('shared.table.playing')}</p>}
 
           {view && (
-            <Card title="只有你知道" className="v7-private">
+            <Card title={t('shared.table.private')} className="v7-private">
               <PrivateNotes view={view} island={board.players[view.playerId]?.island ?? null} notes={playback.privateNotes} nameOf={nameOf} />
             </Card>
           )}
 
           {caughtUp && snapshot.result && <ResultPanel result={snapshot.result} nameOf={nameOf} onRestart={onExit} />}
-          {snapshot.error && <p className="v7-error">對局發生錯誤：{snapshot.error}</p>}
+          {snapshot.error && <p className="v7-error">{t('shared.table.error', { error: snapshot.error })}</p>}
         </main>
       </div>
 
       {logOpen && (
-        <aside className="v7-log" aria-label="航海日誌">
+        <aside className="v7-log" aria-label={t('shared.table.log')}>
           <button className="v7-btn close" onClick={() => setLogOpen(false)}>
-            收起
+            {t('shared.table.close')}
           </button>
           <ol>
             {logLines.map((line, i) => (
@@ -163,11 +164,11 @@ export function TableScreen({ session, onExit }: TableScreenProps) {
       {playback.handoffTo && (
         <div className="v7-handoff">
           <div>
-            <p>請將裝置交給</p>
+            <p>{t('shared.table.handTo')}</p>
             <h1>{nameOf(playback.handoffTo)}</h1>
-            <p className="v7-muted">其他玩家請勿偷看。</p>
+            <p className="v7-muted">{t('shared.table.noPeek')}</p>
             <button className="v7-primary" onClick={playback.confirmHandoff}>
-              我是 {nameOf(playback.handoffTo)}，開始
+              {t('shared.table.imReady', { name: nameOf(playback.handoffTo) })}
             </button>
           </div>
         </div>
@@ -190,9 +191,9 @@ function PrivateNotes({
   return (
     <div className="v7-private-body">
       <p>
-        你的島：<b>{island ? ISLAND_LABELS[island] : '尚未選定'}</b>
+        {t('shared.table.yourIsland')}<b>{island ? ISLAND_LABELS[island] : t('shared.table.noIsland')}</b>
       </p>
-      <p className="v7-muted">你的貨只會出現在這裡。</p>
+      <p className="v7-muted">{t('shared.table.yourCargo')}</p>
     </div>
   );
 }

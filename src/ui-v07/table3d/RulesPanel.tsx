@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { joinList, labels, t } from '../../i18n';
 import { GOODS, RULES_CURRENT, SHIP_TYPE_IDS, TIDE_CARD, TIDE_KINDS, V08_BUILDING_IDS, eventsOn, type Goods, type IslandId, type RoleId, type Rules, type VoyageEventId } from '../../v07/game';
 import { GOOD_LABELS, ISLAND_LABELS, ROLE_LABELS, SHIP_TYPE_LABELS, VOYAGE_EVENT_LABELS, VOYAGE_EVENT_TEXT, islandText, wealthRuleText } from '../labels';
 import { soundEngine } from '../audio/soundEngine';
@@ -25,29 +26,26 @@ import './rulesBook.css';
 
 export type RulesTab = 'roles' | 'islands' | 'ships' | 'buildings' | 'goods' | 'events' | 'score' | 'online';
 
-export const RULES_TABS: readonly { readonly id: RulesTab; readonly label: string }[] = [
-  { id: 'roles', label: '角色' },
-  { id: 'islands', label: '島嶼' },
-  { id: 'ships', label: '船' },
-  { id: 'buildings', label: '建築' },
-  { id: 'goods', label: '貨品' },
-  { id: 'events', label: '事件' },
-  { id: 'score', label: '計分' },
-  { id: 'online', label: '連線' },
-];
+const RULES_TAB_IDS: readonly RulesTab[] = ['roles', 'islands', 'ships', 'buildings', 'goods', 'events', 'score', 'online'];
+const RULES_TAB_LABELS = labels<RulesTab>('resolve.rulesTab', RULES_TAB_IDS);
+
+export const RULES_TABS: readonly { readonly id: RulesTab; readonly label: string }[] = RULES_TAB_IDS.map((id) => ({
+  id,
+  get label() {
+    return RULES_TAB_LABELS[id];
+  },
+}));
 
 const keysOf = <K extends string>(record: Readonly<Record<K, unknown>>): K[] => Object.keys(record) as K[];
 
 /** A material cost in words: 「2 木材、1 鐵礦」. */
 const costText = (cost: Goods): string =>
-  GOODS.filter((g) => cost[g] > 0)
-    .map((g) => `${cost[g]} ${GOOD_LABELS[g]}`)
-    .join('、');
+  joinList(GOODS.filter((g) => cost[g] > 0).map((g) => t('resolve.rules.cost', { n: cost[g], good: GOOD_LABELS[g] })));
 
 /** §8.2, §10: the one material action a round, with the rules' numbers. */
 function materialRule(rules: Rules): string {
   const v = rules.v08;
-  return `每回合投資時，可以用倉庫裡的貨做一個材料行動：\n開啟一種船的技能：${costText(v.costs.open)}，最多開 ${v.maxSkills} 種船。\n蓋一棟建築：${costText(v.costs.build.repairyard)}，一局只能蓋 ${v.maxBuildings} 棟。\n做了什麼在提交後公開，這回合就生效。`;
+  return t('resolve.rules.material', { open: costText(v.costs.open), maxSkills: v.maxSkills, build: costText(v.costs.build.repairyard), maxBuildings: v.maxBuildings });
 }
 
 /** §12.1: the event deck, the two advance cards and the season, with the rules' numbers. */
@@ -55,16 +53,16 @@ function deckRules(rules: Rules): readonly { readonly title: string; readonly te
   const e = rules.v08.events;
   return [
     {
-      title: '事件牌庫與局長',
-      text: `每回合開始時翻一張事件。「暗潮將至」在第 ${e.firstAdvanceFrom}～${e.firstAdvanceTo} 回合之間翻出，「最後的大市集」在第 ${e.secondAdvanceFrom}～${e.secondAdvanceTo} 回合之間翻出，翻到它的那回合就是最後一回合。\n確切是哪一回合是隨機的，不公開。`,
+      title: t('resolve.rules.deck'),
+      text: t('resolve.rules.deck.text', { a: e.firstAdvanceFrom, b: e.firstAdvanceTo, c: e.secondAdvanceFrom, d: e.secondAdvanceTo }),
     },
     {
-      title: '暗潮將至',
-      text: `這回合沒有一般事件，改公開這局的暗潮是兩種候選裡的哪一種。\n這回合結束時，倉庫裡每種貨少 ${e.warehouseLossPercent}%（無條件捨去）。\n下一回合起是暗潮季，暗潮每回合生效到最後。`,
+      title: t('resolve.advance.rising'),
+      text: t('resolve.rules.rising.text', { percent: e.warehouseLossPercent }),
     },
     {
-      title: '最後的大市集',
-      text: `最後一回合，沒有一般事件。每種貨需求 +${e.openMarketDemand}、價格不會下跌、每艘船擲 ${e.lastGambleDice} 顆骰取高的。\n暗潮照常生效，但崩盤潮被「不會下跌」蓋過。這回合不能選巨鯨號。`,
+      title: t('resolve.advance.final'),
+      text: t('resolve.rules.final.text', { n: e.openMarketDemand, dice: e.lastGambleDice, freighter: SHIP_TYPE_LABELS.freighter }),
     },
   ];
 }
@@ -94,7 +92,7 @@ export function RulesEntries({ tab }: { readonly tab: RulesTab }) {
               <b>{ISLAND_LABELS[island]}</b>
               <IslandGlance island={island} />
               <p>
-                {islandText(RULES_CURRENT, island).pro}。{islandText(RULES_CURRENT, island).con}。
+                {t('resolve.rank.islandText', { pro: islandText(RULES_CURRENT, island).pro, con: islandText(RULES_CURRENT, island).con })}
               </p>
             </li>
           ))}
@@ -104,7 +102,7 @@ export function RulesEntries({ tab }: { readonly tab: RulesTab }) {
       return (
         <>
           <li>
-            <b>選船與出航</b>
+            <b>{t('resolve.rules.pick')}</b>
             <p>{shipRuleIntro(RULES_CURRENT)}</p>
           </li>
           {SHIP_TYPE_IDS.map((ship) => (
@@ -113,7 +111,7 @@ export function RulesEntries({ tab }: { readonly tab: RulesTab }) {
               <p>{shipDetail(ship, RULES_CURRENT)}</p>
               {RULES_CURRENT.v08.skills === 1 && (
                 <p>
-                  技能「{SKILL_LABELS[ship]}」：{skillText(RULES_CURRENT, ship)}。
+                  {t('resolve.rules.skill', { skill: SKILL_LABELS[ship], text: skillText(RULES_CURRENT, ship) })}
                 </p>
               )}
             </li>
@@ -124,7 +122,7 @@ export function RulesEntries({ tab }: { readonly tab: RulesTab }) {
       return (
         <>
           <li>
-            <b>材料行動</b>
+            <b>{t('resolve.rules.material.title')}</b>
             <p>{materialRule(RULES_CURRENT)}</p>
           </li>
           {V08_BUILDING_IDS.map((building) => {
@@ -133,7 +131,7 @@ export function RulesEntries({ tab }: { readonly tab: RulesTab }) {
               <li key={building}>
                 <b>{FACILITY_LABELS[building]}</b>
                 <p>
-                  {facilityText(RULES_CURRENT, building)}。{shield ? `\n暗潮季：${shield}。` : ''}
+                  {t('resolve.rules.building', { text: facilityText(RULES_CURRENT, building), shield: shield ? t('resolve.rules.season', { shield }) : '' })}
                 </p>
               </li>
             );
@@ -144,7 +142,7 @@ export function RulesEntries({ tab }: { readonly tab: RulesTab }) {
       return (
         <>
           <li>
-            <b>黑市價格</b>
+            <b>{t('resolve.rules.prices')}</b>
             <p>{marketRule(RULES_CURRENT)}</p>
           </li>
           {GOODS.map((good) => (
@@ -181,8 +179,14 @@ export function RulesEntries({ tab }: { readonly tab: RulesTab }) {
                 <li key={tide}>
                   <b>{TIDE_LABELS[tide]}</b>
                   <p>
-                    暗潮季每回合：{tideText(RULES_CURRENT, tide)}。{'\n'}擋得住：{tideShield(RULES_CURRENT, tide)}。{'\n'}這局是{TIDE_LABELS[tide]}時，抽到「{VOYAGE_EVENT_LABELS[card]}」會翻成
-                    {bossTitle(card) === VOYAGE_EVENT_LABELS[card] ? '暗潮面' : `「${bossTitle(card)}」`}：{bossText(RULES_CURRENT, card)}
+                    {t('resolve.rules.tide', {
+                      text: tideText(RULES_CURRENT, tide),
+                      shield: tideShield(RULES_CURRENT, tide),
+                      tide: TIDE_LABELS[tide],
+                      event: VOYAGE_EVENT_LABELS[card],
+                      dark: bossTitle(card) === VOYAGE_EVENT_LABELS[card] ? t('resolve.flip.darkSide') : t('resolve.flip.named', { name: bossTitle(card) }),
+                      boss: bossText(RULES_CURRENT, card),
+                    })}
                   </p>
                 </li>
               );
@@ -192,7 +196,7 @@ export function RulesEntries({ tab }: { readonly tab: RulesTab }) {
     case 'score':
       return (
         <li>
-          <b>總財富</b>
+          <b>{t('resolve.rules.score')}</b>
           <p>{wealthRuleText()}</p>
         </li>
       );
@@ -239,7 +243,7 @@ export function RulesPanel({ onClose: close, where = 'table' }: RulesPanelProps)
     const el = spread.current;
     if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       el.scrollTop = 0;
-      const order = (t: RulesTab) => RULES_TABS.findIndex((r) => r.id === t);
+      const order = (id: RulesTab) => RULES_TABS.findIndex((r) => r.id === id);
       setTurn({
         key: performance.now(),
         from: tab,
@@ -257,26 +261,26 @@ export function RulesPanel({ onClose: close, where = 'table' }: RulesPanelProps)
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
-  const labelOf = (t: RulesTab) => RULES_TABS.find((r) => r.id === t)?.label ?? '';
+  const labelOf = (id: RulesTab) => RULES_TABS.find((r) => r.id === id)?.label ?? '';
   const label = labelOf(tab);
-  const page = (t: RulesTab): ReactNode => (
+  const page = (id: RulesTab): ReactNode => (
     <>
       <header className="rules-run">
-        <span>規則</span>
-        <span>{labelOf(t)}</span>
+        <span>{t('resolve.menu.rules')}</span>
+        <span>{labelOf(id)}</span>
       </header>
       <ul className="rules-list rules-pages">
-        <RulesEntries tab={t} />
+        <RulesEntries tab={id} />
       </ul>
     </>
   );
   return (
-    <div className="beat-backdrop rules-backdrop" role="dialog" aria-modal="true" aria-label="規則" onClick={onClose}>
+    <div className="beat-backdrop rules-backdrop" role="dialog" aria-modal="true" aria-label={t('resolve.menu.rules')} onClick={onClose}>
       <div className="rules-book" onClick={(e) => e.stopPropagation()}>
-        <nav className="rules-index" role="tablist" aria-label="規則章節">
-          {RULES_TABS.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`rules-tab ${tab === t.id ? 'on' : ''}`} onClick={() => turnTo(t.id)}>
-              {t.label}
+        <nav className="rules-index" role="tablist" aria-label={t('resolve.rules.chapters')}>
+          {RULES_TABS.map((r) => (
+            <button key={r.id} type="button" role="tab" aria-selected={tab === r.id} className={`rules-tab ${tab === r.id ? 'on' : ''}`} onClick={() => turnTo(r.id)}>
+              {r.label}
             </button>
           ))}
         </nav>
@@ -285,7 +289,7 @@ export function RulesPanel({ onClose: close, where = 'table' }: RulesPanelProps)
             {page(tab)}
           </div>
           {turn && <RulesPageTurn key={turn.key} turn={turn} page={page} onDone={() => setTurn(null)} />}
-          <button type="button" className="rules-close" aria-label="闔上" title="闔上" onClick={onClose}>
+          <button type="button" className="rules-close" aria-label={t('resolve.rules.close')} title={t('resolve.rules.close')} onClick={onClose}>
             <CloseIcon />
           </button>
           <BrassCorner at="tl" />

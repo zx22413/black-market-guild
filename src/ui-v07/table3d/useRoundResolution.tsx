@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { t } from '../../i18n';
 import { ESCORT_EFFECTS, SETTLED_EFFECTS, facilityReactions, workGoods, type FacilityReaction } from './facilityShow';
 import { skillMoments } from '../beats/skillShow';
 import type { Deployment, GoodId, Goods, MatchEvent, PlayerId, PrivateEvent, ShipId, TideKind, V08Effect, VoyageEventId } from '../../v07/game';
@@ -404,7 +405,7 @@ export function useRoundResolution(input: ResolutionInput): Resolution {
           clamp: true,
           node: (
             <span key={flying.key} className={`flight-chip ${flying.amount !== null && flying.amount < 0 ? 'down' : ''} ${flying.work ? 'work' : ''} ${inspecting ? 'inspect' : ''} ${coverHeld ? 'cover' : ''}`} style={{ borderColor: colorOf(flying.playerId) }}>
-              {flying.amount !== null && <b>{flying.amount >= 0 ? '+' : '−'}{Math.abs(flying.amount)} G</b>} {flying.playerId === viewer ? '你' : nameOf(flying.playerId)} · {withGoodIcons(flying.label)}{flying.shipId && <small> · {shipLabel(events, round!, flying.shipId, viewer, nameOf)}</small>}
+              {flying.amount !== null && <b>{flying.amount >= 0 ? '+' : '−'}{Math.abs(flying.amount)} G</b>} {flying.playerId === viewer ? t('resolve.you') : nameOf(flying.playerId)} · {withGoodIcons(flying.label)}{flying.shipId && <small> · {shipLabel(events, round!, flying.shipId, viewer, nameOf)}</small>}
             </span>
           ),
         },
@@ -442,7 +443,7 @@ export function useRoundResolution(input: ResolutionInput): Resolution {
   const coverStep = stage === 'voyage' && beat ? beat.steps.findIndex((s) => s.armory) : -1;
   const covering = coverStep >= 0 && beat && playback.view.stepsShown > coverStep ? voyageWorks.filter((r) => r.shipId === beat.shipId && ESCORT_EFFECTS.has(r.effect)) : [];
   const escorts = playback.view.stepsShown === coverStep + 1 && !playback.view.showOutcome ? covering : [];
-  const reactions: Reaction[] = [...atOutcome, ...salvaged.map((m): Reaction => ({ playerId: m.playerId, shipId: null, effect: m.effect, text: `${m.name}：${m.text}` }))];
+  const reactions: Reaction[] = [...atOutcome, ...salvaged.map((m): Reaction => ({ playerId: m.playerId, shipId: null, effect: m.effect, text: t('resolve.reaction.line', { building: m.name, text: m.text }) }))];
   const working =
     stage === 'voyage' && beat && playback.view.showOutcome
       ? reactions.filter((r) => r.shipId === beat.shipId)
@@ -495,7 +496,7 @@ export function useRoundResolution(input: ResolutionInput): Resolution {
       if (d.targetShipId) onShips.set(d.targetShipId, [...(onShips.get(d.targetShipId) ?? []), d]);
     }
   }
-  const nameOrYou = (id: PlayerId) => (id === viewer ? '你' : nameOf(id));
+  const nameOrYou = (id: PlayerId) => (id === viewer ? t('resolve.you') : nameOf(id));
   // A badge is stamped once what it came to is on screen: its ship's outcome, or the market for brokers.
   const results = round === null ? new Map() : roleResults(events, round);
   const shipDone = (shipId: ShipId): boolean => {
@@ -546,26 +547,26 @@ export function useRoundResolution(input: ResolutionInput): Resolution {
         {label}
       </button>
     );
-  const owner = beat ? (beat.owner === viewer ? '你' : nameOf(beat.owner)) : '';
-  const wantedSeats = wantedIds.map((id) => ({ name: id === viewer ? '你' : nameOf(id), color: colorOf(id) }));
+  const owner = beat ? (beat.owner === viewer ? t('resolve.you') : nameOf(beat.owner)) : '';
+  const wantedSeats = wantedIds.map((id) => ({ name: id === viewer ? t('resolve.you') : nameOf(id), color: colorOf(id) }));
   const bar = (
     <>
       <StageSteps stage={stage ?? 'event'} />
       {stage === 'wanted' ? (
         <>
           <WantedChips seats={wantedSeats} />
-          <SkipButton label="跳過" disabled={lockSkips} onClick={() => setStage(afterWanted)} />
+          <SkipButton label={t('resolve.skip')} disabled={lockSkips} onClick={() => setStage(afterWanted)} />
         </>
       ) : stage === 'event' ? (
-        go('繼續', () => setStage('reveal'), false)
+        go(t('resolve.continue'), () => setStage('reveal'), false)
       ) : stage === 'reveal' ? (
         <>
-          {groups.length === 0 ? <span className="chip muted">沒有人部署角色</span> : <RevealChips groups={groups} shown={groupsShown} />}
-          {allRevealed ? go(countdownLabel(beats.length > 0 ? '開始航程' : '繼續', waitingAt === 'reveal' ? secondsLeft : null), () => setStage(beats.length > 0 ? 'voyage' : 'market')) : <SkipButton label="全部揭露" disabled={lockSkips} onClick={() => setGroupsShown(groups.length)} />}
+          {groups.length === 0 ? <span className="chip muted">{t('resolve.noRoles')}</span> : <RevealChips groups={groups} shown={groupsShown} />}
+          {allRevealed ? go(countdownLabel(beats.length > 0 ? t('resolve.startVoyage') : t('resolve.continue'), waitingAt === 'reveal' ? secondsLeft : null), () => setStage(beats.length > 0 ? 'voyage' : 'market')) : <SkipButton label={t('resolve.revealAll')} disabled={lockSkips} onClick={() => setGroupsShown(groups.length)} />}
         </>
       ) : stage === 'voyage' ? (
         <>
-          <span className={`bar-chips ${beat && !mine(beat) ? 'dim' : ''}`} title={beat && !mine(beat) ? '和你無關，快速帶過' : undefined}>
+          <span className={`bar-chips ${beat && !mine(beat) ? 'dim' : ''}`} title={beat && !mine(beat) ? t('resolve.notYours') : undefined}>
             <span className="chip">
               <i className="seat-dot" style={{ background: beat ? colorOf(beat.owner) : '#888' }} />
               {owner}
@@ -574,12 +575,12 @@ export function useRoundResolution(input: ResolutionInput): Resolution {
               {voyageIndex + 1}/{beats.length}
             </span>
           </span>
-          <SkipButton label="跳過航程" disabled={lockSkips} onClick={() => setStage('market')} />
+          <SkipButton label={t('resolve.skipVoyage')} disabled={lockSkips} onClick={() => setStage('market')} />
         </>
       ) : stage === 'market' ? (
         <>
-          <LockHint icon={<InfoIcon />} text="到港量和需求比較，決定新價格；這回合的貨都用新價格賣。" />
-          {rowsShown >= rows.length ? go('繼續', () => setStage('settle'), false) : <SkipButton label="跳過" disabled={lockSkips} onClick={() => setStage('settle')} />}
+          <LockHint icon={<InfoIcon />} text={t('resolve.marketHint')} />
+          {rowsShown >= rows.length ? go(t('resolve.continue'), () => setStage('settle'), false) : <SkipButton label={t('resolve.skip')} disabled={lockSkips} onClick={() => setStage('settle')} />}
         </>
       ) : stage === 'settle' ? (
         <>
@@ -590,7 +591,7 @@ export function useRoundResolution(input: ResolutionInput): Resolution {
             </span>
             {flying && <span className="chip">{withGoodIcons(flying.label)}</span>}
           </span>
-          <SkipButton label={viewer === null ? '跳過結帳' : '跳到帳單'} disabled={lockSkips} onClick={() => (viewer === null ? finish() : setStage('receipt'))} />
+          <SkipButton label={viewer === null ? t('resolve.skipSettle') : t('resolve.toBill')} disabled={lockSkips} onClick={() => (viewer === null ? finish() : setStage('receipt'))} />
         </>
       ) : null}
     </>

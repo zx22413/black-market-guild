@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { soundEngine } from './soundEngine';
 import { isMuted, setMuted, subscribeMuted } from './soundSettings';
+import { t } from '../../i18n';
 
 // Drawn here rather than in table3d/icons so the menu does not load the table's icon set.
 const LINE = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
@@ -18,7 +19,7 @@ function SpeakerIcon({ off }: { readonly off: boolean }) {
 /** The sound on/off button: in the menu corner and in the match's top-right menu. */
 export function SoundToggle({ className }: { readonly className?: string }) {
   const muted = useSyncExternalStore(subscribeMuted, isMuted);
-  const label = muted ? '開啟聲音' : '關閉聲音';
+  const label = muted ? t('misc.sound.on') : t('misc.sound.off');
   return (
     <button
       type="button"

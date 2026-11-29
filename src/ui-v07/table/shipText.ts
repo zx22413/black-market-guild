@@ -1,3 +1,4 @@
+import { joinList, t } from '../../i18n';
 import { crateTerms, cratesOn, shipFinalCap, shipIncomePercent, type Rules, type ShipTypeId } from '../../v07/game';
 import { SHIP_TYPE_TEXT } from '../labels';
 
@@ -7,9 +8,9 @@ import { SHIP_TYPE_TEXT } from '../labels';
 /** How a round of ship choosing works (§8), for the top of the ships chapter. */
 export function shipRuleIntro(rules: Rules): string {
   if (cratesOn(rules)) {
-    return `每回合最多派一艘船：投資時先選船型，再從倉庫裝貨，至少 1 箱才能出航。基本載量 ${rules.capacity.base} 箱。船費出航時付，沉了不退。\n航行骰（1d6，結算前沒人看得到）加上護衛、海盜、航海事件與島嶼的修正，就是最終值。最終值對照船的掉貨表，決定沉沒或掉幾箱；先掉變價前最便宜的貨，掉進海裡的不算到港量。\n收入 ＝ 到港箱數 × 新價格 × 倍率。`;
+    return t('shared.ship.introCrates', { capacity: rules.capacity.base });
   }
-  return `每名玩家每回合最多派一艘船：投資時先選船型，再從倉庫裝貨，至少裝 1 單位才出航，基本載量 ${rules.capacity.base} 單位。船費出航時付，沉沒不退。本版沒有建築，材料只用來裝船販售。航行骰（1d6，結算前沒有人看得到）加上護衛、海盜、航海事件與島嶼的修正，就是這艘船的最終值；每艘船各有一條「最終值對應貨物價值比例」的曲線，曲線上收入為 0 就是沉沒。`;
+  return t('shared.ship.introUnits', { capacity: rules.capacity.base });
 }
 
 /** The curve in words: 「1→沉、2→30%、…、6→100%」; an uncapped ship's last entry reads 「9 以上→300%」. */
@@ -21,20 +22,20 @@ export function curveText(rules: Rules, type: ShipTypeId): string {
   const parts = Array.from({ length: top - dieMin + 1 }, (_, i) => {
     const final = dieMin + i;
     const percent = shipIncomePercent(rules, type, final);
-    const label = uncapped && final === top ? `${final} 以上` : `${final}`;
-    return `${label}→${percent === 0 ? '沉' : `${percent}%`}`;
+    const label = uncapped && final === top ? t('shared.curve.orMore', { final }) : `${final}`;
+    return `${label}→${percent === 0 ? t('shared.curve.sinks') : `${percent}%`}`;
   });
-  return parts.join('、');
+  return joinList(parts);
 }
 
 const PLAIN = { raised: false, level: 0, facility: null, island: null } as const;
 
 /** One final value of the crate table in words: 沉, 全到, 掉 N, with a multiplier other than ×1 after it. */
 function crateCell(rules: Rules, type: ShipTypeId, final: number): string {
-  const t = crateTerms(rules, type, final, PLAIN);
-  if (t.sinks) return '沉';
-  const kept = t.lose === 0 ? '全到' : `掉 ${t.lose}`;
-  return t.percent === 100 ? kept : `${kept} ×${t.percent / 100}`;
+  const terms = crateTerms(rules, type, final, PLAIN);
+  if (terms.sinks) return t('shared.crate.sunk');
+  const kept = terms.lose === 0 ? t('shared.crate.all') : t('shared.crate.lose', { lose: terms.lose });
+  return terms.percent === 100 ? kept : `${kept} ×${terms.percent / 100}`;
 }
 
 /**
@@ -52,24 +53,25 @@ export function crateText(rules: Rules, type: ShipTypeId): string {
     if (last && last.cell === cell && final <= dieMax) runs[runs.length - 1] = { ...last, to: final };
     else runs.push({ from: final, to: final, cell });
   }
-  return runs
-    .map((r) => {
-      const label = uncapped && r.to === top ? `${r.from} 以上` : r.from === r.to ? `${r.from}` : `${r.from}～${r.to}`;
-      return `${label}→${r.cell}`;
-    })
-    .join('、');
+  const text = (r: { from: number; to: number; cell: string }): string => {
+    const label = uncapped && r.to === top ? t('shared.curve.orMore', { final: r.from }) : r.from === r.to ? `${r.from}` : t('shared.range', { from: r.from, to: r.to });
+    return `${label}→${r.cell}`;
+  };
+  return joinList(runs.map(text));
 }
 
 /** One ship type's description: fee, capacity, rest time, its curve and what sets it apart. */
 export function shipDetail(type: ShipTypeId, rules: Rules): string {
-  const t = rules.ships.types[type];
+  const ship = rules.ships.types[type];
   const special = SHIP_TYPE_TEXT[type] ?? '';
   const basics = [
-    t.fee === 0 ? '船費 0。' : `船費 ${t.fee} G。`,
-    t.capacity > 0 && !special.includes('載量') ? `載量 +${t.capacity}。` : '',
-    t.cooldown > 0 ? `用過後休息 ${t.cooldown} 回合。` : '',
+    ship.fee === 0 ? t('shared.ship.feeFree') : t('shared.ship.fee', { fee: ship.fee }),
+    ship.capacity > 0 && !special.includes(t('shared.ship.capacityWord')) ? t('shared.ship.capacity', { capacity: ship.capacity }) : '',
+    ship.cooldown > 0 ? t('shared.ship.cooldown', { count: ship.cooldown }) : '',
     special,
-  ].join('');
-  const table = cratesOn(rules) ? `掉貨表：${crateText(rules, type)}。` : `最終值對應貨物價值：${curveText(rules, type)}。`;
+  ]
+    .filter(Boolean)
+    .join(t('shared.gap'));
+  const table = cratesOn(rules) ? t('shared.ship.lossTable', { table: crateText(rules, type) }) : t('shared.ship.valueTable', { table: curveText(rules, type) });
   return `${basics}\n${table}`;
 }

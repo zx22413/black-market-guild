@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../../i18n';
 import { useSoundOnce } from '../audio/useUiSounds';
 
 // A gentle "are you sure?" before submitting something unfinished: says what is missing, lets the
@@ -28,14 +29,14 @@ export function ReminderDialog({ title, lines, onBack, onConfirm }: ReminderDial
         </ul>
         <label className="reminder-skip">
           <input type="checkbox" checked={skip} onChange={(e) => setSkip(e.target.checked)} />
-          不再提醒
+          {t('shared.reminder.skip')}
         </label>
         <footer className="beat-foot">
           <button type="button" className="primary" onClick={onBack} autoFocus>
-            回去補上
+            {t('shared.reminder.back')}
           </button>
           <button type="button" onClick={() => onConfirm(skip)}>
-            仍要提交
+            {t('shared.reminder.submit')}
           </button>
         </footer>
       </div>

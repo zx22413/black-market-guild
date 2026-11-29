@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { joinList, t } from '../../i18n';
 import { FeedbackBox } from '../analytics/FeedbackBox';
 import type { MatchMode } from '../analytics/matchStats';
 import type React from 'react';
@@ -100,7 +101,7 @@ function Sparkline({ values, color }: { readonly values: readonly number[]; read
   const x = (i: number) => 3 + (i / (values.length - 1)) * (w - 6);
   const points = values.map((v, i) => `${x(i)},${y(v)}`).join(' ');
   return (
-    <svg className="result-spark" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-label={`每回合現金：${values.join('、')}`}>
+    <svg className="result-spark" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-label={t('resolve.result.cashByRound', { values: joinList(values.map(String)) })}>
       <polyline points={points} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" />
       <circle cx={x(values.length - 1)} cy={y(values[values.length - 1]!)} r="3" fill={color} />
     </svg>
@@ -118,18 +119,18 @@ function Row({ row, shown, name, color, isViewer }: { readonly row: ResultRow; r
       </span>
       {shown && (
         <span className="result-sum">
-          <span>現金 {row.cash}</span>
+          <span>{t('resolve.result.cash', { cash: row.cash })}</span>
           {row.buildings.map((b) => (
             <span key={b.id}>
-              ＋ {BUILDING_LABELS[b.id]} {b.value}
+              {t('resolve.result.plus', { name: BUILDING_LABELS[b.id], value: b.value })}
             </span>
           ))}
-          {row.tieBreak === 'cash' && <small>總財富同分，現金較多者在前</small>}
-          {row.tieBreak === 'shared' && <small>總財富與現金都相同，並列</small>}
+          {row.tieBreak === 'cash' && <small>{t('resolve.result.tieCash')}</small>}
+          {row.tieBreak === 'shared' && <small>{t('resolve.result.tieShared')}</small>}
         </span>
       )}
       <span className="result-wealth">{shown ? `${wealth} G` : ''}</span>
-      {shown && row.winner && <span className="result-stamp">勝利</span>}
+      {shown && row.winner && <span className="result-stamp">{t('resolve.result.victory')}</span>}
     </li>
   );
 }
@@ -174,10 +175,10 @@ export function ResultCard({ rows, nameOf, colorOf, viewer, rounds, onRestart, r
       soundEngine.playResult(false);
     };
   }, [done]);
-  const winners = rows.filter((r) => r.winner).map((r) => (r.playerId === viewer ? '你' : nameOf(r.playerId)));
+  const winners = rows.filter((r) => r.winner).map((r) => (r.playerId === viewer ? t('resolve.you') : nameOf(r.playerId)));
 
   return (
-    <div className="beat-backdrop result-backdrop" role="dialog" aria-modal="true" aria-label="最終結算" onClick={() => setRevealed(rows.length)} style={FLOURISH_STYLE}>
+    <div className="beat-backdrop result-backdrop" role="dialog" aria-modal="true" aria-label={t('resolve.result.final')} onClick={() => setRevealed(rows.length)} style={FLOURISH_STYLE}>
       <div className="flourish-burst" aria-hidden="true">
         {SPARKS.map((p, i) => (
           <i key={i} style={{ '--dx': p.dx, '--dy': p.dy } as React.CSSProperties} />
@@ -198,8 +199,8 @@ export function ResultCard({ rows, nameOf, colorOf, viewer, rounds, onRestart, r
       )}
       <div className="beat-card result" onClick={(e) => e.stopPropagation()}>
         <header className="beat-head">
-          <span>第 {rounds} 回合結束</span>
-          <strong>{done ? `${winners.join('、')} 獲勝` : '最終結算'}</strong>
+          <span>{t('resolve.result.over', { round: rounds })}</span>
+          <strong>{done ? t('resolve.result.wins', { names: joinList(winners), count: winners.length }) : t('resolve.result.final')}</strong>
         </header>
         <p className="result-rule">{wealthRuleText()}</p>
         <ol className="result-rows">
@@ -208,7 +209,7 @@ export function ResultCard({ rows, nameOf, colorOf, viewer, rounds, onRestart, r
               key={row.playerId}
               row={row}
               shown={rows.length - 1 - i < revealed}
-              name={row.playerId === viewer ? '你' : nameOf(row.playerId)}
+              name={row.playerId === viewer ? t('resolve.you') : nameOf(row.playerId)}
               color={colorOf(row.playerId)}
               isViewer={row.playerId === viewer}
             />
@@ -218,23 +219,23 @@ export function ResultCard({ rows, nameOf, colorOf, viewer, rounds, onRestart, r
         <footer className="beat-foot">
           {!done && (
             <button type="button" onClick={() => setRevealed(rows.length)}>
-              全部揭曉
+              {t('resolve.result.revealAll')}
             </button>
           )}
-          {done && rematch?.kind === 'host-decides' && <span className="result-wait">等房主開下一局…</span>}
+          {done && rematch?.kind === 'host-decides' && <span className="result-wait">{t('resolve.result.waitHost')}</span>}
           {done && (
             <button type="button" className={rematch?.kind === 'now' ? '' : 'primary'} onClick={onRestart}>
-              回主選單
+              {t('resolve.result.menu')}
             </button>
           )}
           {done && rematch?.kind === 'now' && rematch.onInvite && (
             <button type="button" onClick={rematch.onInvite}>
-              邀請朋友一起玩
+              {t('resolve.result.invite')}
             </button>
           )}
           {done && rematch?.kind === 'now' && (
             <button type="button" className="primary" onClick={rematch.onRematch}>
-              再來一局
+              {t('resolve.result.again')}
             </button>
           )}
         </footer>

@@ -1,3 +1,5 @@
+import { t } from '../../i18n';
+
 // Cloudflare Turnstile for opening a room (open-questions Q-09): a bot check that is invisible
 // for most people. The script loads only when someone opens a room, never on the rest of the game.
 
@@ -48,8 +50,8 @@ function loadTurnstile(): Promise<TurnstileApi> {
     const script = document.createElement('script');
     script.src = SCRIPT_URL;
     script.async = true;
-    script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('Turnstile 沒有載入')));
-    script.onerror = () => reject(new Error('無法載入驗證，請檢查網路'));
+    script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error(t('online.turnstile.notLoaded'))));
+    script.onerror = () => reject(new Error(t('online.turnstile.loadFailed')));
     document.head.appendChild(script);
   }).catch((error: unknown) => {
     loading = null;
@@ -74,7 +76,7 @@ export async function turnstileToken(container: HTMLElement): Promise<string | n
     };
     const timer = setTimeout(() => {
       done();
-      reject(new Error('驗證逾時，請再試一次'));
+      reject(new Error(t('online.turnstile.timeout')));
     }, TIMEOUT_MS);
     widget = api.render(container, {
       sitekey,
@@ -84,11 +86,11 @@ export async function turnstileToken(container: HTMLElement): Promise<string | n
       },
       'error-callback': () => {
         done();
-        reject(new Error('驗證沒有通過，請再試一次'));
+        reject(new Error(t('online.turnstile.failed')));
       },
       'expired-callback': () => {
         done();
-        reject(new Error('驗證過期，請再試一次'));
+        reject(new Error(t('online.turnstile.expired')));
       },
     });
   });

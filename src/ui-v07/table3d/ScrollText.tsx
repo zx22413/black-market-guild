@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 // Text in a box that may be taller than the room it gets (a role's description on a phone): it
@@ -19,7 +20,7 @@ export function ScrollText({ children, className = '' }: { readonly children: Re
       </div>
       {more && (
         <span className="scroll-more" aria-hidden="true">
-          ▾ 往下滑
+          {t('resolve.scroll.more')}
         </span>
       )}
     </div>

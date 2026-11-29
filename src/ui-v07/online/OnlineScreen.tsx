@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from 'react';
+import { labels, t } from '../../i18n';
 import { DECISION_SECONDS_CHOICES, DEFAULT_DECISION_SECONDS, MAX_SPECTATORS, ROOM_CODE_LENGTH, isRoomCode } from '../../v07/online';
 import { PLAYER_COLORS } from '../../ui/scene/tableModel';
 import { MatchView } from '../table/MatchView';
@@ -22,11 +23,7 @@ import {
   type OnlineState,
 } from './onlineClient';
 
-const CONNECTION_LABELS: Readonly<Record<OnlineState['connection'], string>> = {
-  connecting: '連線中…',
-  open: '已連線',
-  closed: '連線中斷，重新連線中…',
-};
+const CONNECTION_LABELS: Readonly<Record<OnlineState['connection'], string>> = labels<OnlineState['connection']>('online.connection', ['connecting', 'open', 'closed']);
 
 /** Puts the room code in the address bar so the page itself is the invite link. */
 /** How often a replaying table reports it (the room's show cap is 90 seconds). */
@@ -48,7 +45,7 @@ function JoinByCode({ onRoom }: { readonly onRoom: (code: string) => void }) {
   };
   return (
     <form className="menu-join" onSubmit={submit}>
-      <label htmlFor="room-code">輸入房號</label>
+      <label htmlFor="room-code">{t('online.join.label')}</label>
       <div className="menu-row">
         <input
           id="room-code"
@@ -62,10 +59,10 @@ function JoinByCode({ onRoom }: { readonly onRoom: (code: string) => void }) {
           onChange={(e) => setCode(e.target.value.toUpperCase().replace(/\s/g, ''))}
         />
         <button type="submit" className="menu-go" disabled={!valid}>
-          加入
+          {t('online.join.button')}
         </button>
       </div>
-      {code.length === ROOM_CODE_LENGTH && !valid && <p className="menu-error">房號只有英文字母與數字，沒有 0、O、1、I、L</p>}
+      {code.length === ROOM_CODE_LENGTH && !valid && <p className="menu-error">{t('online.join.badCode')}</p>}
     </form>
   );
 }
@@ -85,7 +82,7 @@ function HostRoom({ onRoom, autoStart = false }: { readonly onRoom: (code: strin
       track('room_create');
       onRoom(code);
     } catch (e) {
-      setError(e instanceof Error ? e.message : '無法開房');
+      setError(e instanceof Error ? e.message : t('online.host.failed'));
     } finally {
       setBusy(false);
     }
@@ -104,8 +101,8 @@ function HostRoom({ onRoom, autoStart = false }: { readonly onRoom: (code: strin
       <div ref={challenge} className="menu-challenge" />
       {error && <p className="menu-error">{error}</p>}
       <button type="button" className="menu-action" disabled={busy} onClick={open}>
-        {busy ? '開房中…' : '建立房間'}
-        <small>空位由電腦補上</small>
+        {busy ? t('online.host.busy') : t('online.host.create')}
+        <small>{t('online.host.sub')}</small>
       </button>
     </section>
   );
@@ -122,14 +119,14 @@ function OnlineHome({ onRoom, autoCreate, onBack, onView }: OnlineHomeProps) {
   useLayoutEffect(() => onView({ stage: 'online' }), [onView]);
   return (
     <main className="menu-panel menu-page">
-      <h2>線上房間</h2>
+      <h2>{t('online.home.title')}</h2>
       <JoinByCode onRoom={onRoom} />
-      <p className="menu-note">朋友傳來的邀請連結，點開就會直接進房。</p>
-      {autoCreate && <p className="menu-note">正在建立房間。進大廳後按「複製邀請連結」傳給朋友，沒人坐的位子由電腦補上。</p>}
+      <p className="menu-note">{t('online.home.note')}</p>
+      {autoCreate && <p className="menu-note">{t('online.home.creating')}</p>}
       <HostRoom onRoom={onRoom} autoStart={autoCreate} />
       <div className="menu-foot">
         <button type="button" className="menu-small" onClick={onBack}>
-          返回
+          {t('online.home.back')}
         </button>
       </div>
     </main>
@@ -150,7 +147,7 @@ function CopyLink({ code }: { readonly code: string }) {
   };
   return (
     <button type="button" className="menu-small" onClick={copy} title={link}>
-      {copied ? '已複製' : '複製邀請連結'}
+      {copied ? t('online.copy.done') : t('online.copy.link')}
     </button>
   );
 }
@@ -178,9 +175,9 @@ function NameRow({ client, name, onName, joined, connected, code, isHost, viaLin
         client.join(name);
       }}
     >
-      <input value={name} maxLength={12} placeholder="商會名稱" aria-label="商會名稱" onChange={(e) => setName(e.target.value)} />
+      <input value={name} maxLength={12} placeholder={t('online.name.placeholder')} aria-label={t('online.name.placeholder')} onChange={(e) => setName(e.target.value)} />
       <button type="submit" className={joined ? 'menu-small' : 'menu-go'} disabled={name.trim().length === 0 || !connected}>
-        {joined ? '改名' : '入座'}
+        {joined ? t('online.name.rename') : t('online.name.sit')}
       </button>
     </form>
   );
@@ -203,11 +200,11 @@ interface StandProps {
 /** The spectator stand: anyone, the host too, can step up here instead of taking a seat. */
 function Stand({ client, name, spectators, max, spectating, connected }: StandProps) {
   return (
-    <section className={`menu-stand ${spectating ? 'on' : ''}`} aria-label="觀眾席">
+    <section className={`menu-stand ${spectating ? 'on' : ''}`} aria-label={t('online.stand.title')}>
       <header>
-        <strong>觀眾席</strong>
+        <strong>{t('online.stand.title')}</strong>
         <small>
-          {spectators.length}/{max}・看整桌對局，不用按任何按鈕，自動進行
+          {t('online.stand.hint', { count: spectators.length, max })}
         </small>
       </header>
       {spectators.length > 0 && (
@@ -215,14 +212,14 @@ function Stand({ client, name, spectators, max, spectating, connected }: StandPr
           {spectators.map((s, i) => (
             <li key={i} className={s.online ? '' : 'away'}>
               {s.name}
-              {s.isHost && <small>・房主</small>}
-              {!s.online && <small>・離線</small>}
+              {s.isHost && <small>{t('online.tag.host')}</small>}
+              {!s.online && <small>{t('online.tag.offline')}</small>}
             </li>
           ))}
         </ul>
       )}
       <button type="button" className="menu-small" disabled={name.trim().length === 0 || !connected || (!spectating && spectators.length >= max)} onClick={() => client.spectate(name)}>
-        {spectating ? '改名（觀眾席）' : '坐到觀眾席'}
+        {spectating ? t('online.stand.rename') : t('online.stand.sit')}
       </button>
     </section>
   );
@@ -241,21 +238,21 @@ function Seats({ cards, onKick }: SeatsProps) {
         card.kind === 'member' ? (
           <li key={i} className={`menu-seat ${card.online ? '' : 'away'}`} style={seatRibbon(i)}>
             <small>
-              {i + 1}P{card.isHost && '・房主'}
+              {card.isHost ? t('online.seat.host', { n: i + 1 }) : t('online.seat.plain', { n: i + 1 })}
             </small>
             <strong>{card.name}</strong>
-            <small className={card.online ? 'menu-online' : 'menu-offline'}>{card.online ? '在線' : '離線'}</small>
+            <small className={card.online ? 'menu-online' : 'menu-offline'}>{card.online ? t('online.seat.online') : t('online.seat.offline')}</small>
             {onKick && !card.isHost && (
-              <button type="button" className="menu-kick" onClick={() => onKick(i)} aria-label={`移出 ${card.name}`}>
-                移出
+              <button type="button" className="menu-kick" onClick={() => onKick(i)} aria-label={t('online.seat.kickLabel', { name: card.name })}>
+                {t('online.seat.kick')}
               </button>
             )}
           </li>
         ) : (
           <li key={i} className="menu-seat empty">
-            <small>{i + 1}P</small>
-            <strong>空位</strong>
-            <small>開始時由電腦補上</small>
+            <small>{t('online.seat.plain', { n: i + 1 })}</small>
+            <strong>{t('online.seat.empty')}</strong>
+            <small>{t('online.seat.emptyNote')}</small>
           </li>
         ),
       )}
@@ -297,7 +294,7 @@ function Lobby({ code, viaLink, client, state, onLeave, onView }: LobbyProps) {
   return (
     <main className="menu-panel menu-page menu-lobby">
       <header className="menu-room">
-        <span className="menu-room-code" aria-label="房號">
+        <span className="menu-room-code" aria-label={t('online.room.codeLabel')}>
           {code}
         </span>
         <CopyLink code={code} />
@@ -310,16 +307,16 @@ function Lobby({ code, viaLink, client, state, onLeave, onView }: LobbyProps) {
           <Seats cards={cards} onKick={room.isHost ? (member) => client.kick(member) : null} />
           {room.isHost ? (
             <button type="button" className="menu-small menu-lock" aria-pressed={room.locked} onClick={() => client.lock(!room.locked)}>
-              {room.locked ? '已鎖房：按一下開放入座' : '鎖房（不讓新的人入座）'}
+              {room.locked ? t('online.lock.on') : t('online.lock.off')}
             </button>
           ) : (
-            room.locked && <p className="menu-note">房主已鎖房，新的人無法入座。</p>
+            room.locked && <p className="menu-note">{t('online.lock.note')}</p>
           )}
           <Stand client={client} name={name} spectators={room.spectators} max={MAX_SPECTATORS} spectating={spectating} connected={connected} />
           <NameRow client={client} name={name} onName={setName} joined={joined} connected={connected} code={code} isHost={room.isHost} viaLink={viaLink} />
           {room.isHost ? (
             <div className="menu-foot">
-              <div className="menu-kind" role="radiogroup" aria-label="每個決定的限時">
+              <div className="menu-kind" role="radiogroup" aria-label={t('online.limit.group')}>
                 {DECISION_SECONDS_CHOICES.map((n) => (
                   <button key={n} type="button" role="radio" aria-checked={n === decisionSeconds} className={n === decisionSeconds ? 'on' : ''} onClick={() => client.setLimit(n)}>
                     {limitLabel(n)}
@@ -327,18 +324,18 @@ function Lobby({ code, viaLink, client, state, onLeave, onView }: LobbyProps) {
                 ))}
               </div>
               <button type="button" className="menu-go" disabled={(!joined && !spectating) || !connected} onClick={() => client.start(chosenSeats)}>
-                開始對局
+                {t('online.start')}
               </button>
             </div>
           ) : (
-            <p className="menu-note">{joined || spectating ? `等房主開始對局…（每個決定限時 ${limitLabel(decisionSeconds)}，由房主選）` : '輸入名稱後按「入座」，或到觀眾席看'}</p>
+            <p className="menu-note">{joined || spectating ? t('online.wait.host', { limit: limitLabel(decisionSeconds) }) : t('online.wait.enter')}</p>
           )}
         </>
       )}
-      {room && room.phase !== 'lobby' && room.match?.you === null && !spectating && <p className="menu-note">這個房間的對局已經開始，無法再加入。</p>}
+      {room && room.phase !== 'lobby' && room.match?.you === null && !spectating && <p className="menu-note">{t('online.started')}</p>}
       <div className="menu-foot">
         <button type="button" className="menu-small" onClick={onLeave}>
-          離開房間
+          {t('online.leave')}
         </button>
       </div>
     </main>

@@ -1,6 +1,7 @@
 import { WORKS_SCRIPT, type WorksMode } from '../scene/ships/dockWorksShow';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { setInvestStage } from '../analytics/investStage';
+import { joinList, t } from '../../i18n';
 import { GOODS, producedFor, type BuildingId, type GoodId, type MaterialAction, type ShipTypeId } from '../../v07/game';
 import { PLAYER_ISLAND_RADIUS, seatPosition } from '../../ui/scene/layout';
 import type { FitPoint, SafeArea } from '../../ui/scene/CameraRig';
@@ -64,7 +65,7 @@ import { SealSubmit } from './SealSubmit';
 import { CargoHand } from './CargoHand';
 import { ShipArrival, useShipArrival } from './ShipArrival';
 import { ArrivalTitle, STEP_ARRIVAL, useStepArrival } from './StepArrival';
-import { RaiseDice, ShipHand, ShipInfo, type ShipPick } from './ShipPicker';
+import { RaiseDice, SKILL_STATE, ShipHand, ShipInfo, type ShipPick } from './ShipPicker';
 import { soundEngine } from '../audio/soundEngine';
 import { OWN_PLATE_REACH, type StageEnv, type StageParts } from './stage';
 import { cardArtUrl } from './cardArt';
@@ -334,7 +335,7 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
       ? {
           can: canRaise(options, choice),
           // Not yet possible: either the skill still has to be opened (on the ship's card, this round), or nothing is aboard.
-          why: canRaise(options, choice) ? null : choice.material?.kind !== 'open' && canRaise(options, { ...choice, material: { kind: 'open', ship: 'gambler' } }) ? '要先開啟孤注號的技能（換船，在船卡上開啟）' : '先裝貨才能加注',
+          why: canRaise(options, choice) ? null : choice.material?.kind !== 'open' && canRaise(options, { ...choice, material: { kind: 'open', ship: 'gambler' } }) ? t('invest.invest.openFirst') : t('invest.invest.loadFirst'),
           on: sent.raise === true,
           onToggle: () => {
             soundEngine.playSfx('pick-raise');
@@ -350,7 +351,7 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
     const next = withBuild(options, choice, build);
     const off = unloadedBy(choice.load, next.load);
     const names = GOODS.filter((g) => off[g] > 0).map((g) => `${off[g]} ${GOOD_LABELS[g]}`);
-    setUnloaded(names.length > 0 ? `可裝貨量變少，已卸下 ${names.join('、')}` : null);
+    setUnloaded(names.length > 0 ? t('invest.invest.unloaded', { names: joinList(names) }) : null);
     setChoice(next);
     setBuildDecided(true);
     setPicking(false);
@@ -418,7 +419,7 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
             id: `fresh-${good}`,
             position: aroundHouse(islandPoint(home, [x, shown * (CRATE_SIZE + 0.05) + 0.4, z])),
             node: (
-              <span className="mint-chip" title={`這回合生產 ${made} ${GOOD_LABELS[good]}`} style={{ animationDelay: `${mintChipDelay(column)}ms` }}>
+              <span className="mint-chip" title={t('invest.invest.minted', { count: made, good: GOOD_LABELS[good] })} style={{ animationDelay: `${mintChipDelay(column)}ms` }}>
                 +{made}
               </span>
             ),
@@ -432,14 +433,14 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
         <button
           type="button"
           className={`inv-card ${choice.build === null && buildDecided ? 'sel' : ''}`}
-          title="不蓋，保留材料"
-          aria-label="不蓋，保留材料"
+          title={t('invest.invest.keep')}
+          aria-label={t('invest.invest.keep')}
           onClick={() => pickBuild(null)}
         >
           <span className="inv-ic none">
             <CloseIcon />
           </span>
-          <b>不蓋</b>
+          <b>{t('invest.invest.noBuild')}</b>
         </button>
         {builds.map((b) => (
           <button
@@ -449,7 +450,7 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
             data-focus={`build-${b.id}`}
             data-done={choice.build === b.id}
             disabled={!b.legal}
-            aria-label={`${BUILDING_LABELS[b.id]}：${BUILDING_TEXT[b.id]}`}
+            aria-label={t('invest.material.nameText', { name: BUILDING_LABELS[b.id], text: BUILDING_TEXT[b.id] })}
             onClick={() => pickBuild(b.id)}
           >
             <span className="inv-ic">
@@ -482,8 +483,8 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
       position: sideView ? islandPoint(home, [0, 0, BUILD_BUTTON_Z]) : [hx, ISLAND_PLATEAU, hz + PLAYER_ISLAND_RADIUS * 0.62],
       node: (
         <div className="inv-build" ref={buildArea}>
-          <button type="button" data-focus="build-open" className={`${choice.build ? 'on' : ''} ${todo.build ? 'todo' : ''}`} title={canBuildAny(options) ? `已蓋 ${built} 棟，最多 ${maxBuilt} 棟` : '這回合不能蓋建築'} onClick={() => setPicking((v) => !v)}>
-            {choice.build ? `${BUILDING_LABELS[choice.build]} ↻` : canBuildAny(options) ? `＋ 建築 ${built}/${maxBuilt}` : '不能蓋'}
+          <button type="button" data-focus="build-open" className={`${choice.build ? 'on' : ''} ${todo.build ? 'todo' : ''}`} title={canBuildAny(options) ? t('invest.invest.builtTitle', { built, max: maxBuilt }) : t('invest.invest.cannotBuildTitle')} onClick={() => setPicking((v) => !v)}>
+            {choice.build ? `${BUILDING_LABELS[choice.build]} ↻` : canBuildAny(options) ? t('invest.invest.buildBtn', { built, max: maxBuilt }) : t('invest.invest.cannotBuild')}
           </button>
           {!phone && cards}
         </div>
@@ -511,7 +512,7 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
           <button
             type="button"
             className={`inv-stack good-${g} up ${todo.cargo ? 'todo' : ''}`}
-            title={`裝一箱${GOOD_LABELS[g]}上船`}
+            title={t('invest.cargo.load', { good: GOOD_LABELS[g] })}
             data-crate={g}
             data-loaded={choice.load[g]}
             onClick={() => loadGood(g)}
@@ -548,16 +549,16 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
       hidden: picking,
       node: (
         <div className="inv-note under" data-focus={`island-${viewer}`}>
-          <span className="note-title" title="倉庫">
+          <span className="note-title" title={t('invest.warehouse')}>
             <CrateIcon />
-            倉庫
+            {t('invest.warehouse')}
           </span>
           {!isHintSeen('load-cargo') && (
-            <span className="note-hint" title="點貨箱裝上船" aria-label="點貨箱裝上船">
+            <span className="note-hint" title={t('invest.invest.loadHint')} aria-label={t('invest.invest.loadHint')}>
               <CrateIcon />
               <ArrowIcon />
               <IconDisc src={tokenIconUrl('ship')} />
-              點箱裝船
+              {t('invest.invest.loadHintShort')}
             </span>
           )}
           {at('warehouse')}
@@ -570,34 +571,34 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
       hidden: picking,
       node: (
         <div className={`inv-note ${sideView ? 'side-left' : 'side-right'}`} data-focus={`island-${viewer}`}>
-          <span className="note-title" title="船">
+          <span className="note-title" title={t('invest.invest.ship')}>
             <IconDisc src={tokenIconUrl('ship')} />
-            {typed && (choice.shipType ? `${SHIP_TYPE_LABELS[choice.shipType]}　` : '不出航')}
-            {(!typed || choice.shipType) && <>裝貨 {summary.loaded}/{summary.capacity}</>}
+            {typed && (choice.shipType ? t('invest.invest.shipNamed', { ship: SHIP_TYPE_LABELS[choice.shipType] }) : t('invest.ship.none'))}
+            {(!typed || choice.shipType) && <>{t('invest.invest.cargoCount', { loaded: summary.loaded, capacity: summary.capacity })}</>}
           </span>
           {dockSkill && choice.shipType && (
             <span className={`inv-skill ${dockSkill.state}`} title={skillText(context.view.rules, choice.shipType)}>
-              {SKILL_LABELS[choice.shipType]} {dockSkill.state === 'open' ? '已開啟' : dockSkill.state === 'opening' ? '本回合開啟' : '未開啟'}
+              {SKILL_LABELS[choice.shipType]} {SKILL_STATE[dockSkill.state]}
             </span>
           )}
           {typed && (
             <button type="button" className="inv-swap" data-focus="ship-swap" onClick={() => setPhase('ship')}>
-              換船
+              {t('invest.invest.swap')}
             </button>
           )}
           {raise && (
             <button type="button" className={`inv-raise ${raise.on ? 'sel' : ''}`} data-focus="raise" data-done={raise.on} disabled={!raise.can && !raise.on} aria-pressed={raise.on} title={skillText(context.view.rules, 'gambler')} onClick={raise.onToggle}>
-              {raise.on ? '已加注' : '加注'} ×{context.view.rules.v08.raise.multiplier / 100}
+              {raise.on ? t('invest.invest.raised') : t('invest.invest.raise')} ×{context.view.rules.v08.raise.multiplier / 100}
             </button>
           )}
           {raise && !raise.can && !raise.on && raise.why && <span className="note-hint">{raise.why}</span>}
           {raise?.on && <RaiseDice curve={shipOptions.find((c) => c.id === 'gambler')?.curve ?? []} />}
           {summary.loaded > 0 && !isHintSeen('unload-cargo') && (
-            <span className="note-hint" title="點船上的貨卸下" aria-label="點船上的貨卸下">
+            <span className="note-hint" title={t('invest.invest.unloadHint')} aria-label={t('invest.invest.unloadHint')}>
               <IconDisc src={tokenIconUrl('ship')} />
               <ArrowIcon />
               <CrateIcon />
-              點貨卸下
+              {t('invest.invest.unloadHintShort')}
             </span>
           )}
           {unloaded && <span className="note-hint">{unloaded}</span>}
@@ -625,7 +626,7 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
               // Keyed by the look, so it pops in each time the camera goes to the lot.
               <button type="button" key={String(lotLook)} className="lot-back" data-focus="lot-back" onClick={() => look(false)}>
                 <IconDisc src={tokenIconUrl('ship')} />
-                回到船
+                {t('invest.invest.backToShip')}
               </button>
             ),
           },
@@ -636,29 +637,29 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
   const chipsOf = (editable: boolean) => (
     <span className="bar-chips">
       {!typed && (
-        <span className="chip" title="建築">
-          <HouseIcon /> {choice.build ? `${BUILDING_LABELS[choice.build]} −${summary.buildCash}` : '不蓋'}
+        <span className="chip" title={t('invest.invest.building')}>
+          <HouseIcon /> {choice.build ? `${BUILDING_LABELS[choice.build]} −${summary.buildCash}` : t('invest.invest.noBuild')}
         </span>
       )}
       {choice.material && (
-        <span className="chip" title="這回合的材料動作">
-          <HouseIcon /> {choice.material.kind === 'build' ? `蓋 ${FACILITY_LABELS[choice.material.building]}` : `開啟 ${SHIP_TYPE_LABELS[choice.material.ship]}・${SKILL_LABELS[choice.material.ship]}`}
+        <span className="chip" title={t('invest.invest.materialAction')}>
+          <HouseIcon /> {choice.material.kind === 'build' ? t('invest.material.buildPicked', { name: FACILITY_LABELS[choice.material.building] }) : t('invest.invest.openSkill', { ship: SHIP_TYPE_LABELS[choice.material.ship], skill: SKILL_LABELS[choice.material.ship] })}
           {editable && (
-            <button type="button" className="chip-x" aria-label="取消這回合的材料動作" onClick={() => pickMaterial(null)}>
+            <button type="button" className="chip-x" aria-label={t('invest.invest.cancelMaterial')} onClick={() => pickMaterial(null)}>
               <CloseIcon />
             </button>
           )}
         </span>
       )}
       {sent.raise === true && (
-        <span className="chip" title="已宣告加注">
-          <IconDisc src={tokenIconUrl('coin')} /> 已加注 ×{context.view.rules.v08.raise.multiplier / 100}
+        <span className="chip" title={t('invest.invest.raiseDeclared')}>
+          <IconDisc src={tokenIconUrl('coin')} /> {t('invest.invest.raised')} ×{context.view.rules.v08.raise.multiplier / 100}
         </span>
       )}
-      <span className="chip" title="出航">
-        <IconDisc src={tokenIconUrl('ship')} /> {summary.sails ? `${choice.shipType ? `${SHIP_TYPE_LABELS[choice.shipType]} ` : ''}${summary.loaded}/${summary.capacity} −${summary.shipCost}` : '不出航'}
+      <span className="chip" title={t('invest.invest.sail')}>
+        <IconDisc src={tokenIconUrl('ship')} /> {summary.sails ? `${choice.shipType ? `${SHIP_TYPE_LABELS[choice.shipType]} ` : ''}${summary.loaded}/${summary.capacity} −${summary.shipCost}` : t('invest.ship.none')}
       </span>
-      <span className="chip cash" title="現金（G）">
+      <span className="chip cash" title={t('invest.invest.cash')}>
         <IconDisc src={tokenIconUrl('coin')} />
         <Flow from={summary.cashBefore} to={<b>{summary.cashAfter}</b>} />
       </span>
@@ -752,14 +753,14 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
       <>
         {chips}
         <button type="button" className="primary" disabled={!shipDecided} data-focus="ship-next" onClick={() => setPhase('cargo')}>
-          {choice.shipType ? '裝貨' : '繼續'}
+          {choice.shipType ? t('invest.invest.toCargo') : t('invest.invest.continue')}
         </button>
       </>
     ) : (
       <>
         {chips}
         <SealSubmit disabled={!action} glow={todoReminders(todo).length === 0} onClick={submit} />
-        <LockHint icon={<InfoIcon />} text={typed ? '提交後不能改。大家都提交後，誰出航、開什麼船一起公開，船上的貨不公開。' : '提交後不能改。大家都提交後，建築和誰出航一起公開，船上的貨不公開。'} />
+        <LockHint icon={<InfoIcon />} text={typed ? t('invest.invest.lockTyped') : t('invest.invest.lockBuild')} />
       </>
     ),
     sealedChips: chipsOf(false),
@@ -775,11 +776,11 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
           </div>
         )}
         {wave.playing && shipPhase && <ShipArrival onDone={wave.done} />}
-        {arrival.playing && shipPhase && <ArrivalTitle round={board.round} text="選擇出航的船" delay={STEP_ARRIVAL.titleDelay} dealDelay={STEP_ARRIVAL.dealDelay} />}
+        {arrival.playing && shipPhase && <ArrivalTitle round={board.round} text={t('invest.invest.arrival')} delay={STEP_ARRIVAL.titleDelay} dealDelay={STEP_ARRIVAL.dealDelay} />}
         {shipPhase && !phone && shipInfo}
         {reminding && (
           <ReminderDialog
-            title="還沒做完"
+            title={t('invest.invest.reminderTitle')}
             lines={reminding}
             onBack={goBack}
             onConfirm={(skipNext) => {

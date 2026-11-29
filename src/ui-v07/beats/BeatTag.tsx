@@ -1,3 +1,4 @@
+import { joinList, t } from '../../i18n';
 import type { PlayerId } from '../../v07/game';
 import { CASH_REASON_LABELS, SHIP_TYPE_LABELS } from '../labels';
 import { GoodIcon } from '../table3d/GoodIcon';
@@ -25,13 +26,13 @@ export function BeatTag({ beat, view, names, viewer }: BeatTagProps) {
   // 最後的大市集: the dice thrown and the pick take the tag's die and its line while they play.
   const gamble = beat.gamble && view.gamble ? { dice: beat.gamble, picked: view.gamble === 'picked' } : null;
   const gambleSay = gamble ? gambleText(gamble.dice, gamble.picked) : null;
-  const owner = `${beat.owner === viewer ? '你' : (names[beat.owner] ?? beat.owner)}的${SHIP_TYPE_LABELS[beat.type]}`;
+  const owner = beat.owner === viewer ? t('resolve.owned.mine', { thing: SHIP_TYPE_LABELS[beat.type] }) : t('resolve.owned.other', { owner: names[beat.owner] ?? beat.owner, thing: SHIP_TYPE_LABELS[beat.type] });
   // V0.8 prototype: a crate the show has dropped into the sea is crossed out where it sat.
   const cargo = crateStates(beat, view.dropsShown);
   // V0.8 prototype: the ship's skill going off, said in the tag as it happens (with the die, or with the outcome).
   const dieSkills = beat.skills.filter((m) => m.at === 'die').slice(0, view.skillsShown);
   const said = [...dieSkills, ...(view.showOutcome ? beat.skills.filter((m) => m.at === 'outcome') : [])];
-  const who = (id: PlayerId) => (id === viewer ? '你' : (names[id] ?? id));
+  const who = (id: PlayerId) => (id === viewer ? t('resolve.you') : (names[id] ?? id));
 
   return (
     <div className="beat-tag" data-focus="beat">
@@ -45,43 +46,43 @@ export function BeatTag({ beat, view, names, viewer }: BeatTagProps) {
             </b>
           )}
           {gambleSay && <small>{gambleSay.note}</small>}
-          {!gambleSay && !view.showOutcome && !step && <b>起始 {view.die ?? beat.start}</b>}
+          {!gambleSay && !view.showOutcome && !step && <b>{t('resolve.beat.start', { n: view.die ?? beat.start })}</b>}
           {step && (
             <b key={view.stepsShown} className="beat-pop">
               {stepTitle(step, names, dieTop(beat)).name} <span className={step.delta > 0 ? 'up' : 'down'}>{signed(step.delta)}</span>
             </b>
           )}
-          {step && <small>{step.actors.length > 0 ? step.actors.map(who).join('、') : stepTitle(step, names, dieTop(beat)).who}</small>}
-          {view.showOutcome && <span className={`beat-stamp small ${sank ? 'down' : 'up'}`}>{sank ? '沉沒' : '抵達'}</span>}
+          {step && <small>{step.actors.length > 0 ? joinList(step.actors.map(who)) : stepTitle(step, names, dieTop(beat)).who}</small>}
+          {view.showOutcome && <span className={`beat-stamp small ${sank ? 'down' : 'up'}`}>{sank ? t('resolve.stamp.sunk') : t('resolve.beat.arrived')}</span>}
         </div>
       </div>
       {said.length > 0 && (
         <p className="beat-tag-skill">
           {said.map((m) => (
             <b key={m.effect} className={`beat-pop ${m.tone === 'gain' ? 'up' : 'down'}`}>
-              {m.name}：{m.text}
+              {t('resolve.beat.skillLine', { name: m.name, text: m.text })}
             </b>
           ))}
         </p>
       )}
       <p className="beat-tag-trail">
-        {view.gamble === 'thrown' ? '？' : view.gamble === 'picked' ? view.die : beat.start}
+        {view.gamble === 'thrown' ? t('resolve.reveal.unknown') : view.gamble === 'picked' ? view.die : beat.start}
         {beat.steps.slice(0, view.stepsShown).map((s, i) => (
           <span key={i}> {signed(s.delta)}</span>
         ))}
-        {view.showOutcome && <> ＝ {beat.final}</>}
+        {view.showOutcome && <>{t('resolve.beat.equals')}{beat.final}</>}
       </p>
       {view.showCargo && (
         <div className="beat-tag-cargo">
           {cargo.map((c, i) => (
-            <span key={i} className={`beat-crate good-${c.good} ${c.lost ? 'lost' : ''}`} style={{ animationDelay: `${i * 90}ms` }} {...(c.lost ? { title: '掉進海裡' } : {})}>
+            <span key={i} className={`beat-crate good-${c.good} ${c.lost ? 'lost' : ''}`} style={{ animationDelay: `${i * 90}ms` }} {...(c.lost ? { title: t('resolve.beat.dropped') } : {})}>
               <GoodIcon good={c.good} />
             </span>
           ))}
-          {view.dropsShown > 0 && <small className="down beat-pop" key={view.dropsShown}>掉 {view.dropsShown} 箱</small>}
+          {view.dropsShown > 0 && <small className="down beat-pop" key={view.dropsShown}>{t('resolve.beat.lost', { count: view.dropsShown })}</small>}
           {beat.confiscated.map((c) => (
             <small key={c.good} className="down">
-              <GoodIcon good={c.good} size="sm" /> {c.units} 被沒收
+              <GoodIcon good={c.good} size="sm" /> {t('resolve.beat.confiscated', { units: c.units })}
             </small>
           ))}
         </div>
@@ -105,7 +106,7 @@ export function BeatTag({ beat, view, names, viewer }: BeatTagProps) {
                 <GoodIcon good={g.good} size="sm" />
               </b>
               <span>{who(g.playerId)}</span>
-              <small>打撈</small>
+              <small>{t('resolve.beat.salvage')}</small>
             </li>
           ))}
         </ul>

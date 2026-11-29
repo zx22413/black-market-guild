@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { GOODS, GUESSABLE_ROLES, type GoodId, type PlayerId, type RoleId } from '../../v07/game';
+import { t } from '../../i18n';
 import { GOOD_LABELS, ROLE_LABELS } from '../labels';
 import { GoodIcon } from './GoodIcon';
 
@@ -61,11 +62,11 @@ export function ShipBets(props: ShipBetsProps) {
                   <button
                     type="button"
                     className={`dep-bet good-${good} ${on ? 'on' : ''} ${todo && can ? 'todo' : ''} ${props.aboard?.has(good) ? 'aboard' : ''}`}
-                    {...(props.aboard?.has(good) ? { title: '你的船上有這個貨' } : {})}
+                    {...(props.aboard?.has(good) ? { title: t('invest.bets.aboard') } : {})}
                     disabled={!can}
                     data-bet={good}
                     data-done={on}
-                    aria-label={`指名${GOOD_LABELS[good]}`}
+                    aria-label={t('invest.chips.name', { good: GOOD_LABELS[good] })}
                     onClick={() => props.onPick(good)}
                   >
                     <GoodIcon good={good} size="sm" /> {GOOD_LABELS[good]}
@@ -84,10 +85,10 @@ export function ShipBets(props: ShipBetsProps) {
                     disabled={!can}
                     data-bet={role}
                     data-done={on}
-                    aria-label={`猜${ROLE_LABELS[role]}`}
+                    aria-label={t('invest.chips.guess', { role: ROLE_LABELS[role] })}
                     onClick={() => props.onPick(role)}
                   >
-                    猜{ROLE_LABELS[role]}
+                    {t('invest.chips.guess', { role: ROLE_LABELS[role] })}
                   </button>
                 </li>
               );
@@ -98,8 +99,8 @@ export function ShipBets(props: ShipBetsProps) {
         type="button"
         className="dep-ship on"
         style={{ borderColor: rim }}
-        data-label={`${label}・點一下取消`}
-        aria-label={`取消派到${label}`}
+        data-label={t('invest.deploy.clickCancel', { label })}
+        aria-label={t('invest.bets.cancelSend', { label })}
         data-focus={`island-${owner}`}
         data-target={owner}
         data-done={true}

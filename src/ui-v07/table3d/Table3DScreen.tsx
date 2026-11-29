@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { joinClauses, joinList, t } from '../../i18n';
 import { matchMode } from '../analytics/matchStats';
 import { GOODS, RULES_CURRENT, eventsOn, type Action, type Goods, type PlayerId, type ShipId } from '../../v07/game';
 import type { SafeArea } from '../../ui/scene/CameraRig';
@@ -400,7 +401,7 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
     seats,
     angles,
     plateBoard,
-    (id) => (deciding ? (waiting.has(id) ? '思考中' : '已決定') : ''),
+    (id) => (deciding ? (waiting.has(id) ? t('resolve.thinking') : t('resolve.decided')) : ''),
     false,
     (id) => (board.players[id]?.cash ?? 0) + (resolution.cashBonus[id] ?? 0),
     (id) => board.players[id]?.island ?? null,
@@ -467,20 +468,22 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
       const building = board.players[target.seat]?.facility;
       if (!building) return null;
       const shield = facilityShield(rules, building);
-      return { title: `${target.seat === viewer ? '你' : nameOf(target.seat)}的${FACILITY_LABELS[building]}`, text: `${facilityText(rules, building)}${shield ? `；${shield}` : ''}` };
+      const owner = target.seat === viewer ? null : nameOf(target.seat);
+      return { title: owner === null ? t('resolve.owned.mine', { thing: FACILITY_LABELS[building] }) : t('resolve.owned.other', { owner, thing: FACILITY_LABELS[building] }), text: joinClauses(shield ? [facilityText(rules, building), shield] : [facilityText(rules, building)]) };
     }
     const ship = ships.find((s) => s.id === target.id);
     if (!ship) return null;
-    const who = ship.owner === viewer ? '你' : nameOf(ship.owner);
-    if (!ship.type) return { title: `${who}的船`, text: '' };
+    const ownerName = ship.owner === viewer ? null : nameOf(ship.owner);
+    const titleOf = (thing: string): string => (ownerName === null ? t('resolve.owned.mine', { thing }) : t('resolve.owned.other', { owner: ownerName, thing }));
+    if (!ship.type) return { title: titleOf(t('resolve.ship.generic')), text: '' };
     const open = board.players[ship.owner]?.skills.includes(ship.type) ?? false;
     const extra = SHIP_TYPE_TEXT[ship.type];
     return {
-      title: `${who}的${SHIP_TYPE_LABELS[ship.type]}`,
+      title: titleOf(SHIP_TYPE_LABELS[ship.type]),
       text: (
         <>
           {extra && <>{extra}<br /></>}
-          {open ? `技能・${SKILL_LABELS[ship.type]}：${skillText(rules, ship.type)}` : `技能「${SKILL_LABELS[ship.type]}」尚未開啟`}
+          {open ? t('resolve.skill.open', { skill: SKILL_LABELS[ship.type], text: skillText(rules, ship.type) }) : t('resolve.skill.closed', { skill: SKILL_LABELS[ship.type] })}
         </>
       ),
     };
@@ -548,7 +551,7 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
   const [rulesOpen, setRulesOpen] = useState(false);
   const shipOwnerName = (id: ShipId) => {
     const owner = snap.events.flatMap((e) => (e.type === 'ships-launched' ? e.ships : [])).find((s) => s.id === id)?.owner;
-    return owner ? `${nameOf(owner)}的船` : id;
+    return owner ? t('resolve.owned.other', { owner: nameOf(owner), thing: t('resolve.ship.generic') }) : id;
   };
   const logLines = events.flatMap((e) => eventLine(e, { nameOf, shipOf: shipOwnerName })?.split('\n') ?? []);
 
@@ -636,7 +639,7 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
         <span data-focus="round" className="t3-round">
           {/* 「・最後一回合」 is a part of its own: a phone has no room for it beside the chips (hudPhoneStack.css). */}
           {roundLabel(board.round, rounds, tide, eventsOn(rules))
-            .split(/(?=・)/)
+            .split(/(?=[・·])/)
             .map((part, i) => (i === 0 ? part : <span key={part} className="round-tail">{part}</span>))}
         </span>
           {/* The event deck's two advance cards: how far the match has come (its length is not known in advance). */}
@@ -648,25 +651,25 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
             board={board}
             rules={rules}
             cashOf={(id) => (board.players[id]?.cash ?? 0) + (resolution.cashBonus[id] ?? 0)}
-            status={(id) => (deciding ? (waiting.has(id) ? '思考中' : '已決定') : '')}
+            status={(id) => (deciding ? (waiting.has(id) ? t('resolve.thinking') : t('resolve.decided')) : '')}
             rankStep={events.filter((e) => e.type === 'round-ended').length}
             forceOpen={closeShot && step?.bareShot !== true}
             forceClosed={step?.bareShot === true}
           />
         )}
-        <button type="button" data-focus="rules" title="規則" aria-label="規則" aria-expanded={rulesOpen} onClick={() => setRulesOpen(true)}>
+        <button type="button" data-focus="rules" title={t('resolve.menu.rules')} aria-label={t('resolve.menu.rules')} aria-expanded={rulesOpen} onClick={() => setRulesOpen(true)}>
           <BookIcon />
         </button>
-        <button type="button" data-focus="log" title="航海日誌" aria-label="航海日誌" aria-expanded={logOpen} onClick={() => setLogOpen(!logOpen)}>
+        <button type="button" data-focus="log" title={t('resolve.menu.log')} aria-label={t('resolve.menu.log')} aria-expanded={logOpen} onClick={() => setLogOpen(!logOpen)}>
           <LogIcon />
         </button>
         <SoundToggle />
-        <button type="button" title="離開" aria-label="離開" onClick={onExit}>
+        <button type="button" title={t('resolve.menu.leave')} aria-label={t('resolve.menu.leave')} onClick={onExit}>
           <ExitIcon />
         </button>
       </div>
 
-      {!ready && <div className="t3-loading">整理港口中…</div>}
+      {!ready && <div className="t3-loading">{t('resolve.loading')}</div>}
       {ready && step?.dock && (
         <div ref={dockRef} data-focus="hand" className="dep-dock">
           {step.dock}
@@ -682,8 +685,8 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
               <SealSubmit sealed />
             </>
           )}
-          {idle && <span>{snap.status === 'running' ? (waitingNames.length > 0 ? `等待 ${waitingNames.join('、')} 決定…` : '結算中…') : ''}</span>}
-          {snap.error && <span className="t3-error">對局發生錯誤：{snap.error}</span>}
+          {idle && <span>{snap.status === 'running' ? (waitingNames.length > 0 ? t('resolve.waiting', { names: joinList(waitingNames) }) : t('resolve.settling')) : ''}</span>}
+          {snap.error && <span className="t3-error">{t('resolve.error', { error: snap.error })}</span>}
         </div>
       )}
 
@@ -691,7 +694,7 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
       {ready && resolution.overlay}
       {/* The voyage event is public from the round's start (§5): it stays in view while investing and deploying. */}
       <div className="hud-events">
-        {ready && !holding && !finished && board.round > 0 && board.voyageEvent && <VoyageEventChip event={board.voyageEvent} {...(bossNow ? { boss: { title: bossNow.title, text: bossNow.lines.join('') } } : {})} />}
+        {ready && !holding && !finished && board.round > 0 && board.voyageEvent && <VoyageEventChip event={board.voyageEvent} {...(bossNow ? { boss: { title: bossNow.title, text: bossNow.lines.join(t('resolve.lines.join')) } } : {})} />}
         {ready && !holding && !finished && finalNow && <FinalRoundChip title={finalNow.title} lines={finalNow.lines} />}
       </div>
       {cardUp && !holdCards && <RoundCardShow key={board.round} cards={startCards} auto={watching} onDone={() => setCardRound(board.round)} />}
@@ -714,13 +717,13 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
       )}
 
       {ready && handoffTo && (
-        <div className="beat-backdrop handoff-backdrop" role="dialog" aria-modal="true" aria-label="換人">
+        <div className="beat-backdrop handoff-backdrop" role="dialog" aria-modal="true" aria-label={t('resolve.handoff.aria')}>
           <div className="beat-card handoff">
-            <p>請將裝置交給</p>
+            <p>{t('resolve.handoff.pass')}</p>
             <h1 style={{ color: colorOf(handoffTo) }}>{nameOf(handoffTo)}</h1>
-            <p className="handoff-note">其他玩家請勿偷看。</p>
+            <p className="handoff-note">{t('resolve.handoff.note')}</p>
             <button type="button" className="primary" onClick={() => request && setConfirmed(request.id)}>
-              我是 {nameOf(handoffTo)}，開始
+              {t('resolve.handoff.start', { name: nameOf(handoffTo) })}
             </button>
           </div>
         </div>
@@ -728,9 +731,9 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
 
       {rulesOpen && <RulesPanel onClose={() => setRulesOpen(false)} />}
       {logOpen && (
-        <aside className="v7-log t3-log" aria-label="航海日誌">
+        <aside className="v7-log t3-log" aria-label={t('resolve.menu.log')}>
           <button className="v7-btn close" onClick={() => setLogOpen(false)}>
-            收起
+            {t('resolve.log.close')}
           </button>
           <ol>
             {logLines.map((line, i) => (

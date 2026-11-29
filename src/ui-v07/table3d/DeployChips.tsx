@@ -1,4 +1,5 @@
 import { GOODS, type GoodId, type Goods, type RoleId } from '../../v07/game';
+import { t } from '../../i18n';
 import { GOOD_LABELS, ROLE_LABELS } from '../labels';
 import { type RolePick } from '../table/deployChoice';
 import { GoodCount, GoodIcon } from './GoodIcon';
@@ -19,15 +20,15 @@ export interface DeployChipsProps {
   readonly target: { readonly name: string; readonly color: string } | null;
 }
 
-const EMPTY = (
-  <span className="chip empty" title="尚未選擇">
+const empty = () => (
+  <span className="chip empty" title={t('invest.chips.notChosen')}>
     ＋
   </span>
 );
 
 export function DeployChips({ role, good, guess, needsShip, target }: DeployChipsProps) {
-  if (role === null) return <span className="chip muted">選一個角色</span>;
-  if (role === 'none') return <span className="chip">不部署</span>;
+  if (role === null) return <span className="chip muted">{t('invest.chips.pickRole')}</span>;
+  if (role === 'none') return <span className="chip">{t('invest.noDeploy')}</span>;
   return (
     <>
       <span className="chip">
@@ -43,25 +44,25 @@ export function DeployChips({ role, good, guess, needsShip, target }: DeployChip
               {target.name}
             </span>
           ) : (
-            EMPTY
+            empty()
           )}
         </>
       )}
       {role === 'customs' &&
         (good ? (
-          <span className="chip" title={`指名${GOOD_LABELS[good]}`}>
+          <span className="chip" title={t('invest.chips.name', { good: GOOD_LABELS[good] })}>
             <GoodIcon good={good} />
           </span>
         ) : (
-          EMPTY
+          empty()
         ))}
       {role === 'diplomat' &&
         (guess ? (
-          <span className="chip" title={`猜${ROLE_LABELS[guess]}`}>
-            猜{ROLE_LABELS[guess]}
+          <span className="chip" title={t('invest.chips.guess', { role: ROLE_LABELS[guess] })}>
+            {t('invest.chips.guess', { role: ROLE_LABELS[guess] })}
           </span>
         ) : (
-          EMPTY
+          empty()
         ))}
     </>
   );
@@ -71,10 +72,10 @@ export function DeployChips({ role, good, guess, needsShip, target }: DeployChip
 export function CargoChip({ cargo }: { readonly cargo: Goods }) {
   const aboard = GOODS.filter((g) => cargo[g] > 0);
   return (
-    <span className="chip cargo" title="你的船上裝的貨">
+    <span className="chip cargo" title={t('invest.chips.cargo')}>
       <IconDisc src={tokenIconUrl('ship')} />
       {aboard.length === 0 ? (
-        '空船'
+        t('invest.chips.emptyShip')
       ) : (
         <>
           {aboard.map((g) => (

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { GOODS, type GoodId, type IslandId, type MatchEvent, type PlayerId, type ShipId, type ShipTypeId, type TideKind, type V08BuildingId, type V08Effect } from '../../v07/game';
 import { SHIP_TYPE_LABELS } from '../labels';
 import { FACILITY_LABELS, SKILL_LABELS } from '../table/v08Text';
@@ -16,8 +17,8 @@ export function materialMoments(events: readonly MatchEvent[], round: number, is
       const m = use.material;
       const chip =
         m.kind === 'build'
-          ? { good: null, text: `${FACILITY_LABELS[m.building]} 落成`, tone: 'gain' as const, title: `蓋了${FACILITY_LABELS[m.building]}` }
-          : { good: null, text: `${SKILL_LABELS[m.ship]} 開啟`, tone: 'gain' as const, title: `開啟${SHIP_TYPE_LABELS[m.ship]}的技能「${SKILL_LABELS[m.ship]}」` };
+          ? { good: null, text: t('resolve.work.built', { name: FACILITY_LABELS[m.building] }), tone: 'gain' as const, title: t('resolve.work.builtTitle', { name: FACILITY_LABELS[m.building] }) }
+          : { good: null, text: t('resolve.work.opened', { skill: SKILL_LABELS[m.ship] }), tone: 'gain' as const, title: t('resolve.work.openedTitle', { ship: SHIP_TYPE_LABELS[m.ship], skill: SKILL_LABELS[m.ship] }) };
       return [{ playerId: use.playerId, island, chips: [chip], tone: 'gain' }];
     });
   });
@@ -100,29 +101,29 @@ const BUILDING_OF: Partial<Record<V08Effect, V08BuildingId>> = {
 function reactionText(effect: V08Effect, crates: number, value: number): string {
   switch (effect) {
     case 'repairyard':
-      return `少掉 ${crates} 箱`;
+      return t('resolve.reaction.repairyard', { count: crates });
     case 'storm-shield':
-      return '擋下風暴潮';
+      return t('resolve.reaction.stormShield');
     case 'armory':
-      return `海盜少拿 ${value} G`;
+      return t('resolve.reaction.armory', { value });
     case 'pirate-toll':
-      return `收海盜部署費 ${value} G`;
+      return t('resolve.reaction.pirateToll', { value });
     case 'customs-halved':
-      return `保住 ${crates} 箱`;
+      return t('resolve.reaction.customsHalved', { count: crates });
     case 'pirate-shield':
-      return '擋下海盜潮';
+      return t('resolve.reaction.pirateShield');
     case 'armory-armed':
-      return '砲台護航';
+      return t('resolve.reaction.armed');
     case 'armory-counter':
-      return `擊退海盜 +${value} G`;
+      return t('resolve.reaction.counter', { value });
     case 'tradehouse':
-      return `照原價賣 +${value} G`;
+      return t('resolve.reaction.tradehouse', { value });
     case 'tradehouse-premium':
-      return `最貴 ${crates} 箱高一格賣 +${value} G`;
+      return t('resolve.reaction.premium', { count: crates, value });
     case 'tradehouse-buyout':
-      return `收購剩貨 +${value} G`;
+      return t('resolve.reaction.buyout', { value });
     case 'crash-shield':
-      return '擋下崩盤潮';
+      return t('resolve.reaction.crashShield');
     default:
       return '';
   }
@@ -135,7 +136,7 @@ export function facilityReactions(events: readonly MatchEvent[], round: number):
     const building = BUILDING_OF[e.effect];
     if (!building) return [];
     const shields = SHIELD_OF[e.effect];
-    return [{ playerId: e.playerId, building, shipId: e.shipId, effect: e.effect, text: `${FACILITY_LABELS[building]}：${reactionText(e.effect, e.crates, e.value)}`, crates: e.crates, ...(shields ? { shields } : {}) }];
+    return [{ playerId: e.playerId, building, shipId: e.shipId, effect: e.effect, text: t('resolve.reaction.line', { building: FACILITY_LABELS[building], text: reactionText(e.effect, e.crates, e.value) }), crates: e.crates, ...(shields ? { shields } : {}) }];
   });
 }
 

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { useRules } from './rulesContext';
 import { advanceCards, type TideStatus } from './tideModel';
 import './advancePips.css';
@@ -10,16 +11,16 @@ export function AdvancePips({ status }: { readonly status: TideStatus }) {
   const cards = advanceCards(useRules(), status);
   const drawn = cards.filter((c) => c.drawn).length;
   return (
-    <span className="advance-pips" data-focus="pips" tabIndex={0} aria-label={`推進牌翻出 ${drawn}／${cards.length} 張。${cards.map((c) => `${c.title}：${c.line}`).join('。')}`}>
+    <span className="advance-pips" data-focus="pips" tabIndex={0} aria-label={t('resolve.advance.aria', { drawn, total: cards.length, lines: cards.map((c) => t('resolve.advance.line', { title: c.title, line: c.line })).join(t('resolve.sentence.sep')) })}>
       {cards.map((c) => (
         // Keyed by its state, so a pip pops once when its card comes up.
         <i key={`${c.id}-${c.drawn}`} className={`advance-pip ${c.id} ${c.drawn ? 'on' : ''}`} aria-hidden="true" />
       ))}
       <span className="advance-tip" aria-hidden="true">
-        <b>推進牌 {drawn}／{cards.length}</b>
+        <b>{t('resolve.advance.count', { drawn, total: cards.length })}</b>
         {cards.map((c) => (
           <span key={c.id} className={c.drawn ? 'on' : ''}>
-            {c.title}：{c.line}
+            {t('resolve.advance.line', { title: c.title, line: c.line })}
           </span>
         ))}
       </span>

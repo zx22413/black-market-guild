@@ -1,4 +1,5 @@
 import type { Deployment, PlayerId, RoleId } from '../../v07/game';
+import { t } from '../../i18n';
 import { ROLE_LABELS, ROLE_TEXT } from '../labels';
 import { deploymentNote } from '../table/deployChoice';
 import { GoodIcon } from './GoodIcon';
@@ -27,16 +28,16 @@ export function RoleBadges({ deployments, colorOf, nameOf, stamp }: RoleBadgesPr
     <span className="role-badges">
       {deployments.map((d) => {
         const result = stamp?.(d) ?? null;
-        const what = `${ROLE_LABELS[d.role]}${deploymentNote(d) ? ` ${deploymentNote(d)}` : ''} · ${nameOf(d.playerId)}${result ? `：${result.text}` : ''}`;
+        const what = `${ROLE_LABELS[d.role]}${deploymentNote(d) ? ` ${deploymentNote(d)}` : ''} · ${nameOf(d.playerId)}${result ? t('resolve.badge.resultSuffix', { text: result.text }) : ''}`;
         return (
           <InfoTip
             key={roleKey(d)}
             title={`${ROLE_LABELS[d.role]} · ${nameOf(d.playerId)}`}
             text={
               <>
-                {deploymentNote(d) && <>{deploymentNote(d)}。</>}
+                {deploymentNote(d) && <>{deploymentNote(d)}{t('resolve.sentence.end')}</>}
                 {ROLE_TEXT[d.role]}
-                {result && <> 結果：{result.text}。</>}
+                {result && <>{t('resolve.badge.result', { text: result.text })}</>}
               </>
             }
           >

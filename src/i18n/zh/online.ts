@@ -1,4 +1,121 @@
 // Chinese messages for the online room screen and the match clock (src/ui-v07/online).
 // Keys start with `online.`; add the English in ../en/online.ts (the catalog test fails while one is missing).
 
-export const onlineZh = {} as const;
+export const onlineZh = {
+  // Connection state
+  'online.connection.connecting': '連線中…',
+  'online.connection.open': '已連線',
+  'online.connection.closed': '連線中斷，重新連線中…',
+
+  // Room home
+  'online.home.title': '線上房間',
+  'online.home.note': '朋友傳來的邀請連結，點開就會直接進房。',
+  'online.home.creating': '正在建立房間。進大廳後按「複製邀請連結」傳給朋友，沒人坐的位子由電腦補上。',
+  'online.home.back': '返回',
+  'online.join.label': '輸入房號',
+  'online.join.button': '加入',
+  'online.join.badCode': '房號只有英文字母與數字，沒有 0、O、1、I、L',
+  'online.host.create': '建立房間',
+  'online.host.sub': '空位由電腦補上',
+  'online.host.busy': '開房中…',
+  'online.host.failed': '無法開房',
+  'online.host.failedStatus': '無法開房（{status}）',
+
+  // Lobby
+  'online.copy.link': '複製邀請連結',
+  'online.copy.done': '已複製',
+  'online.room.codeLabel': '房號',
+  'online.lock.on': '已鎖房：按一下開放入座',
+  'online.lock.off': '鎖房（不讓新的人入座）',
+  'online.lock.note': '房主已鎖房，新的人無法入座。',
+  'online.name.placeholder': '商會名稱',
+  'online.name.sit': '入座',
+  'online.name.rename': '改名',
+  'online.limit.group': '每個決定的限時',
+  'online.limit.minutes': '{n} 分鐘',
+  'online.start': '開始對局',
+  'online.wait.host': '等房主開始對局…（每個決定限時 {limit}，由房主選）',
+  'online.wait.enter': '輸入名稱後按「入座」，或到觀眾席看',
+  'online.started': '這個房間的對局已經開始，無法再加入。',
+  'online.leave': '離開房間',
+
+  // Seats and the spectator stand
+  'online.seat.plain': '{n}P',
+  'online.seat.host': '{n}P・房主',
+  'online.seat.online': '在線',
+  'online.seat.offline': '離線',
+  'online.seat.empty': '空位',
+  'online.seat.emptyNote': '開始時由電腦補上',
+  'online.seat.kick': '移出',
+  'online.seat.kickLabel': '移出 {name}',
+  'online.tag.host': '・房主',
+  'online.tag.offline': '・離線',
+  'online.stand.title': '觀眾席',
+  'online.stand.hint': '{count}/{max}・看整桌對局，不用按任何按鈕，自動進行',
+  'online.stand.sit': '坐到觀眾席',
+  'online.stand.rename': '改名（觀眾席）',
+
+  // Match clock
+  'online.timeout.island-choice': '由電腦代選了島',
+  'online.timeout.invest': '這回合不出航',
+  'online.timeout.role-deployment': '這回合不部署角色',
+  'online.clock.label': '決定剩餘時間',
+  'online.clock.others': '其他玩家的決定剩餘時間',
+  'online.clock.waiting': '等待中',
+  'online.clock.paused': '暫停',
+  'online.takeover.you': '託管中：由電腦代你決定',
+  'online.takeover.resume': '取消託管',
+  'online.takeover.others': '託管中：{names}',
+  'online.paused': '對局暫停：沒有玩家在線上，有人回來就繼續',
+  'online.paused.spectating': '對局暫停：沒有玩家在線上，有人回來就繼續；兩分鐘後沒人回來，由電腦接手打完',
+  'online.toast.title': '時間到，{action}',
+  'online.toast.note': '再逾時一次，就會由電腦代你決定',
+
+  // Rules book chapter (docs/game-design.md section 15)
+  'online.rules.limit.title': '限時',
+  'online.rules.limit.text':
+    '線上房間的每個決定都有限時，房主開局前選 {choices} 分鐘（預設 {default} 分鐘）。\n決定出現在畫面上才開始倒數，最晚在伺服器送出後 {cap} 秒開始。',
+  'online.rules.timeout.title': '時間到',
+  'online.rules.timeout.text': '投資自動不出航，部署自動不派角色；選島由電腦代選。',
+  'online.rules.takeover.title': '託管',
+  'online.rules.takeover.text': '連續逾時 {timeouts} 次，或斷線超過 {grace} 秒，就由電腦代你決定。\n回到遊戲按「取消託管」就接回。自己做完一次決定，逾時次數就歸零。',
+  'online.rules.pause.title': '暫停',
+  'online.rules.pause.text': '所有真人都斷線或都在託管時，對局暫停。有人回來或取消託管就繼續。',
+  'online.rules.join.title': '加入',
+  'online.rules.join.text': '對局開始後不能再加入新玩家，已經入座的人隨時可以重新連上。\n單機與同機輪流沒有限時。',
+
+  // Turnstile bot check
+  'online.turnstile.notLoaded': 'Turnstile 沒有載入',
+  'online.turnstile.loadFailed': '無法載入驗證，請檢查網路',
+  'online.turnstile.timeout': '驗證逾時，請再試一次',
+  'online.turnstile.failed': '驗證沒有通過，請再試一次',
+  'online.turnstile.expired': '驗證過期，請再試一次',
+
+  // Refusals the server sends in Chinese (server/rooms.ts, src/v07/online/room.ts); the client looks the text up here
+  // (serverNotice.ts) and shows the current language, so these must stay word for word what the server sends.
+  'online.server.rateLimited': '建立房間太頻繁，請過幾分鐘再試',
+  'online.server.verifyFailed': '驗證沒有通過，請重新整理頁面再試',
+  'online.server.createFailed': '無法建立房間，請再試一次',
+  'online.server.noRoom': '房間已過期或不存在',
+  'online.server.busy': '這個房間的連線太多，請稍後再試',
+  'online.server.badMessage': '無法辨識的訊息',
+  'online.server.outdated': '遊戲已更新，請重新整理頁面',
+  'online.server.badName': '請輸入名稱',
+  'online.server.startedNoJoin': '對局已經開始，無法加入',
+  'online.server.kicked': '房主已將你移出這個房間',
+  'online.server.locked': '房主已鎖房，無法入座',
+  'online.server.roomFull': '房間已滿',
+  'online.server.standFull': '觀眾席已滿',
+  'online.server.hostLimit': '只有房主可以設定限時',
+  'online.server.badLimit': '限時只能選 {choices} 秒',
+  'online.server.hostStart': '只有房主可以開始對局',
+  'online.server.started': '對局已經開始',
+  'online.server.badSeats': '座位數需介於 {min} 到 {max}',
+  'online.server.hostRematch': '只有房主可以再開一局',
+  'online.server.notFinished': '這一局還沒結束',
+  'online.server.hostKick': '只有房主可以移出別人',
+  'online.server.hostLock': '只有房主可以鎖房',
+  'online.server.startedKeep': '對局已經開始，座位會保留',
+  'online.server.staleRequest': '這個決定已經送出或失效',
+  'online.server.illegal': '這個行動不合法',
+} as const;

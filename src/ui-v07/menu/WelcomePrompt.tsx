@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { t } from '../../i18n';
 import { track } from '../analytics/track';
 
 // The one-time question over the main menu for a first-time visitor: take the tutorial, or already
@@ -15,14 +16,14 @@ export function WelcomePrompt({ onTutorial, onSkip }: WelcomePromptProps) {
   return (
     <div className="menu-welcome" role="dialog" aria-modal="true" aria-labelledby="menu-welcome-title">
       <div className="menu-panel menu-welcome-card">
-        <h2 id="menu-welcome-title">第一次遊玩嗎？</h2>
-        <p>先玩一下新手教學？幾分鐘就能學會基本玩法。</p>
+        <h2 id="menu-welcome-title">{t('menu.welcome.title')}</h2>
+        <p>{t('menu.welcome.text')}</p>
         <div className="menu-actions">
           <button type="button" className="menu-action primary" onClick={onTutorial}>
-            進入新手教學
+            {t('menu.welcome.tutorial')}
           </button>
           <button type="button" className="menu-action" onClick={onSkip}>
-            我會玩了
+            {t('menu.welcome.skip')}
           </button>
         </div>
       </div>

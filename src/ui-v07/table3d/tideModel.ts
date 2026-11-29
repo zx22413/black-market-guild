@@ -1,3 +1,4 @@
+import { labels, t } from '../../i18n';
 import type { MatchEvent, Rules, TideKind } from '../../v07/game';
 
 // V0.8 prototype (rules.v08.events, an experiment, not rules): what the table knows about the dark tide, rebuilt from
@@ -26,7 +27,7 @@ export function tideStatus(events: readonly MatchEvent[]): TideStatus {
   return status;
 }
 
-export const TIDE_LABELS: Readonly<Record<TideKind, string>> = { storm: '風暴潮', pirate: '海盜潮', inspection: '查緝潮', crash: '崩盤潮' };
+export const TIDE_LABELS: Readonly<Record<TideKind, string>> = labels<TideKind>('resolve.tide', ['storm', 'pirate', 'inspection', 'crash']);
 
 /**
  * What stops a tide for its owner (game-design.md §12.2), read from the rules: the repairyard and the tradehouse when
@@ -35,13 +36,13 @@ export const TIDE_LABELS: Readonly<Record<TideKind, string>> = { storm: '風暴�
 export function tideShield(rules: Rules, tide: TideKind): string {
   switch (tide) {
     case 'storm':
-      return rules.v08.repairyard.immuneStormTide === 1 ? '修船廠' : '沒有';
+      return rules.v08.repairyard.immuneStormTide === 1 ? t('facility.repairyard') : t('resolve.shield.none');
     case 'pirate':
-      return rules.v08.armory.immunePirateTide === 1 ? '軍械庫' : '沒有';
+      return rules.v08.armory.immunePirateTide === 1 ? t('facility.armory') : t('resolve.shield.none');
     case 'inspection':
-      return '掩護（走私商人、幽靈號技能）';
+      return t('resolve.shield.cover');
     case 'crash':
-      return rules.v08.tradehouse.immuneCrashTide === 1 ? '商行' : '沒有';
+      return rules.v08.tradehouse.immuneCrashTide === 1 ? t('facility.tradehouse') : t('resolve.shield.none');
   }
 }
 
@@ -50,23 +51,23 @@ export function tideText(rules: Rules, tide: TideKind): string {
   const e = rules.v08.events;
   switch (tide) {
     case 'storm':
-      return `最終值 ${e.tideStormLossFrom}～${e.tideStormLossTo} 的船多掉 ${e.tideStormExtraLoss} 箱`;
+      return t('resolve.tide.storm.text', { from: e.tideStormLossFrom, to: e.tideStormLossTo, count: e.tideStormExtraLoss });
     case 'pirate':
       return e.tidePirateArrivalCrates > 0
-        ? `被海盜鎖定的船就算到港，也被搶走最貴的 ${e.tidePirateArrivalCrates} 箱`
-        : `被海盜鎖定的船就算到港，也被搶 ${e.tidePirateArrivalLoot}%`;
+        ? t('resolve.tide.pirate.crates', { count: e.tidePirateArrivalCrates })
+        : t('resolve.tide.pirate.percent', { percent: e.tidePirateArrivalLoot });
     case 'inspection':
-      return `需求以內的軍火也查扣 ${-e.tideInspection} 箱`;
+      return t('resolve.tide.inspection.text', { count: -e.tideInspection });
     case 'crash':
-      return `跌價的格數 ×${e.tideDropMultiplier}`;
+      return t('resolve.tide.crash.text', { n: e.tideDropMultiplier });
   }
 }
 
 /** The round label of the HUD: the prototype's match has no fixed length, so no 「／6」; the last round says so. */
 export function roundLabel(round: number, totalRounds: number, status: TideStatus, openEnded: boolean): string {
-  if (round === 0) return '選島';
-  if (!openEnded) return `第 ${round}／${totalRounds} 回合`;
-  return status.finalRound === round ? `第 ${round} 回合・最後一回合` : `第 ${round} 回合`;
+  if (round === 0) return t('resolve.round.pickIsland');
+  if (!openEnded) return t('resolve.round.of', { round, total: totalRounds });
+  return status.finalRound === round ? t('resolve.round.last', { round }) : t('resolve.round.n', { round });
 }
 
 /** One of the event deck's two advance cards (game-design.md §12.1), as the pips under the round label show it. */
@@ -79,7 +80,7 @@ export interface AdvanceCard {
   readonly line: string;
 }
 
-const window = (from: number, to: number): string => (from === to ? `第 ${from} 回合翻出` : `第 ${from}～${to} 回合翻出`);
+const window = (from: number, to: number): string => (from === to ? t('resolve.advance.window.one', { from }) : t('resolve.advance.window.range', { from, to }));
 
 /**
  * The deck's two advance cards in order, 暗潮將至 then 最後的大市集: which have come up (from public events only), and
@@ -90,15 +91,15 @@ export function advanceCards(rules: Rules, status: TideStatus): readonly [Advanc
   return [
     {
       id: 'rising',
-      title: '暗潮將至',
+      title: t('resolve.advance.rising'),
       drawn: status.risingRound !== null,
-      line: status.risingRound !== null ? `第 ${status.risingRound} 回合翻出了` : window(e.firstAdvanceFrom, e.firstAdvanceTo),
+      line: status.risingRound !== null ? t('resolve.advance.drawn', { round: status.risingRound }) : window(e.firstAdvanceFrom, e.firstAdvanceTo),
     },
     {
       id: 'final',
-      title: '最後的大市集',
+      title: t('resolve.advance.final'),
       drawn: status.finalRound !== null,
-      line: status.finalRound !== null ? `第 ${status.finalRound} 回合翻出了，這是最後一回合` : window(e.secondAdvanceFrom, e.secondAdvanceTo),
+      line: status.finalRound !== null ? t('resolve.advance.drawnFinal', { round: status.finalRound }) : window(e.secondAdvanceFrom, e.secondAdvanceTo),
     },
   ];
 }

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { IslandId } from '../../v07/game';
 import { GoodIcon } from './GoodIcon';
 import { islandGlance, type GlanceIcon } from '../table/islandGlance';
@@ -21,7 +22,7 @@ export function IslandGlance({ island }: { readonly island: IslandId }) {
     <span className="glance">
       {islandGlance(rules, island).map((item, i) => (
         <span key={i} className={`glance-row ${item.sign > 0 ? 'pro' : 'con'}`}>
-          <i className="sign" aria-label={item.sign > 0 ? '好處' : '代價'}>
+          <i className="sign" aria-label={item.sign > 0 ? t('invest.island.pro') : t('invest.island.con')}>
             {item.sign > 0 ? '＋' : '－'}
           </i>
           <Thing icon={item.icon} />

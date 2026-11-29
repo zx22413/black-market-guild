@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { DecisionContext } from '../../v07/bots';
 import { GOODS, GUESSABLE_ROLES, ROLE_IDS, cooldownFor, roleFee, traitOf, type Deployment, type GoodId, type PlayerId, type RoleId, type ShipId } from '../../v07/game';
 import { GOOD_LABELS, ROLE_LABELS } from '../labels';
@@ -47,9 +48,9 @@ export interface RoleCard {
 function noTargetReason(context: DecisionContext, role: RoleId): string {
   const { view } = context;
   const targets = [...view.ships, ...view.transit.filter((s) => s.arriveRound > view.round)];
-  if (targets.length === 0) return '這回合沒有船出航，沒有目標';
-  if (role === 'customs' && targets.every((s) => s.owner === view.playerId)) return '海關只能針對別人的船，這回合只有你的船出航';
-  return '沒有可選的目標';
+  if (targets.length === 0) return t('shared.deploy.noShips');
+  if (role === 'customs' && targets.every((s) => s.owner === view.playerId)) return t('shared.deploy.customsOnlyYours');
+  return t('shared.deploy.noTarget');
 }
 
 export function roleCards(context: DecisionContext, options: readonly DeployAction[]): RoleCard[] {
@@ -61,9 +62,9 @@ export function roleCards(context: DecisionContext, options: readonly DeployActi
     const reason = legal
       ? null
       : !view.myAvailableRoles.includes(id)
-        ? `冷卻中，第 ${(me.lastUsed[id] ?? 0) + cooldownFor(view.rules, me.island, id) + 1} 回合可用`
+        ? t('shared.deploy.cooling', { round: (me.lastUsed[id] ?? 0) + cooldownFor(view.rules, me.island, id) + 1 })
         : me.cash < fee
-          ? `現金不足（部署費 ${fee} G）`
+          ? t('shared.deploy.cashShort', { fee })
           : noTargetReason(context, id);
     return { id, fee, cooldown: cooldownFor(view.rules, me.island, id), legal, reason };
   });
@@ -85,9 +86,9 @@ export function blockedReason(context: DecisionContext, options: readonly Deploy
   if (role === null || targetsFor(options, choice.role).includes(shipId)) return null;
   const { view } = context;
   const mine = view.ships.find((s) => s.id === shipId)?.owner === view.playerId;
-  if (role === 'guard' || role === 'diplomat') return `${ROLE_LABELS[role]}只能守自己的船。`;
-  if (role === 'customs') return mine ? '海關只能上別人的船。' : '海關不能派到這艘船。';
-  return `${ROLE_LABELS[role]}不能派到這艘船。`;
+  if (role === 'guard' || role === 'diplomat') return t('shared.deploy.ownOnly', { role: ROLE_LABELS[role] });
+  if (role === 'customs') return mine ? t('shared.deploy.customsOthers') : t('shared.deploy.customsNotHere');
+  return t('shared.deploy.notHere', { role: ROLE_LABELS[role] });
 }
 
 /** What the player still has to name once a ship is picked: customs a good (§9.4), a diplomat a role. */
@@ -139,15 +140,15 @@ export function deployTodo(choice: DeployChoice): DeployTodo {
 
 /** The submit button says what is being submitted, e.g. 「部署：海盜 → 黑潮會的船」. */
 export function deployLabel(choice: DeployChoice, shipOwner: (id: ShipId) => PlayerId | undefined, nameOf: (id: PlayerId) => string, viewer: PlayerId): string {
-  if (choice.role === null) return '提交：不部署';
-  if (choice.role === 'none') return '提交：不部署';
+  if (choice.role === null) return t('shared.deploy.submitNone');
+  if (choice.role === 'none') return t('shared.deploy.submitNone');
   const role = ROLE_LABELS[choice.role];
-  if (choice.target === null) return `先點${role}要去的船`;
+  if (choice.target === null) return t('shared.deploy.pickShip', { role });
   const owner = shipOwner(choice.target);
-  const ship = owner === viewer ? '你的船' : `${owner ? nameOf(owner) : '?'}的船`;
-  if (choice.role === 'customs') return choice.good === null ? '再選要指名的貨' : `部署：海關 → ${ship}，指名${GOOD_LABELS[choice.good]}`;
-  if (choice.role === 'diplomat') return choice.guess === null ? '再選要猜的角色' : `部署：外交官 → 猜${ROLE_LABELS[choice.guess]}`;
-  return `部署：${role} → ${ship}`;
+  const ship = owner === viewer ? t('shared.ship.yours') : t('shared.ship.of', { name: owner ? nameOf(owner) : '?' });
+  if (choice.role === 'customs') return choice.good === null ? t('shared.deploy.nameGood') : t('shared.deploy.labelCustoms', { role, ship, good: GOOD_LABELS[choice.good] });
+  if (choice.role === 'diplomat') return choice.guess === null ? t('shared.deploy.nameGuess') : t('shared.deploy.labelDiplomat', { role, guess: ROLE_LABELS[choice.guess] });
+  return t('shared.deploy.label', { role, ship });
 }
 
 /** Goods in market order and the roles a diplomat may guess, for laying out the naming lists. */
@@ -156,7 +157,7 @@ export const ALL_GUESSES: readonly RoleId[] = GUESSABLE_ROLES;
 
 /** What a deployed role named, in words: customs' good, a diplomat's guess; null for the other roles (§9.4). */
 export function deploymentNote(d: Pick<Deployment, 'role'> & Partial<Pick<Deployment, 'namedGood' | 'guessRole'>>): string | null {
-  if (d.role === 'customs' && d.namedGood) return `指名${GOOD_LABELS[d.namedGood]}`;
-  if (d.role === 'diplomat' && d.guessRole) return `猜${ROLE_LABELS[d.guessRole]}`;
+  if (d.role === 'customs' && d.namedGood) return t('shared.deploy.notePick', { good: GOOD_LABELS[d.namedGood] });
+  if (d.role === 'diplomat' && d.guessRole) return t('shared.deploy.noteGuess', { role: ROLE_LABELS[d.guessRole] });
   return null;
 }

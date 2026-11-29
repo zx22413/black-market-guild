@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../../i18n';
 import type { VoyageEventId } from '../../v07/game';
 import { VOYAGE_EVENT_LABELS, VOYAGE_EVENT_TEXT } from '../labels';
 import { cardArtUrl, cardIconUrl } from './cardArt';
@@ -23,9 +24,9 @@ export function VoyageEventCard({ event, held = false, hidden = false, onDone }:
   const mode = held ? 'hold' : wasHeld ? 'leave' : 'auto';
   const style = mode === 'auto' ? { animationDuration: `${EVENT_CARD_MS}ms` } : undefined;
   return (
-    <div className={`event-card-veil event-${mode} ${hidden ? 'event-hidden' : ''}`} style={style} role="dialog" aria-label={`航海事件：${title}`} onClick={held ? undefined : onDone}>
+    <div className={`event-card-veil event-${mode} ${hidden ? 'event-hidden' : ''}`} style={style} role="dialog" aria-label={t('resolve.event.aria', { title })} onClick={held ? undefined : onDone}>
       <div className="event-card" data-focus="event" style={style} onAnimationEnd={(e) => { if (mode !== 'hold' && e.animationName !== 'event-card-in') onDone(); }}>
-        <small className="event-card-kind">航海事件</small>
+        <small className="event-card-kind">{t('resolve.event.kind')}</small>
         <div className="event-card-emblem">
           <img src={cardArtUrl({ kind: 'voyage', id: event })} alt="" />
         </div>
@@ -41,7 +42,7 @@ export function VoyageEventChip({ event, boss }: { readonly event: VoyageEventId
   const title = boss?.title ?? VOYAGE_EVENT_LABELS[event];
   const text = boss?.text ?? VOYAGE_EVENT_TEXT[event];
   return (
-    <div className={`event-chip ${boss ? 'boss' : ''}`} tabIndex={0} aria-label={`航海事件：${title}。${text}`}>
+    <div className={`event-chip ${boss ? 'boss' : ''}`} tabIndex={0} aria-label={t('resolve.event.chipAria', { title, text })}>
       <img src={iconUrl(event)} alt="" />
       <b>{title}</b>
       <span className="event-chip-tip">{text}</span>

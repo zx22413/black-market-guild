@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { joinList, labels, t } from '../../i18n';
 import type { RoleId } from '../../v07/game';
 import { revealSound } from '../audio/revealSounds';
 import { soundEngine } from '../audio/soundEngine';
@@ -11,21 +12,20 @@ import { roleIconUrl } from './RoleBadges';
 // Pieces of the bottom bar while a round plays out: where in the round we are (dots), what has
 // been revealed so far (role discs), and a skip button that is only an icon.
 
-const STAGES: readonly { readonly id: string; readonly label: string }[] = [
-  { id: 'wanted', label: '通緝' },
-  { id: 'event', label: '航海事件' },
-  { id: 'reveal', label: '角色揭露' },
-  { id: 'voyage', label: '航程' },
-  { id: 'market', label: '黑市' },
-  { id: 'settle', label: '結帳' },
-  { id: 'receipt', label: '帳單' },
-];
+const STAGE_IDS = ['wanted', 'event', 'reveal', 'voyage', 'market', 'settle', 'receipt'] as const;
+const STAGE_LABELS = labels('resolve.stage', STAGE_IDS);
+const STAGES: readonly { readonly id: string; readonly label: string }[] = STAGE_IDS.map((id) => ({
+  id,
+  get label() {
+    return STAGE_LABELS[id];
+  },
+}));
 
 /** One dot per phase of the round; the current one is filled, the finished ones are solid. */
 export function StageSteps({ stage }: { readonly stage: string }) {
   const at = STAGES.findIndex((s) => s.id === stage);
   return (
-    <span className="stage-steps" role="img" aria-label={`第 ${at + 1} 步，共 ${STAGES.length} 步：${STAGES[at]?.label ?? ''}`}>
+    <span className="stage-steps" role="img" aria-label={t('resolve.stage.aria', { n: at + 1, total: STAGES.length, label: STAGES[at]?.label ?? '' })}>
       {STAGES.map((s, i) => (
         <i key={s.id} className={i < at ? 'done' : i === at ? 'now' : ''} title={s.label} />
       ))}
@@ -58,8 +58,8 @@ export function RevealChips({ groups, shown }: { readonly groups: readonly Revea
             </span>
           </InfoTip>
         ) : (
-          <span key={g.role} className="chip empty" title="還沒揭露">
-            ？
+          <span key={g.role} className="chip empty" title={t('resolve.reveal.hidden')}>
+            {t('resolve.reveal.unknown')}
           </span>
         ),
       )}
@@ -69,7 +69,7 @@ export function RevealChips({ groups, shown }: { readonly groups: readonly Revea
 
 export function SkipButton({ label, onClick, disabled = false }: { readonly label: string; readonly onClick: () => void; readonly disabled?: boolean }) {
   return (
-    <button type="button" className="skip" title={disabled ? '教學中不能跳過' : label} aria-label={label} disabled={disabled} onClick={onClick}>
+    <button type="button" className="skip" title={disabled ? t('resolve.skip.tutorial') : label} aria-label={label} disabled={disabled} onClick={onClick}>
       <FastForwardIcon />
     </button>
   );
@@ -83,11 +83,11 @@ export interface WantedSeat {
 /** The notice that goes up before the voyage event: a red flag and who is wanted this round (§9.6). */
 export function WantedBanner({ seats }: { readonly seats: readonly WantedSeat[] }) {
   return (
-    <div className="wanted-banner" role="status" aria-label={`通緝：${seats.map((s) => s.name).join('、')}`}>
+    <div className="wanted-banner" role="status" aria-label={t('resolve.wanted.aria', { names: joinList(seats.map((s) => s.name)) })}>
       <span className="wanted-flag">
         <FlagIcon />
       </span>
-      <b>通緝</b>
+      <b>{STAGE_LABELS.wanted}</b>
       <span className="bar-chips">
         {seats.map((s) => (
           <span key={s.name} className="chip">
@@ -104,11 +104,11 @@ export function WantedBanner({ seats }: { readonly seats: readonly WantedSeat[] 
 export function InspectionBanner({ crates, covered = 0 }: { readonly crates: number; readonly covered?: number }) {
   useSoundOnce('wanted');
   return (
-    <div className="wanted-banner inspection-banner" role="status" aria-label={`軍火查緝：查扣 ${crates} 箱，掩護保住 ${covered} 箱`}>
-      <b className="inspection-stamp">查緝</b>
+    <div className="wanted-banner inspection-banner" role="status" aria-label={t('resolve.inspection.aria', { crates, covered })}>
+      <b className="inspection-stamp">{t('resolve.inspection.stamp')}</b>
       <span>
-        軍火太多，{crates > 0 ? `查扣 ${crates} 箱` : '查不到貨'}
-        {covered > 0 && <small className="inspection-covered">　掩護保住 {covered} 箱</small>}
+        {t('resolve.inspection.banner', { what: crates > 0 ? t('resolve.inspection.bannerSeized', { count: crates }) : t('resolve.inspection.bannerNone') })}
+        {covered > 0 && <small className="inspection-covered">{t('resolve.inspection.bannerKept', { count: covered })}</small>}
       </span>
     </div>
   );

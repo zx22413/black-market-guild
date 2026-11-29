@@ -1,3 +1,4 @@
+import { joinList, t } from '../../i18n';
 import type { DecisionContext } from '../../v07/bots';
 import { BUILDING_IDS, GOODS, SHIP_TYPE_IDS, V08_BUILDING_IDS, buildingCost, capacityFor, facilityOf, materialCost, materialsOn, shipCostFor, skillLevel, traitOf, type BuildingId, type GoodId, type Goods, type MaterialAction, type RoleId, type ShipTypeId } from '../../v07/game';
 import { BUILDING_LABELS, GOOD_LABELS } from '../labels';
@@ -69,17 +70,17 @@ export function buildOptions(context: DecisionContext, options: readonly InvestA
       ? null
       : offered.has(id)
         ? onShip.length > 0
-          ? `${onShip.join('、')}已裝船`
-          : '現金不足（還要付出航成本）'
+          ? t('shared.invest.onShip', { goods: joinList(onShip) })
+          : t('shared.invest.cashShortSail')
         : player.buildings.includes(id)
-          ? '已經有了'
+          ? t('shared.invest.alreadyBuilt')
           : player.buildings.length >= rules.buildings.maxPerPlayer
-            ? `最多 ${rules.buildings.maxPerPlayer} 棟`
+            ? t('shared.invest.maxBuildings', { count: rules.buildings.maxPerPlayer })
             : lacking.length > 0
-              ? `材料不足：${lacking.join('、')}`
+              ? t('shared.invest.lacking', { goods: joinList(lacking) })
               : player.cash < cash
-                ? `現金不足（${cash} G）`
-                : '這回合不能蓋';
+                ? t('shared.invest.cashShort', { cash })
+                : t('shared.invest.cannotBuild');
     return { id, cash, goods, legal, reason };
   });
 }
@@ -158,7 +159,8 @@ export function withRaise(options: readonly InvestAction[], choice: InvestChoice
   return { ...choice, raise };
 }
 
-const OPEN_ALREADY = '已開啟';
+/** The reason a ship skill that is open already gives; `shipSkills` reads it back to tell open from closed. */
+const openAlready = (): string => t('shared.invest.alreadyOpen');
 
 /** One material action as a card: what it is, what it costs, whether it can be taken now and why not. */
 export interface MaterialCard {
@@ -186,14 +188,14 @@ export function materialCards(context: DecisionContext): MaterialCard[] {
     const reason = legal
       ? null
       : material.kind === 'build' && facilityOf(rules, player) !== null
-        ? `一局只能蓋 ${rules.v08.maxBuildings} 棟`
+        ? t('shared.invest.oneBuildingPerMatch', { count: rules.v08.maxBuildings })
         : material.kind === 'open' && opened.includes(material.ship)
-          ? OPEN_ALREADY
+          ? openAlready()
           : material.kind === 'open' && opened.length >= rules.v08.maxSkills
-            ? `最多開 ${rules.v08.maxSkills} 艘`
+            ? t('shared.invest.maxSkills', { count: rules.v08.maxSkills })
             : GOODS.some((g) => context.view.myStock[g] < cost[g])
-              ? '材料不足'
-              : '這回合不能做';
+              ? t('shared.invest.noMaterials')
+              : t('shared.invest.cannotDo');
     return { material, cost, legal, reason };
   });
 }
@@ -203,7 +205,7 @@ export function materialCards(context: DecisionContext): MaterialCard[] {
  * is out of reach until they are taken off. The ship skills are opened before loading and stay as they are.
  */
 export function withCargoAboard(cards: readonly MaterialCard[], stock: Goods, load: Goods): MaterialCard[] {
-  return cards.map((c) => (c.material.kind === 'build' && c.legal && GOODS.some((g) => stock[g] - load[g] < c.cost[g]) ? { ...c, legal: false, reason: '材料不足：已裝上船' } : c));
+  return cards.map((c) => (c.material.kind === 'build' && c.legal && GOODS.some((g) => stock[g] - load[g] < c.cost[g]) ? { ...c, legal: false, reason: t('shared.invest.noMaterialsOnShip') } : c));
 }
 
 /** A ship's skill as the ship pick shows it: `open` since an earlier round, `opening` in this choice, or `closed`. */
@@ -222,7 +224,7 @@ export function shipSkills(cards: readonly MaterialCard[], choice: InvestChoice)
     cards.flatMap((c): [ShipTypeId, ShipSkill][] => {
       if (c.material.kind !== 'open') return [];
       const { ship } = c.material;
-      const open = c.reason === OPEN_ALREADY;
+      const open = c.reason === openAlready();
       const opening = choice.material?.kind === 'open' && choice.material.ship === ship;
       return [[ship, { state: open ? 'open' : opening ? 'opening' : 'closed', cost: c.cost, legal: c.legal, reason: open ? null : c.reason }]];
     }),
@@ -322,36 +324,36 @@ export function investNotes(context: DecisionContext, choice: InvestChoice): Inv
     const used = usedGoods.map((g) => `${split.forBuild[g]} ${GOOD_LABELS[g]}`);
     // §8: goods used for a building cannot be loaded.
     if (used.length > 0) {
-      notes.push({ at: 'warehouse', text: `蓋${BUILDING_LABELS[choice.build]}會用掉 ${used.join('、')}，不能再裝船`, label: '建築用掉', chips: [{ kind: 'house' }, ...usedGoods.map((good): NoteChip => ({ kind: 'good', good, count: split.forBuild[good] }))] });
+      notes.push({ at: 'warehouse', text: t('shared.invest.noteBuildUses', { building: BUILDING_LABELS[choice.build], used: joinList(used) }), label: t('shared.invest.noteBuildUsesLabel'), chips: [{ kind: 'house' }, ...usedGoods.map((good): NoteChip => ({ kind: 'good', good, count: split.forBuild[good] }))] });
     }
     // §8: a shipyard built this round raises the capacity at once.
-    if (choice.build === 'shipyard') notes.push({ at: 'ship', text: '造船廠當回合生效：可裝貨量 +1', label: '裝貨量', chips: [{ kind: 'ship', text: '+1' }] });
+    if (choice.build === 'shipyard') notes.push({ at: 'ship', text: t('shared.invest.noteShipyard'), label: t('shared.invest.noteShipyardLabel'), chips: [{ kind: 'ship', text: '+1' }] });
   }
   if (unitsOf(choice.load) > 0) {
     // Ship-bay experiment: a hidden ship is out of customs' reach. (No note for the ordinary ship: customs is on the role cards.)
     const hidden = view.rules.ships.enabled === 1 && choice.shipType != null && view.rules.ships.types[choice.shipType].secret === 1;
-    if (hidden) notes.push({ at: 'ship', text: '幽靈號：海關指名這艘船的貨無效', label: '海關無效', chips: [{ kind: 'role', role: 'customs' }, { kind: 'ship', text: '無效' }] });
+    if (hidden) notes.push({ at: 'ship', text: t('shared.invest.notePhantom'), label: t('shared.invest.notePhantomLabel'), chips: [{ kind: 'role', role: 'customs' }, { kind: 'ship', text: t('shared.invest.chipVoid') }] });
   }
   // §11.2: the spice isles charge a ship that carries spice.
   const spiceFee = traitOf(view.rules, player.island).spiceShipFee;
   if (spiceFee > 0 && choice.load.spice > 0 && unitsOf(choice.load) > 0) {
-    notes.push({ at: 'ship', text: `載了香料，這艘船的船費 +${spiceFee} G`, label: '香料船費', chips: [{ kind: 'good', good: 'spice', count: choice.load.spice }, { kind: 'ship', text: `+${spiceFee}` }] });
+    notes.push({ at: 'ship', text: t('shared.invest.noteSpiceFee', { fee: spiceFee }), label: t('shared.invest.noteSpiceFeeLabel'), chips: [{ kind: 'good', good: 'spice', count: choice.load.spice }, { kind: 'ship', text: `+${spiceFee}` }] });
   }
   // §9.6: sinking a ship that carries the wanted player's goods pays the pirates more.
   if (unitsOf(choice.load) > 0 && view.wanted.includes(view.playerId)) {
-    notes.push({ at: 'ship', text: `你被通緝：海盜從這艘船拿到錢時，銀行再多給海盜 ${view.rules.wanted.lootBonus} G`, label: '被通緝', chips: [{ kind: 'wanted' }, { kind: 'role', role: 'pirate' }, { kind: 'coin', text: `+${view.rules.wanted.lootBonus}` }] });
+    notes.push({ at: 'ship', text: t('shared.invest.noteWanted', { bonus: view.rules.wanted.lootBonus }), label: t('shared.invest.noteWantedLabel'), chips: [{ kind: 'wanted' }, { kind: 'role', role: 'pirate' }, { kind: 'coin', text: `+${view.rules.wanted.lootBonus}` }] });
   }
   // §6.3: spice left in the warehouse spoils at the end of the round (Spice Isles excepted, §11.2).
   if (split.left.spice > 0 && traitOf(view.rules, player.island).keepsSpice === 0) {
-    notes.push({ at: 'warehouse', text: `${split.left.spice} 香料沒裝，回合結束會壞掉`, label: '會壞掉', chips: [{ kind: 'good', good: 'spice', count: split.left.spice }, { kind: 'alert' }] });
+    notes.push({ at: 'warehouse', text: t('shared.invest.noteSpoil', { count: split.left.spice }), label: t('shared.invest.noteSpoilLabel'), chips: [{ kind: 'good', good: 'spice', count: split.left.spice }, { kind: 'alert' }] });
   }
   return notes;
 }
 
 /** The submit button says what is being submitted. */
 export function submitLabel(choice: InvestChoice, summary: InvestSummary): string {
-  const parts = [choice.build ? `蓋${BUILDING_LABELS[choice.build]}` : null, summary.sails ? `裝 ${summary.loaded} 件出航` : null].filter(Boolean);
-  return parts.length > 0 ? `提交：${parts.join('＋')}` : '提交：不蓋也不出航';
+  const parts = [choice.build ? t('shared.invest.submitBuild', { building: BUILDING_LABELS[choice.build] }) : null, summary.sails ? t('shared.invest.submitSail', { count: summary.loaded }) : null].filter(Boolean);
+  return parts.length > 0 ? t('shared.invest.submit', { parts: parts.join(t('shared.invest.submitJoin')) }) : t('shared.invest.submitNone');
 }
 
 /** Parts of the decision the player has not dealt with yet: they glow gold until done. */
@@ -380,8 +382,8 @@ export function reminderReturn(todo: InvestTodo): 'facility' | 'cargo' {
 /** What the "not finished yet" reminder says before submitting; empty when there is nothing to remind. */
 export function todoReminders(todo: InvestTodo): string[] {
   return [
-    ...(todo.build ? ['還沒選建築：會不蓋'] : []),
-    ...(todo.facility ? ['還沒蓋建築：材料夠蓋一棟'] : []),
-    ...(todo.cargo ? ['船是空的：不出航，也不付出航成本'] : []),
+    ...(todo.build ? [t('shared.invest.todoBuild')] : []),
+    ...(todo.facility ? [t('shared.invest.todoFacility')] : []),
+    ...(todo.cargo ? [t('shared.invest.todoCargo')] : []),
   ];
 }

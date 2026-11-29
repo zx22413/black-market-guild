@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { t } from '../../i18n';
 import type { IslandId } from '../../v07/game';
 import { ISLAND_LABELS, islandText } from '../labels';
 import { useRules } from './rulesContext';
@@ -91,7 +92,7 @@ export function IslandCard({ island, faceUp, selected = false, showFull = false,
           <span className="isle-paper">
             <CompassRose className="isle-emboss center" />
             <span className="isle-back-title">
-              暗潮商戰
+              {t('app.title')}
               <CinnabarChop className="isle-back-chop" />
             </span>
           </span>

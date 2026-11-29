@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { prefixOf, t } from '../../i18n';
 import { ScrollText } from './ScrollText';
 import { type GoodId, type Goods, type RoleId, type ShipId } from '../../v07/game';
 import { soundEngine } from '../audio/soundEngine';
@@ -114,7 +115,7 @@ export function useDeployStep(env: StageEnv | null): StageParts | null {
   const submit = () => {
     if (choice.role === null) {
       if (isReminderSkipped('deploy-unfinished')) send(noDeploy);
-      else setReminding(['還沒選角色：會不部署']);
+      else setReminding([t('invest.deploy.noRole')]);
     } else send();
   };
 
@@ -170,8 +171,8 @@ export function useDeployStep(env: StageEnv | null): StageParts | null {
             type="button"
             className={`dep-ship ${chosen ? 'on' : ''} ${todo.target ? 'todo' : ''}`}
             style={{ borderColor: rim }}
-            data-label={chosen ? `${label}・點一下取消` : `派到${label}`}
-            aria-label={`派到${label}`}
+            data-label={chosen ? t('invest.deploy.clickCancel', { label }) : t('invest.deploy.sendTo', { label })}
+            aria-label={t('invest.deploy.sendTo', { label })}
             data-focus={`island-${ship.owner}`}
             data-target={ship.owner}
             data-done={chosen}
@@ -180,8 +181,8 @@ export function useDeployStep(env: StageEnv | null): StageParts | null {
             {chosen && choice.role !== null && choice.role !== 'none' ? <img src={roleIconUrl(choice.role)} alt="" /> : '＋'}
           </button>
         ) : blocked ? (
-          <InfoTip title={`不能派到${label}`} text={blocked}>
-            <span className="dep-ship off" role="img" aria-label={`不能派到${label}：${blocked}`} data-focus={`island-${ship.owner}`}>
+          <InfoTip title={t('invest.deploy.cannotSend', { label })} text={blocked}>
+            <span className="dep-ship off" role="img" aria-label={t('invest.deploy.cannotSendWhy', { label, why: blocked })} data-focus={`island-${ship.owner}`}>
               <ForbidIcon />
             </span>
           </InfoTip>
@@ -193,10 +194,10 @@ export function useDeployStep(env: StageEnv | null): StageParts | null {
     const tag = (
       <span className="dep-ship-name" style={{ borderLeftColor: rim }} aria-label={label} data-focus={`island-${ship.owner}`}>
         {typed ? SHIP_TYPE_LABELS[ship.type] : label}
-        {atSea && <small className="dep-ship-when">本回合抵達</small>}
+        {atSea && <small className="dep-ship-when">{t('invest.arrivesNow')}</small>}
         {skill && (
-          <InfoTip title={`技能：${skill.label}`} text={skill.text}>
-            <small className="dep-ship-skill">技能・{skill.label}</small>
+          <InfoTip title={t('invest.skill.title', { label: skill.label })} text={skill.text}>
+            <small className="dep-ship-skill">{t('invest.skill.tag', { label: skill.label })}</small>
           </InfoTip>
         )}
       </span>
@@ -206,7 +207,7 @@ export function useDeployStep(env: StageEnv | null): StageParts | null {
   });
 
   // The reason behind a hand with nothing to pick: the first greyed card that is not about cooldown or cash.
-  const noRoleReason = cards.every((c) => !c.legal) ? (cards.map((c) => c.reason).find((r) => r !== null && !r.startsWith('冷卻') && !r.startsWith('現金不足')) ?? null) : null;
+  const noRoleReason = cards.every((c) => !c.legal) ? (cards.map((c) => c.reason).find((r) => r !== null && !r.startsWith(prefixOf('shared.deploy.cooling')) && !r.startsWith(prefixOf('shared.deploy.cashShort'))) ?? null) : null;
   const shown = peek ?? choice.role;
   const shownCard = shown !== null && shown !== 'none' ? cards.find((c) => c.id === shown) : undefined;
   // The description strip sits above the hand, so the hand itself never moves: it describes the role pointed at or
@@ -218,32 +219,32 @@ export function useDeployStep(env: StageEnv | null): StageParts | null {
       // Nothing pointed at yet: the strip still says what your ship carries, so a smuggler is chosen knowing it.
       <div className={`dep-strip idle ${noRoleReason ? 'peeking' : ''} ${arriveClass}`} {...arrive}>
         <header>
-          <b>你的船上</b>
+          <b>{t('invest.deploy.onShip')}</b>
           <CargoChip cargo={cargo} />
         </header>
         {/* Every role greyed (nobody's ship is in the voyage, say): the one reason, so the empty hand does not look like a fault. */}
-        {noRoleReason && <p className="why">沒有角色可以選：{noRoleReason}，只能「不部署」。</p>}
+        {noRoleReason && <p className="why">{t('invest.deploy.noneLeft', { reason: noRoleReason, none: t('invest.noDeploy') })}</p>}
       </div>
     ) : (
       <div className={`dep-strip ${peeking} ${stripOpen ? 'open' : ''} ${arriveClass}`} {...arrive} aria-live="polite" onClick={() => setStripOpen((v) => !v)}>
         {shown === 'none' && (
           <>
             <header>
-              <b>不部署</b>
+              <b>{t('invest.noDeploy')}</b>
               <CargoChip cargo={cargo} />
             </header>
-            <p>這回合不派角色，也不付部署費。</p>
+            <p>{t('invest.deploy.noneText')}</p>
           </>
         )}
         {shown !== 'none' && shownCard && (
           <>
             <header>
               <b>{ROLE_LABELS[shown]}</b>
-              <span className="chip" title={`部署費 ${shownCard.fee} G`}>
+              <span className="chip" title={t('invest.deploy.fee', { fee: shownCard.fee })}>
                 <IconDisc src={tokenIconUrl('coin')} />
                 {shownCard.fee}
               </span>
-              <span className="chip" title={`用過後冷卻 ${shownCard.cooldown} 回合`}>
+              <span className="chip" title={t('invest.ship.cooldownTitle', { count: shownCard.cooldown })}>
                 <ClockIcon />
                 {shownCard.cooldown}
               </span>
@@ -283,7 +284,7 @@ export function useDeployStep(env: StageEnv | null): StageParts | null {
             <img src={cardArtUrl({ kind: 'role', id: c.id })} alt="" />
           </span>
           <b>{ROLE_LABELS[c.id]}</b>
-          <span className="dep-fee" title={`部署費 ${c.fee} G`}>
+          <span className="dep-fee" title={t('invest.deploy.fee', { fee: c.fee })}>
             <IconDisc src={tokenIconUrl('coin')} />
             {c.fee}
           </span>
@@ -300,7 +301,7 @@ export function useDeployStep(env: StageEnv | null): StageParts | null {
         onClick={() => pick('none')}
       >
         <span className="dep-ic none">✕</span>
-        <b>不部署</b>
+        <b>{t('invest.noDeploy')}</b>
         <span className="dep-fee">&nbsp;</span>
       </button>
     </div>
@@ -347,16 +348,16 @@ export function useDeployStep(env: StageEnv | null): StageParts | null {
         </span>
         {chips}
         <SealSubmit disabled={incomplete} glow={choice.role !== null} onClick={submit} />
-        <LockHint icon={<InfoIcon />} text="提交後不能改。大家都提交後，角色一起公開。" />
+        <LockHint icon={<InfoIcon />} text={t('invest.deploy.lock')} />
       </>
     ),
     sealedChips: chips,
     overlay: (
       <>
-        {arrival.playing && <ArrivalTitle round={board.round} text="選擇部署的角色" delay={STEP_ARRIVAL.titleDelay} dealDelay={STEP_ARRIVAL.dealDelay} />}
+        {arrival.playing && <ArrivalTitle round={board.round} text={t('invest.deploy.arrival')} delay={STEP_ARRIVAL.titleDelay} dealDelay={STEP_ARRIVAL.dealDelay} />}
         {reminding && (
           <ReminderDialog
-            title="還沒選角色"
+            title={t('invest.deploy.reminderTitle')}
             lines={reminding}
             onBack={() => setReminding(null)}
             onConfirm={(skipNext) => {

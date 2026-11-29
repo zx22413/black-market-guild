@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { MatchEvent, PlayerId, ShipId } from '../../v07/game';
 
 // 軍火查緝 (docs/game-design.md §7.4) for the table: the arms crates the bank took off each ship once more arrived than
@@ -51,10 +52,10 @@ export interface ReceiptNote {
 export function inspectionNotes(events: readonly MatchEvent[], round: number, viewer: PlayerId, shipName: (id: ShipId) => string): ReceiptNote[] {
   return inspectionShow(events, round)
     .filter((i) => i.playerId === viewer)
-    .map((i) => ({ text: `${shipName(i.shipId)}：${inspectionLabel(i)}`, tone: i.covered ? 'gain' : 'loss' }));
+    .map((i) => ({ text: t('resolve.inspection.note', { ship: shipName(i.shipId), label: inspectionLabel(i) }), tone: i.covered ? 'gain' : 'loss' }));
 }
 
 /** The line over the ship while its crates are taken, or while its cover holds. */
 export function inspectionLabel(i: Pick<Inspection, 'crates' | 'value'> & { readonly covered?: boolean }): string {
-  return i.covered ? `掩護成功，保住軍火 ${i.crates} 箱` : `查扣軍火 ${i.crates} 箱，少賺 ${i.value} G`;
+  return i.covered ? t('resolve.inspection.covered', { count: i.crates }) : t('resolve.inspection.seized', { count: i.crates, value: i.value });
 }

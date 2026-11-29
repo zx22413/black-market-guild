@@ -1,4 +1,5 @@
 import { GOODS, type Goods } from '../../v07/game';
+import { t } from '../../i18n';
 import { GOOD_LABELS } from '../labels';
 import { GoodIcon } from './GoodIcon';
 import { WaveIcon } from './icons';
@@ -20,17 +21,17 @@ export interface StockPanelProps {
 export function StockPanel({ stock, spend, swept }: StockPanelProps) {
   const tide = GOODS.some((g) => swept[g] > 0);
   return (
-    <aside className="stock-panel" data-focus="stock" aria-label="倉庫存量">
-      <small>倉庫</small>
+    <aside className="stock-panel" data-focus="stock" aria-label={t('invest.stock.label')}>
+      <small>{t('invest.warehouse')}</small>
       <ul>
         {GOODS.map((g) => (
-          <li key={g} title={`${GOOD_LABELS[g]}：倉庫有 ${stock[g]} 箱${spend[g] > 0 ? `，這回合的材料動作要用 ${spend[g]} 箱` : ''}`} className={spend[g] > 0 ? 'spend' : ''}>
+          <li key={g} title={t('invest.stock.has', { good: GOOD_LABELS[g], count: stock[g] }) + (spend[g] > 0 ? t('invest.stock.spend', { count: spend[g] }) : '')} className={spend[g] > 0 ? 'spend' : ''}>
             <GoodIcon good={g} size="sm" tip={false} />
             <b>{GOOD_LABELS[g]}</b>
             <span>{stock[g]}</span>
             {spend[g] > 0 && <em>−{spend[g]}</em>}
             {swept[g] > 0 ? (
-              <em className="tide-swept" title={`暗潮將至：留在倉庫，回合結束會被捲走 ${swept[g]} 箱`}>
+              <em className="tide-swept" title={t('invest.tide.sweepTitle', { count: swept[g] })}>
                 <WaveIcon />−{swept[g]}
               </em>
             ) : (
@@ -40,7 +41,7 @@ export function StockPanel({ stock, spend, swept }: StockPanelProps) {
           </li>
         ))}
       </ul>
-      {tide && <p className="stock-tide">回合結束，暗潮捲走沒裝上船的貨</p>}
+      {tide && <p className="stock-tide">{t('invest.stock.tide')}</p>}
     </aside>
   );
 }

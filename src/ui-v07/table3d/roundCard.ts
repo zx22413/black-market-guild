@@ -1,3 +1,4 @@
+import { labels, t } from '../../i18n';
 import { TIDE_CARD, type FinalRoundEffect, type MatchEvent, type Rules, type TideKind, type VoyageEventId } from '../../v07/game';
 import { VOYAGE_EVENT_LABELS, VOYAGE_EVENT_TEXT } from '../labels';
 import { TIDE_LABELS, tideShield, tideText } from './tideModel';
@@ -18,11 +19,13 @@ export type RoundCard =
 
 const signed = (n: number): string => (n < 0 ? `−${-n}` : `+${n}`);
 
-/** The names of the boss sides that have one (docs/proposals/2026-11-v08-one-page.md); the others keep the event's name. */
-const BOSS_TITLES: Partial<Readonly<Record<VoyageEventId, string>>> = { 'sea-fog': '海盜伏擊', 'black-market-rush': '嚴查', 'calm-seas': '貨滿為患' };
+/** The boss sides that have a name of their own (docs/proposals/2026-11-v08-one-page.md); the others keep the event's name. */
+type NamedBossSide = 'sea-fog' | 'black-market-rush' | 'calm-seas';
+const NAMED_BOSS_SIDES: readonly NamedBossSide[] = ['sea-fog', 'black-market-rush', 'calm-seas'];
+const BOSS_TITLES = labels<NamedBossSide>('resolve.boss', NAMED_BOSS_SIDES);
 
 export function bossTitle(event: VoyageEventId): string {
-  return BOSS_TITLES[event] ?? VOYAGE_EVENT_LABELS[event];
+  return NAMED_BOSS_SIDES.includes(event as NamedBossSide) ? BOSS_TITLES[event as NamedBossSide] : VOYAGE_EVENT_LABELS[event];
 }
 
 /** A boss side's line, with the numbers of `rules`. */
@@ -30,41 +33,41 @@ export function bossText(rules: Rules, event: VoyageEventId): string {
   const e = rules.v08.events;
   switch (event) {
     case 'storm':
-      return `所有船 ${signed(e.bossStorm)}。`;
+      return t('resolve.boss.allShips', { n: signed(e.bossStorm) });
     case 'tailwind':
-      return `所有船 ${signed(e.bossTailwind)}。`;
+      return t('resolve.boss.allShips', { n: signed(e.bossTailwind) });
     case 'sea-fog':
       // The pirate cove's own −1 stacks on the ambush (§9.1): its pirates are −3.
-      return `每名海盜 ${signed(e.bossPirate)}（海盜灣的海盜 ${signed(e.bossPirate + rules.islands.traits['pirate-cove'].pirateModifier)}）。`;
+      return t('resolve.boss.pirate', { n: signed(e.bossPirate), cove: signed(e.bossPirate + rules.islands.traits['pirate-cove'].pirateModifier) });
     case 'moonless-night':
-      return '護衛失效。';
+      return t('resolve.boss.guardsOut');
     case 'black-market-rush':
       // v08.events.bossCoveredArmsLoss (2026-11-28): covered ships lose arms crates too.
-      return `需求以內的軍火再多查扣 ${-e.bossInspectionAllowance} 箱${e.bossCoveredArmsLoss > 0 ? `，有掩護的船也扣 ${e.bossCoveredArmsLoss} 箱軍火` : ''}。`;
+      return t('resolve.boss.rush', { count: -e.bossInspectionAllowance, extra: e.bossCoveredArmsLoss > 0 ? t('resolve.boss.rush.covered', { count: e.bossCoveredArmsLoss }) : '' });
     case 'calm-seas':
       // v08.events.bossDemandShift (2026-11-28) replaced the doubled drops in the current rules.
-      return e.bossDemandShift !== 0 ? `每種貨的需求 ${signed(e.bossDemandShift)}。` : `跌價的格數 ×${e.bossDropMultiplier}。`;
+      return e.bossDemandShift !== 0 ? t('resolve.boss.demand', { n: signed(e.bossDemandShift) }) : t('resolve.boss.drops', { n: e.bossDropMultiplier });
   }
 }
 
 /** What the tide's own event card turns into once the season has begun (a boss side without a name of its own is 「暗潮面」). */
 function flipLine(rules: Rules, event: VoyageEventId): string {
   const [plain, dark] = [VOYAGE_EVENT_LABELS[event], bossTitle(event)];
-  return `之後抽到「${plain}」會變成${dark === plain ? '暗潮面' : `「${dark}」`}：${bossText(rules, event)}`;
+  return t('resolve.flip', { plain, dark: dark === plain ? t('resolve.flip.darkSide') : t('resolve.flip.named', { name: dark }), text: bossText(rules, event) });
 }
 
 function finalLines(rules: Rules, effect: FinalRoundEffect | null): string[] {
   const e = rules.v08.events;
-  const open = `黑市大開：每種貨的需求 +${e.openMarketDemand}，這回合不跌價。`;
-  const gamble = `最後一搏：每艘船擲 ${e.lastGambleDice} 顆骰，取高的。`;
-  const last = '這回合結束後對局結束，倉庫剩下的貨不計分。';
+  const open = t('resolve.final.openLine', { n: e.openMarketDemand });
+  const gamble = t('resolve.final.gambleLine', { count: e.lastGambleDice });
+  const last = t('resolve.final.endLine');
   if (effect === 'final-market') return [open, gamble, last];
   if (effect === 'open-market') return [open, last];
   if (effect === 'last-gamble') return [gamble, last];
   return [last];
 }
 
-const FINAL_TITLES: Readonly<Record<FinalRoundEffect, string>> = { 'final-market': '最後的大市集', 'open-market': '黑市大開', 'last-gamble': '最後一搏' };
+const FINAL_TITLES: Readonly<Record<FinalRoundEffect, string>> = labels<FinalRoundEffect>('resolve.final', ['final-market', 'open-market', 'last-gamble']);
 
 /** The cards `round` turned up, in the order they are shown (a round at the cap shows its event, then the ending). */
 export function roundCards(events: readonly MatchEvent[], round: number, rules: Rules): RoundCard[] {
@@ -88,20 +91,20 @@ export function roundCards(events: readonly MatchEvent[], round: number, rules: 
         kind: 'rising',
         candidates,
         tide,
-        title: '暗潮將至',
+        title: t('resolve.advance.rising'),
         lines: [
-          `這回合結束時，每座倉庫的每種貨少 ${e.warehouseLossPercent}%（無條件捨去）。`,
+          t('resolve.rising.loss', { percent: e.warehouseLossPercent }),
           ...(tide === null
-            ? ['下回合起進入暗潮季。']
+            ? [t('resolve.rising.season')]
             : [
-                `下回合起每回合：${tideText(rules, tide)}。`,
-                `擋得住的：${tideShield(rules, tide)}。`,
+                t('resolve.rising.each', { text: tideText(rules, tide) }),
+                t('resolve.rising.shield', { shield: tideShield(rules, tide) }),
                 ...(e.flipOnlyTideCard === 1 ? [flipLine(rules, TIDE_CARD[tide])] : []),
               ]),
         ],
       });
     } else if (ev.type === 'final-round') {
-      cards.push({ kind: 'final', effect: ev.effect, title: ev.effect === null ? '最後一回合' : FINAL_TITLES[ev.effect], lines: finalLines(rules, ev.effect) });
+      cards.push({ kind: 'final', effect: ev.effect, title: ev.effect === null ? t('resolve.final.last') : FINAL_TITLES[ev.effect], lines: finalLines(rules, ev.effect) });
     }
   }
   return cards;

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { DecisionContext } from '../../v07/bots';
 import { SHIP_TYPE_IDS, type IslandId, type Rules, type V08BuildingId, activeTide, capIslandShift, crateTerms, cratesOn, facilityOf, shipCostFor, shipDelay, shipFinalCap, shipFinalCapFor, shipIncomePercent, shipTypeAvailable, skillLevel, ownShipApplies, traitOf, type ShipTypeId } from '../../v07/game';
 import { ISLAND_LABELS, VOYAGE_EVENT_LABELS, VOYAGE_EVENT_TEXT } from '../labels';
@@ -78,12 +79,13 @@ export function shipEffect(context: DecisionContext): ShipEffect {
   const rolls = Array.from({ length: dieMax - dieMin + 1 }, (_, i) => dieMin + i);
   const islandActs = island !== 0 && me.island !== null && rolls.some((roll) => rollShift(view.rules, me.island, roll, events) !== events);
   if (islandActs && me.island !== null) parts.push({ label: ISLAND_LABELS[me.island], delta: island });
-  const conditional = view.voyageEvent === 'sea-fog' || view.voyageEvent === 'moonless-night' ? `${VOYAGE_EVENT_LABELS[view.voyageEvent]}：${VOYAGE_EVENT_TEXT[view.voyageEvent]}` : null;
+  const conditional = view.voyageEvent === 'sea-fog' || view.voyageEvent === 'moonless-night' ? t('shared.labelled', { label: VOYAGE_EVENT_LABELS[view.voyageEvent], text: VOYAGE_EVENT_TEXT[view.voyageEvent] }) : null;
   const cap = traitOf(view.rules, me.island).ownShipFinalCap;
   // v08.islands.capBonusOnly: the cap only holds back the island's own +1.
   const bonusOnly = view.rules.v08.islands.capBonusOnly === 1;
   const limit =
-    cap > 0 && cap < view.rules.sailing.dieMax && me.island !== null ? `${ISLAND_LABELS[me.island]}：${bonusOnly ? `+${island} 最多補到 ${cap}` : `最終值最大 ${cap}`}` : null;
+    cap > 0 && cap < view.rules.sailing.dieMax && me.island !== null ? t(bonusOnly ? 'shared.ship.limitBonus' : 'shared.ship.limitCap', { name: ISLAND_LABELS[me.island], bonus: island, cap })
+        : null;
   return { parts, total: parts.reduce((n, p) => n + p.delta, 0), events, conditional, limit };
 }
 
@@ -156,11 +158,11 @@ export function shipCards(context: DecisionContext, pending: PendingTerms = {}):
     const rested = shipTypeAvailable(rules, id, me.lastShip[id], view.round);
     const arrives = view.round + shipDelay(rules, id) <= view.totalRounds;
     const reason = !rested
-      ? `休息中，第 ${(me.lastShip[id] ?? 0) + type.cooldown + 1} 回合可用`
+      ? t('shared.ship.resting', { round: (me.lastShip[id] ?? 0) + type.cooldown + 1 })
       : !arrives
-        ? '最後一回合出發的船來不及抵達'
+        ? t('shared.ship.tooLate')
         : me.cash < fee
-          ? `現金不足（船費 ${fee} G）`
+          ? t('shared.ship.cashShort', { fee })
           : null;
     return {
       id,

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../../i18n';
 import { analyticsOff, browserOptedOut, setAnalyticsOff } from './track';
 
 // The main menu's quiet footnote about the anonymous statistics (docs/online/public-launch-plan.md
@@ -11,15 +12,15 @@ export function PrivacyNote() {
   return (
     <div className="menu-privacy">
       <button type="button" className="menu-privacy-link" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        匿名統計
+        {t('menu.privacy.link')}
       </button>
       {open && (
-        <div className="menu-privacy-card" role="dialog" aria-label="匿名統計">
+        <div className="menu-privacy-card" role="dialog" aria-label={t('menu.privacy.link')}>
           <p>
-            為了改進遊戲，我們會記錄匿名的遊玩統計：玩到第幾回合、有沒有玩完、載入多久、在哪裡出錯。不記商會名稱，也不記 IP 位址。
+            {t('menu.privacy.text')}
           </p>
           {askedByBrowser ? (
-            <p>你的瀏覽器已要求網站不要追蹤，所以不會記錄。</p>
+            <p>{t('menu.privacy.browserOff')}</p>
           ) : (
             <label className="menu-privacy-toggle">
               <input
@@ -30,11 +31,11 @@ export function PrivacyNote() {
                   setOff(e.target.checked);
                 }}
               />
-              不要記錄
+              {t('menu.privacy.optOut')}
             </label>
           )}
           <button type="button" className="menu-small" onClick={() => setOpen(false)}>
-            關閉
+            {t('menu.privacy.close')}
           </button>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { BuildingId, CashReason, GoodId, Goods, MatchEvent, PlayerId, ShipId } from '../../v07/game';
 import { SETTLED_EFFECTS, WORK_BEFORE, facilityReactions, workGoods, type FacilityReaction } from './facilityShow';
 import { GOODS } from '../../v07/game';
@@ -90,10 +91,10 @@ export function settlementFlights(events: readonly MatchEvent[], round: number):
       const f = cashFlight(e, i);
       if (f) flights.push(f);
     } else if (e.type === 'goods-salvaged') {
-      flights.push({ key: `salvage-${i}`, kind: 'salvage', from: ship(e.shipId), to: building(e.playerId, 'salvage'), playerId: e.playerId, amount: null, good: e.good, units: 1, label: `打撈 +1 ${GOOD_LABELS[e.good]}`, shipId: e.shipId, building: 'salvage' });
+      flights.push({ key: `salvage-${i}`, kind: 'salvage', from: ship(e.shipId), to: building(e.playerId, 'salvage'), playerId: e.playerId, amount: null, good: e.good, units: 1, label: t('resolve.flight.salvage', { good: GOOD_LABELS[e.good] }), shipId: e.shipId, building: 'salvage' });
     } else if (e.type === 'spice-spoiled') {
       for (const [playerId, units] of Object.entries(e.spoiled)) {
-        if (units > 0) flights.push({ key: `spoil-${i}-${playerId}`, kind: 'spoil', from: island(playerId), to: island(playerId), playerId, amount: null, good: 'spice', units, label: `香料壞掉 ${units}`, shipId: null, building: null });
+        if (units > 0) flights.push({ key: `spoil-${i}-${playerId}`, kind: 'spoil', from: island(playerId), to: island(playerId), playerId, amount: null, good: 'spice', units, label: t('resolve.flight.spoil', { n: units }), shipId: null, building: null });
       }
     }
   });

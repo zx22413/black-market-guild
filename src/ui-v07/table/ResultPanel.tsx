@@ -1,3 +1,4 @@
+import { joinList, t } from '../../i18n';
 import type { MatchResult, PlayerId } from '../../v07/game';
 import { Card } from './parts';
 
@@ -11,18 +12,18 @@ interface ResultPanelProps {
 export function ResultPanel({ result, nameOf, onRestart }: ResultPanelProps) {
   const showBuildings = result.standings.some((s) => s.buildingValue > 0);
   return (
-    <Card title="最終結算" className="v7-result">
+    <Card title={t('shared.result.title')} className="v7-result">
       <p>
-        勝利者：<strong>{result.winners.map(nameOf).join('、')}</strong>
+        {t('shared.result.winners', { count: result.winners.length })}<strong>{joinList(result.winners.map(nameOf))}</strong>
       </p>
       <table>
         <thead>
           <tr>
-            <th>名次</th>
-            <th>商會</th>
-            <th>現金</th>
-            {showBuildings && <th>建築估值</th>}
-            <th>總財富</th>
+            <th>{t('shared.result.rank')}</th>
+            <th>{t('shared.result.guild')}</th>
+            <th>{t('shared.result.cash')}</th>
+            {showBuildings && <th>{t('shared.result.buildingValue')}</th>}
+            <th>{t('shared.result.wealth')}</th>
           </tr>
         </thead>
         <tbody>
@@ -40,7 +41,7 @@ export function ResultPanel({ result, nameOf, onRestart }: ResultPanelProps) {
         </tbody>
       </table>
       <button className="v7-primary" onClick={onRestart}>
-        回到選單
+        {t('shared.result.back')}
       </button>
     </Card>
   );

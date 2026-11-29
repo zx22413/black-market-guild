@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../../i18n';
 import { GOODS, ROLE_IDS, cooldownFor, roleFee, type GoodId, type RoleId, type ShipId } from '../../v07/game';
 import { GOOD_LABELS, ROLE_LABELS, ROLE_TEXT } from '../labels';
 import { goodsText } from '../log';
@@ -29,16 +30,16 @@ export function DeployForm({ context, nameOf, onSubmit }: FormProps) {
     const ship = view.ships.find((s) => s.id === id);
     if (!ship) return id;
     const mine = ship.owner === view.playerId;
-    return `${nameOf(ship.owner)}的船${mine && ship.cargo ? `（你的貨：${goodsText(ship.cargo)}）` : ''}`;
+    return `${t('shared.ship.of', { name: nameOf(ship.owner) })}${mine && ship.cargo ? t('shared.deploy.yourCargo', { goods: goodsText(ship.cargo) }) : ''}`;
   };
 
   const reasonUnavailable = (r: RoleId): string | null => {
     if (!view.myAvailableRoles.includes(r)) {
       const last = me.lastUsed[r] ?? 0;
-      return `冷卻中，第 ${last + cooldownFor(rules, me.island, r) + 1} 回合可用`;
+      return t('shared.deploy.cooling', { round: last + cooldownFor(rules, me.island, r) + 1 });
     }
-    if (me.cash < roleFee(rules, me.island, r)) return '現金不足以支付部署費';
-    if (!legal.some((a) => a.role === r)) return '沒有可選的目標';
+    if (me.cash < roleFee(rules, me.island, r)) return t('shared.deploy.cashShortForm');
+    if (!legal.some((a) => a.role === r)) return t('shared.deploy.noTarget');
     return null;
   };
 
@@ -62,7 +63,7 @@ export function DeployForm({ context, nameOf, onSubmit }: FormProps) {
 
   return (
     <div className="v7-form">
-      <p className="v7-muted">所有人同時、秘密選擇；角色在大家都決定後一次公開。可以不部署。</p>
+      <p className="v7-muted">{t('shared.deploy.intro')}</p>
       <div className="v7-role-grid">
         {ROLE_IDS.map((r) => {
           const why = reasonUnavailable(r);
@@ -81,14 +82,14 @@ export function DeployForm({ context, nameOf, onSubmit }: FormProps) {
           );
         })}
         <button className={`v7-role-card none${choice === 'none' ? ' on' : ''}`} onClick={() => pick('none')}>
-          <strong>不部署</strong>
-          <span className="v7-muted">本回合不派角色。</span>
+          <strong>{t('shared.deploy.none')}</strong>
+          <span className="v7-muted">{t('shared.deploy.noneText')}</span>
         </button>
       </div>
 
       {role !== null && (
         <>
-          <h3>選目標船</h3>
+          <h3>{t('shared.deploy.pickTarget')}</h3>
           <div className="v7-choice-grid">
             {targets.map((id) => (
               <button
@@ -109,7 +110,7 @@ export function DeployForm({ context, nameOf, onSubmit }: FormProps) {
 
       {role === 'customs' && target !== null && (
         <>
-          <h3>指名一種貨</h3>
+          <h3>{t('shared.deploy.nameOne')}</h3>
           <div className="v7-choice-grid">
             {GOODS.map((g) => (
               <button key={g} className={`v7-choice${good === g ? ' on' : ''}`} onClick={() => setGood(g)}>
@@ -122,7 +123,7 @@ export function DeployForm({ context, nameOf, onSubmit }: FormProps) {
 
       {role === 'diplomat' && target !== null && (
         <>
-          <h3>猜哪個角色會針對你的船</h3>
+          <h3>{t('shared.deploy.guessWhich')}</h3>
           <div className="v7-choice-grid">
             {ALL_GUESSES.map((r) => (
               <button key={r} className={`v7-choice${guess === r ? ' on' : ''}`} onClick={() => setGuess(r)}>
@@ -134,7 +135,7 @@ export function DeployForm({ context, nameOf, onSubmit }: FormProps) {
       )}
 
       <button className="v7-primary" disabled={!action} onClick={() => action && onSubmit(action)}>
-        {choice === 'none' ? '提交：不部署' : choice ? `提交：${ROLE_LABELS[choice]}` : '請先選擇角色'}
+        {choice === 'none' ? t('shared.deploy.submitNone') : choice ? t('shared.deploy.submitRole', { role: ROLE_LABELS[choice] }) : t('shared.deploy.pickRoleFirst')}
       </button>
     </div>
   );

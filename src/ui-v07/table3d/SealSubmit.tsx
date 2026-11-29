@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { WaxSeal } from '../skin/ornaments';
 import './sealSubmit.css';
 
@@ -21,11 +22,11 @@ export function SealSubmit({ onClick, disabled = false, sealed = false, glow = f
       className={`seal-submit ${sealed ? 'sealed' : ''} ${glow && !disabled && !sealed ? 'glow' : ''}`}
       data-focus={sealed ? undefined : 'submit'}
       disabled={disabled || sealed}
-      aria-label={sealed ? '已封（已提交）' : '提交'}
+      aria-label={sealed ? t('invest.seal.sealedLabel') : t('invest.seal.submit')}
       onClick={sealed ? undefined : onClick}
     >
       <WaxSeal />
-      <span>{sealed ? '已封' : '提交'}</span>
+      <span>{sealed ? t('invest.seal.sealed') : t('invest.seal.submit')}</span>
     </button>
   );
 }

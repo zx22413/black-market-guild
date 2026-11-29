@@ -22,6 +22,9 @@ export function labels<I extends string>(prefix: string, ids: readonly I[], suff
   return record;
 }
 
+/** The words a message starts with, up to its first {placeholder}: for telling a family of messages apart by prefix in any language. */
+export const prefixOf = (key: MessageKey): string => t(key).split('{')[0] ?? '';
+
 /** Joins items with the language's list separator (、 or ", "). */
 export const joinList = (items: readonly string[]): string => items.join(t('list.separator'));
 

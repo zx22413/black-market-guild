@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { GOODS, RULES_CURRENT, priceAt, type Goods } from '../../v07/game';
 import type { MarketSettlement } from '../session/board';
 import { GoodTag } from './parts';
@@ -31,12 +32,12 @@ export function MarketPanel({ prices, demand, settlement, compact = false }: Mar
               ))}
             </div>
             <b className="v7-price">{priceAt(RULES_CURRENT, good, prices[good])} G</b>
-            <span className="v7-demand" title="本回合需求">
-              需 {demand[good]}
+            <span className="v7-demand" title={t('shared.market.demandTip')}>
+              {t('shared.market.demand', { n: demand[good] })}
             </span>
             {settlement && (
-              <span className={`v7-arrived${moved ? (settlement.priceAfter[good] > (before ?? 0) ? ' up' : ' down') : ''}`} title="本回合到港量">
-                到 {settlement.arrived[good]}
+              <span className={`v7-arrived${moved ? (settlement.priceAfter[good] > (before ?? 0) ? ' up' : ' down') : ''}`} title={t('shared.market.arrivedTip')}>
+                {t('shared.market.arrived', { n: settlement.arrived[good] })}
                 {moved ? (settlement.priceAfter[good] > (before ?? 0) ? ' ▲' : ' ▼') : ''}
               </span>
             )}

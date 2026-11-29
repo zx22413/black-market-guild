@@ -1,4 +1,5 @@
 import type { GoodId } from '../../v07/game';
+import { t } from '../../i18n';
 import { GOOD_LABELS } from '../labels';
 import type { CargoCard } from '../table/cargoCards';
 import { goodIconUrl } from './GoodIcon';
@@ -19,7 +20,7 @@ interface CargoHandProps {
   readonly onUnload: (good: GoodId) => void;
 }
 
-const restockTitle = (restock: number): string => (restock === 0 ? '之後不再生產' : `再過 ${restock} 回合才會生產`);
+const restockTitle = (restock: number): string => (restock === 0 ? t('invest.cargo.neverAgain') : t('invest.cargo.restock', { count: restock }));
 
 export function CargoHand({ cards, todo, onLoad, onUnload }: CargoHandProps) {
   return (
@@ -32,11 +33,11 @@ export function CargoHand({ cards, todo, onLoad, onUnload }: CargoHandProps) {
           data-cargo-card={c.good}
           data-loaded={c.loaded}
           aria-disabled={!c.loadable}
-          title={c.reason ?? `裝一箱${GOOD_LABELS[c.good]}上船`}
+          title={c.reason ?? t('invest.cargo.load', { good: GOOD_LABELS[c.good] })}
           onClick={() => c.loadable && onLoad(c.good)}
         >
           {c.spoils ? (
-            <span className="cargo-flag warn" data-restock={c.good} title="沒裝上船，回合結束會壞掉" role="img" aria-label="沒裝會壞掉">
+            <span className="cargo-flag warn" data-restock={c.good} title={t('invest.cargo.spoilsTitle')} role="img" aria-label={t('invest.cargo.spoils')}>
               <AlertIcon />
             </span>
           ) : c.restock !== null ? (
@@ -50,8 +51,8 @@ export function CargoHand({ cards, todo, onLoad, onUnload }: CargoHandProps) {
               className="cargo-aboard"
               role="button"
               tabIndex={0}
-              title={`船上有 ${c.loaded} 箱，點一下卸下一箱`}
-              aria-label={`卸下一箱${GOOD_LABELS[c.good]}`}
+              title={t('invest.cargo.aboard', { count: c.loaded })}
+              aria-label={t('invest.cargo.unload', { good: GOOD_LABELS[c.good] })}
               onClick={(e) => {
                 e.stopPropagation();
                 onUnload(c.good);
@@ -71,12 +72,12 @@ export function CargoHand({ cards, todo, onLoad, onUnload }: CargoHandProps) {
             <img src={goodIconUrl(c.good)} alt="" />
           </span>
           <b>{GOOD_LABELS[c.good]}</b>
-          <span className="dep-fee cargo-left" title={`倉庫還有 ${c.left} 箱`}>
+          <span className="dep-fee cargo-left" title={t('invest.cargo.left', { count: c.left })}>
             <CrateIcon />
             {c.left}
             {c.made > 0 && <em className="cargo-new">+{c.made}</em>}
             {c.swept > 0 && (
-              <em className="tide-swept" title={`暗潮將至：留在倉庫，回合結束會被捲走 ${c.swept} 箱`} aria-label={`回合結束會被暗潮捲走 ${c.swept} 箱`}>
+              <em className="tide-swept" title={t('invest.tide.sweepTitle', { count: c.swept })} aria-label={t('invest.cargo.swept', { count: c.swept })}>
                 <WaveIcon />−{c.swept}
               </em>
             )}

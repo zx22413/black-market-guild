@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { RULES_CURRENT, type GoodId } from '../../v07/game';
+import { t } from '../../i18n';
 import { wantedText } from '../labels';
 import { InfoTip } from './InfoTip';
 
@@ -187,9 +188,10 @@ export function Flow({ from, to }: { readonly from: ReactNode; readonly to: Reac
 /** 思考中／已決定 as a mark: three pulsing dots while thinking, a check once decided. */
 export function StatusMark({ label }: { readonly label: string }) {
   if (label === '') return null;
-  const done = label === '已決定';
+  // Table3DScreen hands over the label; either language's wording of "decided" counts.
+  const done = label === '已決定' || label === t('invest.status.done');
   return (
-    <InfoTip title={label} text={done ? '這回合的決定已經提交，等其他人。' : '還在做這回合的決定。'}>
+    <InfoTip title={label} text={done ? t('invest.status.doneText') : t('invest.status.thinkingText')}>
     <span className={`status-mark ${done ? 'done' : 'thinking'}`} role="img" aria-label={label}>
       {done ? (
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
@@ -211,7 +213,7 @@ export function StatusMark({ label }: { readonly label: string }) {
 export function WantedMark() {
   const text = wantedText(RULES_CURRENT.wanted.lootBonus);
   return (
-    <InfoTip title="通緝中" text={text}>
+    <InfoTip title={t('invest.wanted')} text={text}>
       <span className="wanted-mark" role="img" aria-label={text}>
         <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false">
           <path d="M8 3.5v5.5M8 12v.1" {...LINE} strokeWidth={2.2} />

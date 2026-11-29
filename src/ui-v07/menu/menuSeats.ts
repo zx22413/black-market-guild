@@ -1,4 +1,5 @@
 import type { MenuStage } from './menuShots';
+import { t } from '../../i18n';
 
 // What each island of the menu table shows on each menu page: a flag in its guild color, mist over
 // a seat nobody has taken, and what its ship is doing. In the lobby the islands mirror the seat
@@ -30,7 +31,7 @@ const OUT_OF_MATCH: MenuSeatLook = { flag: false, mist: true, ship: 'hidden', la
 
 function lobbyLook(seat: MenuSeat | undefined): MenuSeatLook {
   if (!seat) return OUT_OF_MATCH;
-  return seat.kind === 'member' ? { flag: true, mist: false, ship: 'docked', label: seat.name } : { flag: false, mist: true, ship: 'hidden', label: '電腦補上' };
+  return seat.kind === 'member' ? { flag: true, mist: false, ship: 'docked', label: seat.name } : { flag: false, mist: true, ship: 'hidden', label: t('menu.seat.botJoins') };
 }
 
 /** The look of each of the `count` menu islands; island 0 is yours. */

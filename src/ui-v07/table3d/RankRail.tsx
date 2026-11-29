@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { joinClauses, t } from '../../i18n';
 import { GOODS, type BuildingId, type PlayerId, type Rules, type V08BuildingId } from '../../v07/game';
 import { FACILITY_LABELS, facilityShield, facilityText } from '../table/v08Text';
-import { BUILDING_LABELS, BUILDING_TEXT, ISLAND_LABELS, islandText, wealthRuleText } from '../labels';
+import { BUILDING_LABELS, BUILDING_TEXT, GOOD_LABELS, ISLAND_LABELS, islandText, wealthRuleText } from '../labels';
 import type { BeatSeat } from '../scene/beatStage';
 import type { Board } from '../session/board';
 import { GoodCount } from './GoodIcon';
@@ -60,9 +61,12 @@ function BuildingMark({ building, rules }: { readonly building: BuildingId; read
         <>
           {BUILDING_TEXT[building]}
           <br />
-          建造費：現金 {cash} G
-          {wood > 0 && ` ＋ ${wood} 木材`}
-          {iron > 0 && ` ＋ ${iron} 鐵礦`}；終局算 {Math.floor(cash * rules.buildings.valueRatio)} G
+          {t('resolve.rank.buildCost', {
+            cash,
+            wood: wood > 0 ? t('resolve.rank.buildGood', { n: wood, good: GOOD_LABELS.wood }) : '',
+            iron: iron > 0 ? t('resolve.rank.buildGood', { n: iron, good: GOOD_LABELS.iron }) : '',
+            value: Math.floor(cash * rules.buildings.valueRatio),
+          })}
         </>
       }
     >
@@ -79,7 +83,7 @@ function BuildingMark({ building, rules }: { readonly building: BuildingId; read
 function FacilityMark({ building, rules }: { readonly building: V08BuildingId; readonly rules: Rules }) {
   const shield = facilityShield(rules, building);
   return (
-    <InfoTip title={FACILITY_LABELS[building]} text={`${facilityText(rules, building)}${shield ? `；${shield}` : ''}`}>
+    <InfoTip title={FACILITY_LABELS[building]} text={joinClauses(shield ? [facilityText(rules, building), shield] : [facilityText(rules, building)])}>
       <span className="rank-building">
         <button type="button" aria-label={FACILITY_LABELS[building]}>
           <img src={`${import.meta.env.BASE_URL}art/icons/facility-${building}.svg`} alt="" />
@@ -134,7 +138,7 @@ export function RankRail({ seats, board, rules, cashOf, status, rankStep, forceO
   if (!open) {
     return (
       <button type="button" data-focus="rank" className="rank-fold" onClick={() => setOpen(true)} aria-expanded={false}>
-        排行
+        {t('resolve.rank.title')}
       </button>
     );
   }
@@ -145,11 +149,11 @@ export function RankRail({ seats, board, rules, cashOf, status, rankStep, forceO
   const byId = new Map(standings.map((s) => [s.id, s]));
   const rows = [...seats].sort((a, b) => place(a.id) - place(b.id));
   return (
-    <aside data-focus="rank" className="rank-rail" aria-label="玩家排行">
+    <aside data-focus="rank" className="rank-rail" aria-label={t('resolve.rank.aria')}>
       <header>
-        <b>排行</b>
+        <b>{t('resolve.rank.title')}</b>
         <LockHint icon={<InfoIcon />} text={wealthRuleText()} placement="down" />
-        <button type="button" onClick={() => setOpen(false)} aria-label="收起排行">
+        <button type="button" onClick={() => setOpen(false)} aria-label={t('resolve.rank.fold')}>
           <CloseIcon />
         </button>
       </header>
@@ -172,29 +176,29 @@ export function RankRail({ seats, board, rules, cashOf, status, rankStep, forceO
                 <span className="rank-no">{ranks[seat.id] ?? s.rank}</span>
                 <span className="rank-who">
                   {player?.island && (
-                    <InfoTip title={ISLAND_LABELS[player.island]} text={`${islandText(rules, player.island).pro}。${islandText(rules, player.island).con}。`}>
+                    <InfoTip title={ISLAND_LABELS[player.island]} text={t('resolve.rank.islandText', { pro: islandText(rules, player.island).pro, con: islandText(rules, player.island).con })}>
                       <IslandIcon island={player.island} />
                     </InfoTip>
                   )}
-                  <span className="rank-name">{seat.isViewer ? '你' : seat.name}</span>
+                  <span className="rank-name">{seat.isViewer ? t('resolve.you') : seat.name}</span>
                   {board.wanted.includes(seat.id) && <WantedMark />}
                   <StatusMark label={note} />
                 </span>
-                <b className="rank-wealth" title={s.buildingValue > 0 ? `現金 ${s.cash.toLocaleString()} G ＋ 建築 ${s.buildingValue} G（半價）` : `現金 ${s.cash.toLocaleString()} G`}>
+                <b className="rank-wealth" title={s.buildingValue > 0 ? t('resolve.rank.wealthWith', { cash: s.cash.toLocaleString(), value: s.buildingValue }) : t('resolve.rank.wealth', { cash: s.cash.toLocaleString() })}>
                   {s.wealth.toLocaleString()} G
                 </b>
               </div>
               <div className="rank-have">
                 <span className="rank-buildings">
-                  {(player?.buildings ?? []).length === 0 && !player?.facility && <small title="無建築">—</small>}
+                  {(player?.buildings ?? []).length === 0 && !player?.facility && <small title={t('resolve.rank.noBuildings')}>—</small>}
                   {player?.facility && <FacilityMark building={player.facility} rules={rules} />}
                   {(player?.buildings ?? []).map((b) => <BuildingMark key={b} building={b} rules={rules} />)}
                 </span>
-                <span className="rank-stock" title="倉庫">
+                <span className="rank-stock" title={t('resolve.rank.warehouse')}>
                   {GOODS.filter((g) => (player?.stock[g] ?? 0) > 0).map((g) => (
                     <GoodCount key={g} good={g} count={player?.stock[g] ?? 0} size="sm" />
                   ))}
-                  {GOODS.every((g) => (player?.stock[g] ?? 0) === 0) && <small title="倉庫空">—</small>}
+                  {GOODS.every((g) => (player?.stock[g] ?? 0) === 0) && <small title={t('resolve.rank.warehouseEmpty')}>—</small>}
                 </span>
               </div>
             </li>

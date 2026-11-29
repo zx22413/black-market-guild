@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { GOODS, type GoodId, type MaterialAction, type V08BuildingId } from '../../v07/game';
+import { joinClauses, t } from '../../i18n';
 import { GOOD_LABELS } from '../labels';
 import type { MaterialCard } from '../table/investChoice';
 import { FACILITY_LABELS, facilityShield, facilityText } from '../table/v08Text';
@@ -19,6 +20,8 @@ import './materialPanel.css';
 // can be raised and what they cost; building is done while loading.
 
 const facilityArt = (id: string): string => `${import.meta.env.BASE_URL}art/v08/facility-${id}.png`;
+/** The reading of a building card for a screen reader: `name：text`, then the shield line if there is one. */
+const cardLabel = (name: string, text: string, shield: string | null): string => joinClauses([t('invest.material.nameText', { name, text }), shield ?? ''].filter(Boolean));
 const same = (a: MaterialAction | null, b: MaterialAction): boolean =>
   a !== null && a.kind === b.kind && (a.kind === 'build' ? b.kind === 'build' && a.building === b.building : b.kind !== 'build' && a.ship === b.ship);
 
@@ -86,7 +89,7 @@ export function MaterialPanel({ cards, chosen, onPick, owned, protects, protect,
     );
     if (readOnly) {
       return (
-        <div key={m.building} className={`mat-card build info ${on ? 'sel' : ''}`} aria-label={`${name}：${text}${shield ? `；${shield}` : ''}`}>
+        <div key={m.building} className={`mat-card build info ${on ? 'sel' : ''}`} aria-label={cardLabel(name, text, shield)}>
           {body}
         </div>
       );
@@ -100,7 +103,7 @@ export function MaterialPanel({ cards, chosen, onPick, owned, protects, protect,
         data-done={on}
         disabled={!c.legal && !on}
         aria-pressed={on}
-        aria-label={`${name}：${text}${shield ? `；${shield}` : ''}`}
+        aria-label={cardLabel(name, text, shield)}
         onClick={() => onPick(on ? null : m)}
       >
         {body}
@@ -111,7 +114,7 @@ export function MaterialPanel({ cards, chosen, onPick, owned, protects, protect,
   // stands under the building itself (useInvestStep's lot pins), where the eyes are by then.
   const look = onLook && !looking && (
     <button type="button" className="mat-look" onClick={() => onLook(true)}>
-      看建築
+      {t('invest.material.look')}
     </button>
   );
   const ownBody = owned && (
@@ -131,12 +134,12 @@ export function MaterialPanel({ cards, chosen, onPick, owned, protects, protect,
   const standing = owned && (
     <div className="mat-own">
       <span className="mat-cap-row">
-        <small className="mat-cap">你的建築</small>
+        <small className="mat-cap">{t('invest.material.yours')}</small>
         {look}
       </span>
       {/* The card itself goes to the close-up too. */}
       {onLook ? (
-        <button type="button" className={`mat-card own ${looking ? 'sel' : ''}`} aria-label={`${FACILITY_LABELS[owned]}：看建築特寫`} onClick={() => onLook(true)}>
+        <button type="button" className={`mat-card own ${looking ? 'sel' : ''}`} aria-label={t('invest.material.closeUp', { name: FACILITY_LABELS[owned] })} onClick={() => onLook(true)}>
           {ownBody}
         </button>
       ) : (
@@ -147,29 +150,29 @@ export function MaterialPanel({ cards, chosen, onPick, owned, protects, protect,
   // Nothing built yet and one can be raised now: the folded button breathes, so the building is not missed.
   const nudge = !readOnly && offer && !picked && !open && builds.some((c) => c.legal);
   if (!standing && builds.length === 0 && protects.length === 0 && sells.length === 0) return null;
-  const title = picked ? `蓋 ${FACILITY_LABELS[picked]}` : readOnly ? '可蓋的建築' : '蓋建築';
+  const title = picked ? t('invest.material.buildPicked', { name: FACILITY_LABELS[picked] }) : readOnly ? t('invest.material.buildable') : t('invest.material.build');
   return (
     <aside className={`mat-panel ${open || standing ? '' : 'shut'} ${open && offer ? 'listing' : ''} ${nudge ? 'nudge' : ''}`} data-focus="materials" data-done={Boolean(open || picked || standing)}>
       {standing}
       {offer && builds.length > 0 && (
-        <button type="button" className={`mat-head ${picked ? 'sel' : ''}`} aria-expanded={open} aria-label={open ? '收起建築' : '展開建築'} onClick={() => setOpen((v) => !v)}>
+        <button type="button" className={`mat-head ${picked ? 'sel' : ''}`} aria-expanded={open} aria-label={open ? t('invest.material.collapse') : t('invest.material.expand')} onClick={() => setOpen((v) => !v)}>
           {nudge && (
             <span className="mat-call">
               <HouseIcon />
             </span>
           )}
           <b>{title}</b>
-          {nudge ? <span className="mat-ready">材料夠了</span> : <small>{readOnly ? '裝貨時蓋' : `一局 ${rules.v08.maxBuildings} 棟`}</small>}
+          {nudge ? <span className="mat-ready">{t('invest.material.ready')}</span> : <small>{readOnly ? t('invest.material.whileLoading') : t('invest.material.perMatch', { count: rules.v08.maxBuildings })}</small>}
           <span className="mat-fold">{open ? <CloseIcon /> : '＋'}</span>
         </button>
       )}
       {!readOnly && offer && picked && look && <span className="mat-cap-row pick">{look}</span>}
       {!readOnly && protects.length > 0 && (
         <div className="mat-protect">
-          <small>商行這回合保護的貨</small>
+          <small>{t('invest.material.protects')}</small>
           <span>
             {protects.map((g) => (
-              <button type="button" key={g} className={protect === g ? 'sel' : ''} aria-pressed={protect === g} aria-label={`保護${GOOD_LABELS[g]}`} onClick={() => onProtect(g)}>
+              <button type="button" key={g} className={protect === g ? 'sel' : ''} aria-pressed={protect === g} aria-label={t('invest.material.protect', { good: GOOD_LABELS[g] })} onClick={() => onProtect(g)}>
                 <GoodIcon good={g} size="sm" tip={false} />
               </button>
             ))}
@@ -178,13 +181,13 @@ export function MaterialPanel({ cards, chosen, onPick, owned, protects, protect,
       )}
       {!readOnly && sells.length > 0 && onSell !== undefined && (
         <div className="mat-protect mat-sell">
-          <small>交給商行 1 箱（{sellPrice} G，可不交）</small>
+          <small>{t('invest.material.sellHint', { price: sellPrice })}</small>
           <span>
-            <button type="button" className={sell === null ? 'sel' : ''} aria-pressed={sell === null} aria-label="不交給商行" onClick={() => onSell(null)}>
-              不交
+            <button type="button" className={sell === null ? 'sel' : ''} aria-pressed={sell === null} aria-label={t('invest.material.sellNone')} onClick={() => onSell(null)}>
+              {t('invest.material.sellNoneShort')}
             </button>
             {sells.map((g) => (
-              <button type="button" key={g} className={sell === g ? 'sel' : ''} aria-pressed={sell === g} aria-label={`把 1 箱${GOOD_LABELS[g]}交給商行`} onClick={() => onSell(sell === g ? null : g)}>
+              <button type="button" key={g} className={sell === g ? 'sel' : ''} aria-pressed={sell === g} aria-label={t('invest.material.sell', { good: GOOD_LABELS[g] })} onClick={() => onSell(sell === g ? null : g)}>
                 <GoodIcon good={g} size="sm" tip={false} />
               </button>
             ))}

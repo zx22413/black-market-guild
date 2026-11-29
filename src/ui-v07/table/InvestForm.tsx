@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { t } from '../../i18n';
 import { GOODS, buildingCost, capacityFor, shipCostFor, type BuildingId, type GoodId, type Goods } from '../../v07/game';
 import { BUILDING_LABELS, BUILDING_TEXT, GOOD_LABELS } from '../labels';
 import { legalOf, type FormProps } from './forms';
@@ -39,18 +40,18 @@ export function InvestForm({ context, onSubmit }: FormProps) {
   };
 
   const hint = (good: GoodId): string => {
-    if (loaded >= capacity) return `已達可裝貨量 ${capacity}`;
-    if (available(good) - load[good] <= 0) return '倉庫沒有了';
-    return `現金不足以支付出航成本 ${shipCost} G`;
+    if (loaded >= capacity) return t('shared.form.atCapacity', { capacity });
+    if (available(good) - load[good] <= 0) return t('shared.cargo.empty');
+    return t('shared.form.cashForSail', { cost: shipCost });
   };
 
   return (
     <div className="v7-form">
-      <h3>1. 建造（最多一棟）</h3>
+      <h3>{t('shared.form.buildTitle')}</h3>
       <div className="v7-choice-grid">
         {builds.map((b) => (
           <button key={b ?? 'none'} className={`v7-choice${build === b ? ' on' : ''}`} onClick={() => chooseBuild(b)}>
-            <strong>{b === null ? '不建造' : BUILDING_LABELS[b]}</strong>
+            <strong>{b === null ? t('shared.form.noBuild') : BUILDING_LABELS[b]}</strong>
             {b !== null && (
               <>
                 <span className="v7-cost">
@@ -62,11 +63,11 @@ export function InvestForm({ context, onSubmit }: FormProps) {
             )}
           </button>
         ))}
-        {builds.length === 1 && <p className="v7-muted">目前沒有蓋得起（或可以再蓋）的建築。</p>}
+        {builds.length === 1 && <p className="v7-muted">{t('shared.form.noneAffordable')}</p>}
       </div>
 
       <h3>
-        2. 裝貨 <small>{loaded} / {capacity} 單位</small>
+        {t('shared.form.loadTitle')} <small>{t('shared.form.loadCount', { loaded, capacity })}</small>
       </h3>
       <div className="v7-load">
         {GOODS.map((good) => {
@@ -75,13 +76,13 @@ export function InvestForm({ context, onSubmit }: FormProps) {
           return (
             <div key={good} className="v7-load-row">
               <GoodTag good={good} />
-              <span className="v7-muted">倉庫 {available(good)}</span>
+              <span className="v7-muted">{t('shared.form.warehouse', { n: available(good) })}</span>
               <div className="v7-stepper">
-                <button aria-label={`少裝 ${GOOD_LABELS[good]}`} disabled={load[good] === 0} onClick={() => setLoad((l) => ({ ...l, [good]: Math.max(0, l[good] - 1) }))}>
+                <button aria-label={t('shared.form.fewer', { good: GOOD_LABELS[good] })} disabled={load[good] === 0} onClick={() => setLoad((l) => ({ ...l, [good]: Math.max(0, l[good] - 1) }))}>
                   −
                 </button>
                 <output>{load[good]}</output>
-                <button aria-label={`多裝 ${GOOD_LABELS[good]}`} disabled={!canAdd} title={canAdd ? '' : hint(good)} onClick={() => setLoad((l) => (isLegal({ ...l, [good]: l[good] + 1 }) ? { ...l, [good]: l[good] + 1 } : l))}>
+                <button aria-label={t('shared.form.more', { good: GOOD_LABELS[good] })} disabled={!canAdd} title={canAdd ? '' : hint(good)} onClick={() => setLoad((l) => (isLegal({ ...l, [good]: l[good] + 1 }) ? { ...l, [good]: l[good] + 1 } : l))}>
                   ＋
                 </button>
               </div>
@@ -91,17 +92,17 @@ export function InvestForm({ context, onSubmit }: FormProps) {
       </div>
       <p className="v7-summary">
         {loaded === 0 ? (
-          <>不裝貨＝不出航（不付出航成本）。</>
+          <>{t('shared.form.noCargo')}</>
         ) : (
           <>
-            出航成本 {shipCost} G；裝 <GoodsList goods={load} />。
+            {t('shared.form.sailPrefix', { cost: shipCost })}<GoodsList goods={load} />{t('shared.form.sailSuffix')}
           </>
         )}
-        {buildCash > 0 && <> 建築 {buildCash} G。</>} 現金 {me.cash} G → {me.cash - buildCash - (loaded > 0 ? shipCost : 0)} G
+        {buildCash > 0 && <>{t('shared.form.buildCash', { cash: buildCash })}</>}{t('shared.form.cashNow', { cash: me.cash, after: me.cash - buildCash - (loaded > 0 ? shipCost : 0) })}
       </p>
-      <p className="v7-muted">裝貨內容保密到航程結算；提交後才公開建造結果與誰出航。</p>
+      <p className="v7-muted">{t('shared.form.secret')}</p>
       <button className="v7-primary" disabled={!action} onClick={() => action && onSubmit(action)}>
-        提交投資
+        {t('shared.form.submit')}
       </button>
     </div>
   );

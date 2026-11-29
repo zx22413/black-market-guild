@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { t } from '../../i18n';
 import { GOODS, type IslandId, type PlayerId } from '../../v07/game';
 import type { BeatSeat } from '../scene/beatStage';
 import { isFarSeat, platePosition, type TablePin } from '../scene/TableCanvas';
@@ -12,14 +13,14 @@ function plateOf(s: BeatSeat, farSeat: boolean, board: Board, label: string, dim
   return (
     <span data-focus={`plate-${s.id}`} className={`beat3d-plate inv-plate ${dimmed ? 'dimmed' : ''} ${farSeat ? 'plate-left' : ''}`} style={{ borderColor: s.color }}>
       <span className="plate-head">
-        {s.isViewer ? '你' : s.name}
+        {s.isViewer ? t('invest.you') : s.name}
         {cashOf && <b className="plate-cash"> {cashOf(s.id)} G</b>}
         <StatusMark label={label} />
         {board.wanted.includes(s.id) && <WantedMark />}
       </span>
       {!s.isViewer && p && (
-        <span className="inv-stock" title="倉庫">
-          {GOODS.some((g) => p.stock[g] > 0) ? <GoodChips goods={GOODS.filter((g) => p.stock[g] > 0).map((g) => ({ good: g, count: p.stock[g] }))} /> : <small>空</small>}
+        <span className="inv-stock" title={t('invest.warehouse')}>
+          {GOODS.some((g) => p.stock[g] > 0) ? <GoodChips goods={GOODS.filter((g) => p.stock[g] > 0).map((g) => ({ good: g, count: p.stock[g] }))} /> : <small>{t('invest.empty')}</small>}
         </span>
       )}
     </span>

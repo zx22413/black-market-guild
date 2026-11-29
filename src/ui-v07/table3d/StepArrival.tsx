@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { t } from '../../i18n';
 import { isFlying, SLOWMO, subscribeFlight } from '../scene/cameraHandoff';
 import './stepArrival.css';
 
@@ -39,7 +40,7 @@ export function ArrivalTitle({ round, text, delay, dealDelay }: ArrivalTitleProp
   return (
     <div className="step-arrival" style={style} aria-hidden="true">
       <div className="step-arrival-title">
-        {round > 0 && <small>第 {round} 回合</small>}
+        {round > 0 && <small>{t('resolve.round.n', { round })}</small>}
         <strong>{text}</strong>
       </div>
     </div>

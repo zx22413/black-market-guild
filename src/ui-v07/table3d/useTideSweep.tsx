@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { t } from '../../i18n';
 import { GOODS, type Goods, type MatchEvent, type PlayerId, type Rules, type TideKind } from '../../v07/game';
 import { seatPosition } from '../../ui/scene/layout';
 import { sweepCues } from '../audio/roundCardSounds';
@@ -102,10 +103,10 @@ export function useTideSweep({ events, round, free, angleOf, ids, startingCash, 
           <span className="isle-moment loss tide-sweep-label">
             <span className="isle-chip tide-sweep-chip">
               <WaveIcon />
-              暗潮捲走
+              {t('resolve.sweep.label')}
             </span>
             {GOODS.filter((g) => s.lost[g] > 0).map((g, i) => (
-              <span key={g} className="isle-chip tide-sweep-chip" title={`倉庫的貨被暗潮捲走 ${s.lost[g]} 箱`} style={{ animationDelay: `${Math.round(SWEEP.surge * 1000) + i * 160}ms` }}>
+              <span key={g} className="isle-chip tide-sweep-chip" title={t('resolve.sweep.title', { count: s.lost[g] })} style={{ animationDelay: `${Math.round(SWEEP.surge * 1000) + i * 160}ms` }}>
                 <GoodIcon good={g} size="md" />
                 {s.before[g]}
                 <i aria-hidden="true">→</i>

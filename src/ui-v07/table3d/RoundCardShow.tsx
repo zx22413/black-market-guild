@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { t } from '../../i18n';
 import { TIDE_CARD, type FinalRoundEffect, type TideKind } from '../../v07/game';
 import { bossTide, crowdCue, fireworkCue, roundCardCues, tideRippleCue } from '../audio/roundCardSounds';
 import { scheduleCues } from '../audio/scheduleCues';
@@ -56,7 +57,7 @@ function Rising({ card }: { readonly card: Extract<RoundCard, { kind: 'rising' }
         {card.lines.map((line, i) => (
           <li key={line} className={i === 0 ? '' : 'after-pick'}>
             {/* The first line happens as this round ends; the rest only start next round, so they are marked a forecast. */}
-            {i <= 1 && <em className={`round-card-when ${i === 0 ? 'now' : 'forecast'}`}>{i === 0 ? '本回合結束' : '預告'}</em>}
+            {i <= 1 && <em className={`round-card-when ${i === 0 ? 'now' : 'forecast'}`}>{i === 0 ? t('resolve.card.now') : t('resolve.card.forecast')}</em>}
             {line}
           </li>
         ))}
@@ -73,7 +74,7 @@ function Face({ card }: { readonly card: RoundCard }) {
         <div className="event-card-emblem">
           <img src={finalArtUrl(card.effect)} alt="" />
           <span className="round-card-final" aria-hidden="true">
-            終
+            {t('resolve.card.endMark')}
           </span>
         </div>
         <strong>{card.title}</strong>
@@ -129,12 +130,12 @@ function BossFlip({ card, onDone }: { readonly card: Extract<RoundCard, { kind: 
   }, [phase]);
   const plain = card.flipFrom!;
   return (
-    <div className={`event-card-veil round-veil-flip ${phase === 'leave' ? 'event-leave' : 'event-hold'} ${phase === 'front' ? '' : 'turned'}`} data-fx="flip" data-tide={bossTide(card.event)} role="dialog" aria-label={`${KIND_TEXT(card)}：${card.title}`} onClick={() => closable && onDone()}>
+    <div className={`event-card-veil round-veil-flip ${phase === 'leave' ? 'event-leave' : 'event-hold'} ${phase === 'front' ? '' : 'turned'}`} data-fx="flip" data-tide={bossTide(card.event)} role="dialog" aria-label={t('resolve.card.aria', { kind: KIND_TEXT(card), title: card.title })} onClick={() => closable && onDone()}>
       <CardFx />
       <div className="round-flip" data-focus="event">
         <div className="round-flip-inner">
           <div className="event-card round-card round-card-plain round-card-fx round-flip-face" aria-hidden={phase !== 'front'}>
-            <small className="event-card-kind">航海事件</small>
+            <small className="event-card-kind">{t('resolve.event.kind')}</small>
             <div className="event-card-emblem">
               <img src={cardArtUrl({ kind: 'voyage', id: card.event })} alt="" />
             </div>
@@ -196,7 +197,7 @@ function CardFx() {
   );
 }
 
-const KIND_TEXT = (card: RoundCard): string => (card.kind === 'voyage' ? (card.boss ? '航海事件・暗潮面' : '航海事件') : card.kind === 'rising' ? '暗潮' : '終局');
+const KIND_TEXT = (card: RoundCard): string => (card.kind === 'voyage' ? (card.boss ? t('resolve.card.kindBoss') : t('resolve.event.kind')) : card.kind === 'rising' ? t('resolve.card.kindRising') : t('resolve.card.kindFinal'));
 
 /** `auto`: nobody presses anything here (a spectator), so the cards that wait for a click close by themselves after ROUND_CARD_MS. */
 export function RoundCardShow({ cards, onDone, auto = false }: { readonly cards: readonly RoundCard[]; readonly onDone: () => void; readonly auto?: boolean }) {
@@ -253,7 +254,7 @@ export function RoundCardShow({ cards, onDone, auto = false }: { readonly cards:
         className={`event-card-veil round-veil-${card.kind} round-veil-held ${held === 'leave' ? 'event-leave' : 'event-hold'} ${held === 'ready' ? 'ready' : ''}`}
         {...(fx ? { 'data-fx': fx } : {})}
         role="dialog"
-        aria-label={`${KIND_TEXT(card)}：${card.title}`}
+        aria-label={t('resolve.card.aria', { kind: KIND_TEXT(card), title: card.title })}
         onClick={() => held === 'ready' && setHeld('leave')}
       >
         {showy && <CardFx />}
@@ -262,7 +263,7 @@ export function RoundCardShow({ cards, onDone, auto = false }: { readonly cards:
           <Face card={card} />
         </div>
         <p className="tap-hint round-card-tap" data-focus="tap" aria-hidden={held !== 'ready'}>
-          點任意處關閉
+          {t('resolve.card.tap')}
         </p>
       </div>
     );
@@ -272,7 +273,7 @@ export function RoundCardShow({ cards, onDone, auto = false }: { readonly cards:
   const style = { animationDuration: `${ms}ms` };
   const tone = card.boss ? 'boss' : 'plain';
   return (
-    <div key={at} className={`event-card-veil event-auto round-veil-${tone}`} style={style} role="dialog" aria-label={`${KIND_TEXT(card)}：${card.title}`} onClick={next}>
+    <div key={at} className={`event-card-veil event-auto round-veil-${tone}`} style={style} role="dialog" aria-label={t('resolve.card.aria', { kind: KIND_TEXT(card), title: card.title })} onClick={next}>
       <div className={`event-card round-card round-card-${tone}`} data-focus="event" style={style} onAnimationEnd={(e) => { if (e.animationName === 'event-card' || e.animationName === 'event-veil') next(); }}>
         <small className="event-card-kind">{KIND_TEXT(card)}</small>
         <Face card={card} />

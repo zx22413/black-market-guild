@@ -1,4 +1,5 @@
 import { Suspense, lazy, useState } from 'react';
+import { i18n, t } from '../../i18n';
 import { SoundToggle } from '../audio/SoundToggle';
 import { LanguageToggle } from '../i18n/LanguageToggle';
 import { CinnabarChop, GameTitle } from '../skin/titleMark';
@@ -43,38 +44,38 @@ export function MainMenu({ lastRoom, onRejoin, onLocal, onOnline, onTutorial }: 
       <header className="menu-logo">
         <span className="menu-title-mark">
           <h1>
-            <GameTitle />
+            <GameTitle lang={i18n.locale() === 'en' ? 'en' : 'zh'} />
           </h1>
           <CinnabarChop className="menu-title-chop" />
         </span>
         {/* What the game is, for someone who just arrived (the same words as the link preview's cover). */}
-        <p className="menu-pitch">各懷鬼胎，讓骰子決定命運</p>
-        <p>可單人對電腦・免註冊・V0.8 試玩版</p>
+        <p className="menu-pitch">{t('menu.pitch')}</p>
+        <p>{t('menu.subtitle')}</p>
       </header>
-      <nav className="menu-actions" aria-label="主選單">
+      <nav className="menu-actions" aria-label={t('menu.aria')}>
         {lastRoom && (
           <button type="button" className="menu-action primary rejoin" onClick={() => onRejoin(lastRoom)}>
-            回到房間 <span className="menu-code">{lastRoom}</span>
+            {t('menu.rejoin')} <span className="menu-code">{lastRoom}</span>
           </button>
         )}
         <button type="button" className={`menu-action ${lastRoom ? '' : 'primary'}`} onClick={onLocal}>
-          單機對局
-          <small>對電腦、同機輪流</small>
+          {t('menu.local')}
+          <small>{t('menu.local.note')}</small>
         </button>
         <button type="button" className="menu-action" onClick={onOnline}>
-          線上房間
-          <small>建立房間、輸入房號</small>
+          {t('menu.online')}
+          <small>{t('menu.online.note')}</small>
         </button>
         <button type="button" className="menu-action" onClick={onTutorial}>
-          新手教學
-          {newcomer && <span className="menu-tag">建議先玩</span>}
+          {t('menu.tutorial')}
+          {newcomer && <span className="menu-tag">{t('menu.tutorial.tag')}</span>}
         </button>
       </nav>
       <footer className="menu-corner">
         <SoundToggle className="menu-icon" />
         <LanguageToggle className="menu-icon" />
         <button type="button" className="menu-icon" onClick={() => setRules(true)}>
-          規則書
+          {t('menu.rules')}
         </button>
         <button
           type="button"
@@ -84,8 +85,8 @@ export function MainMenu({ lastRoom, onRejoin, onLocal, onOnline, onTutorial }: 
             setDevlog(true);
           }}
         >
-          開發日誌
-          {unseen && <span className="devlog-dot" role="img" aria-label="有新內容" />}
+          {t('menu.devlog')}
+          {unseen && <span className="devlog-dot" role="img" aria-label={t('menu.devlog.new')} />}
         </button>
       </footer>
       <PrivacyNote />

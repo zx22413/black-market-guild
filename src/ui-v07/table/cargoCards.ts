@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { DecisionContext } from '../../v07/bots';
 import { GOODS, traitOf, type GoodId, type Goods } from '../../v07/game';
 import { canLoad, stockSplit, type InvestChoice, type investOptions } from './investChoice';
@@ -43,7 +44,7 @@ export function cargoCards(
   return GOODS.map((good): CargoCard => {
     const loadable = canLoad(options, choice, good);
     const next = nextProductionRound(view.rules, me.island, good, round);
-    const reason = loadable ? null : left[good] <= 0 ? '倉庫沒有了' : choice.shipType == null ? '先選一艘船' : '船裝滿了';
+    const reason = loadable ? null : left[good] <= 0 ? t('shared.cargo.empty') : choice.shipType == null ? t('shared.cargo.noShip') : t('shared.cargo.full');
     return {
       good,
       left: left[good],

@@ -1,4 +1,6 @@
 import { Line } from '@react-three/drei';
+import { labels, t } from '../../i18n';
+import { ROLE_LABELS } from '../labels';
 import { CrateDrop, dropLanding } from './CrateDrop';
 import { GoodIcon } from '../table3d/GoodIcon';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -50,7 +52,7 @@ const HIT_BOLT_HEIGHT = 28;
 const WHITE_FLASH: Keyframe[] = [{ filter: 'none' }, { filter: 'brightness(3.4) saturate(0.2)' }, { filter: 'brightness(1.3)' }, { filter: 'brightness(2.6) saturate(0.4)' }, { filter: 'none' }];
 /** Hits from an island at work: their word lands with the hit itself (the CSS delay is for the rest). */
 const ISLAND_HITS: ReadonlySet<BeatHit['kind']> = new Set(['beacon', 'raid', 'bastion']);
-const HIT_WORD: Partial<Record<BeatHit['kind'], string>> = { ram: '撞擊！', raid: '海盜灣！', shield: '護航！', bastion: '要塞！', lightning: '雷擊！', beacon: '燈塔！' };
+const HIT_WORD: Partial<Record<BeatHit['kind'], string>> = labels<BeatHit['kind']>('misc.beat', ['ram', 'raid', 'shield', 'bastion', 'lightning', 'beacon']);
 /** A pirate pulls back, then rams the ship: it starts moving at LUNGE_START and touches it at HIT_DELAY.ram. */
 const LUNGE_START = 0.45;
 const LUNGE_END = 1.0;
@@ -501,7 +503,7 @@ export function beatLayer({ beat, view, angles, laneOf, weather, tag, seats, set
           position: [spot.x, ACTOR_TAG_HEIGHT, spot.z],
           node: (
             <span className={`actor-tag ${actor.role}`} style={{ borderColor: seat?.color ?? '#888' }}>
-              {actor.role === 'pirate' ? '海盜' : '護衛'} · {seat?.isViewer ? '你' : (seat?.name ?? actor.playerId)}
+              {actor.role === 'pirate' ? ROLE_LABELS.pirate : ROLE_LABELS.guard} · {seat?.isViewer ? t('misc.you') : (seat?.name ?? actor.playerId)}
             </span>
           ),
           hidden: framing !== 'ship',
@@ -564,7 +566,7 @@ export function BeatScene({ seats, ships, beat, view, weather, safe, onReady, ta
         position: platePosition(angles[i]!),
         node: (
           <span className={`beat3d-plate ${framing === 'ship' && !related.has(s.id) ? 'dim' : ''}`} style={{ borderColor: s.color }}>
-            {s.isViewer ? '你' : s.name}
+            {s.isViewer ? t('misc.you') : s.name}
           </span>
         ),
       }),

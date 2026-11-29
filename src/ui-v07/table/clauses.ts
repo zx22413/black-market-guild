@@ -1,5 +1,5 @@
-// A rule sentence as its clauses, one per line on a card: the rule texts join their clauses with 「；」
-// (labels.ts, v08Text.ts). Only the layout changes; the words stay the text source's. A 「；」 inside
+// A rule sentence as its clauses, one per line on a card: the rule texts join their clauses with 「；」 (or "; " in
+// English; labels.ts, v08Text.ts). Only the layout changes; the words stay the text source's. A separator inside
 // brackets belongs to its clause.
 
 const OPEN = new Set(['（', '(']);
@@ -13,8 +13,10 @@ export function clauses(text: string): readonly string[] {
     if (OPEN.has(ch)) depth += 1;
     else if (CLOSE.has(ch)) depth = Math.max(0, depth - 1);
     const end = i === all.length - 1;
-    if ((ch === '；' && depth === 0) || end) {
-      parts.push(all.slice(from, ch === '；' && depth === 0 ? i : i + 1).join(''));
+    // The English separator is a semicolon and a space; a lone semicolon is just punctuation.
+    const separator = ch === '；' || (ch === ';' && all[i + 1] === ' ');
+    if ((separator && depth === 0) || end) {
+      parts.push(all.slice(from, separator && depth === 0 ? i : i + 1).join(''));
       from = i + 1;
     }
   });

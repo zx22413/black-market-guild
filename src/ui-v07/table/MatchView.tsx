@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { useMatchAnalytics } from '../analytics/useMatchAnalytics';
+import { t } from '../../i18n';
 import type { GameSession } from '../session/gameSession';
 import type { Rematch } from '../table3d/ResultCard';
 import { TableScreen } from './TableScreen';
@@ -32,7 +33,7 @@ export function MatchView({ session, onExit, rematch, autoAdvanceSeconds, specta
   const { onReady } = useMatchAnalytics(session, !spectator);
   if (panelUi()) return <TableScreen session={session} onExit={onExit} />;
   return (
-    <Suspense fallback={<div style={LOADING_STYLE}>整理港口中…</div>}>
+    <Suspense fallback={<div style={LOADING_STYLE}>{t('shared.match.loading')}</div>}>
       <Table3DScreen session={session} onExit={onExit} rematch={rematch} onReady={onReady} spectator={spectator} fromStart={fromStart} {...(onReplaying === undefined ? {} : { onReplaying })} {...(autoAdvanceSeconds === undefined ? {} : { autoAdvanceSeconds })} />
     </Suspense>
   );

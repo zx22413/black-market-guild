@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { eventsOn, producedFor, type GoodId, type IslandId, type Rules } from '../../v07/game';
 
 /**
@@ -12,7 +13,7 @@ export function nextProductionRound(rules: Rules, island: IslandId | null, good:
 
 /** What the restock tag says when pointed at: the round of the next production and how far away it is. */
 export function restockText(next: number | null, round: number): string {
-  if (next === null) return '之後不再生產。';
+  if (next === null) return t('shared.restock.never');
   const away = next - round;
-  return away === 1 ? `下回合（第 ${next} 回合）生產。` : `第 ${next} 回合生產，再過 ${away} 回合。`;
+  return away === 1 ? t('shared.restock.next', { next }) : t('shared.restock.later', { next, away });
 }

@@ -13,6 +13,6 @@
 
 **`labels(prefix, ids, suffix?)`：** 把 `GOOD_LABELS[good]` 這種常數換成「讀取時才查表」的物件（用 getter），呼叫處不用改，語言切換後（建議存下語言再重新整理頁面）讀到的就是新語言。需要代入數字的句子改成函式（`wantedText(n)`、`islandText(rules, island)`、`facilityText(rules, building)`），用 `t(key, params)`；單一字串常數（如巴扎港）改成函式。
 
-**進度（2026-11-30）：** 已搬 `src/ui-v07/labels.ts`（商品、角色、建築、島嶼、事件、船、帳單原因）與 `table/v08Text.ts`（V0.8 建築與船技能）。還沒搬：`shipText`、`goodText`、`roleText`、`tideModel`、`investChoice`、選單、結算、線上房間、規則書、新手教學、開發日誌；語言切換按鈕與記住語言見下一段。
+**進度（2026-11-30）：** 已搬 `labels.ts`／`v08Text.ts`（名稱與一句話說明）、主選單與開始畫面、單機設定、回饋與隱私說明、3D 桌面（投資、派角色、結算、結果卡、規則書）、`table/` 的說明與小面板、線上房間與時鐘、事件紀錄與聲音鈕。語言檔分成每個區塊一個檔（`zh/*.ts`、`en/*.ts`，鍵以區塊名開頭：`menu.`、`invest.`、`resolve.`、`shared.`、`online.`、`misc.`），測試檢查鍵不重複、英文每個鍵都有。還沒搬：新手教學腳本（`src/v07/tutorial`、`tutorial/` 的卡片與選單）、開發日誌、`Table3DScreen` 以外的少數 dev 頁面；線上補位電腦的商會名稱由伺服器送出（中文）。
 
 **選語言與切換（`src/ui-v07/i18n`）：** `locale.ts` 的 `initLocale()` 在 `main.tsx` 一開始就跑，語言的優先順序是網址的 `?lang=en`／`?lang=zh`（連結分享到 Reddit、itch 就能直接開英文，也會記下來）、這個瀏覽器上次選的（localStorage `bmg.v07.locale`）、瀏覽器語言（`navigator.languages`，簡體中文也歸到繁體中文）、最後是中文；同時設好 `<html lang>` 與頁面標題。`LanguageToggle` 在主選單右下角，顯示「要切過去的那個語言」（用它自己的文字：English／繁體中文），按下去存下選擇、拿掉網址的 `?lang=` 後重新整理頁面。只放在主選單，所以不會有對局中途切換、狀態被洗掉的問題。測試在 `tests/ui-v07/locale.test.ts`。

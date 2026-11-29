@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { ISLAND_LABELS, ISLAND_TEXT } from '../labels';
 import { legalOf, type FormProps } from './forms';
 
@@ -11,7 +12,7 @@ export function IslandForm({ context, onSubmit }: FormProps) {
           <strong>{ISLAND_LABELS[action.island]}</strong>
           <span className="pro">＋ {ISLAND_TEXT[action.island].pro}</span>
           <span className="con">－ {ISLAND_TEXT[action.island].con}</span>
-          <span className="v7-pick">選這座島</span>
+          <span className="v7-pick">{t('shared.island.choose')}</span>
         </button>
       ))}
     </div>

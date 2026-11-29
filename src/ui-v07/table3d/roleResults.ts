@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { Deployment, MatchEvent, PlayerId, RoleId, ShipId } from '../../v07/game';
 
 // What each deployed role came to, as a stamp on its badge (the V0.6 "查獲" stamp, for every role):
@@ -54,23 +55,23 @@ function resultOf(role: RoleId, d: Deployment, facts: Facts): RoleResult | null 
   const known = shipId !== null && facts.outcome.has(shipId);
   switch (role) {
     case 'diplomat': {
-      if (facts.paid('diplomat-take', d.playerId, shipId)) return stamp('猜中', 'up');
-      return facts.paid('diplomat-refund', d.playerId, shipId) ? stamp('猜錯', 'down') : null;
+      if (facts.paid('diplomat-take', d.playerId, shipId)) return stamp(t('resolve.stamp.dipHit'), 'up');
+      return facts.paid('diplomat-refund', d.playerId, shipId) ? stamp(t('resolve.stamp.dipMiss'), 'down') : null;
     }
     case 'smuggler': {
       const settled = shipId === null ? undefined : facts.smuggling.get(shipId);
       if (settled && settled.smugglers.includes(d.playerId)) {
-        return { taken: stamp('得手', 'up'), caught: stamp('查獲', 'down'), seized: stamp('被劫', 'down'), lost: stamp('沉沒', 'down') }[settled.result];
+        return { taken: stamp(t('resolve.stamp.taken'), 'up'), caught: stamp(t('resolve.stamp.caught'), 'down'), seized: stamp(t('resolve.stamp.robbed'), 'down'), lost: stamp(t('resolve.stamp.sunk'), 'down') }[settled.result];
       }
       // Covering one's own ship: no one to take from, so it is about whether the cargo got through.
-      return !known ? null : sank ? stamp('沉沒', 'down') : stamp('掩護', 'up');
+      return !known ? null : sank ? stamp(t('resolve.stamp.sunk'), 'down') : stamp(t('resolve.stamp.covered'), 'up');
     }
     case 'guard':
-      return !known ? null : sank ? stamp('沒護住', 'down') : stamp('護住', 'up');
+      return !known ? null : sank ? stamp(t('resolve.stamp.guardFail'), 'down') : stamp(t('resolve.stamp.guardHeld'), 'up');
     case 'pirate':
-      return !known ? null : facts.paid('pirate-loot', d.playerId, shipId) ? stamp('劫得', 'up') : stamp('落空', 'down');
+      return !known ? null : facts.paid('pirate-loot', d.playerId, shipId) ? stamp(t('resolve.stamp.looted'), 'up') : stamp(t('resolve.stamp.missed'), 'down');
     case 'customs':
-      if (shipId !== null && facts.confiscated.some((c) => c.shipId === shipId && c.customs.includes(d.playerId))) return stamp('沒收', 'up');
-      return !known ? null : stamp('落空', 'down');
+      if (shipId !== null && facts.confiscated.some((c) => c.shipId === shipId && c.customs.includes(d.playerId))) return stamp(t('resolve.stamp.seized'), 'up');
+      return !known ? null : stamp(t('resolve.stamp.missed'), 'down');
   }
 }

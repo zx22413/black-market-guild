@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { SHIP_TYPE_LABELS } from '../labels';
 import type { WorksMode } from '../scene/ships/dockWorksShow';
 import type { ReactNode } from 'react';
@@ -78,8 +79,8 @@ export interface StageParts {
 export function shipName(board: Board, id: ShipId, viewer: PlayerId, nameOf: (id: PlayerId) => string, typed = false): string {
   const ship = board.ships.find((s) => s.id === id);
   const owner = ship?.owner;
-  const boat = typed && ship ? SHIP_TYPE_LABELS[ship.type] : '船';
-  return owner === viewer ? `你的${boat}` : `${owner ? nameOf(owner) : '?'}的${boat}`;
+  const boat = typed && ship ? SHIP_TYPE_LABELS[ship.type] : t('resolve.ship.generic');
+  return owner === viewer ? t('resolve.owned.mine', { thing: boat }) : t('resolve.owned.other', { owner: owner ? nameOf(owner) : '?', thing: boat });
 }
 
 /** In a close shot the player's own plate sits on the island this far (a share of its radius) toward the camera, under the build button. */

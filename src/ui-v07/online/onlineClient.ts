@@ -2,6 +2,8 @@ import type { Action, DecisionPhase, PlayerId } from '../../v07/game';
 import { PROTOCOL_VERSION, type ClientMessage, type OnlineRequest, type RoomSnapshot, type SeatClock, type ServerMessage } from '../../v07/online';
 import type { GameSession, SessionSnapshot } from '../session/gameSession';
 import { randomId } from '../randomId';
+import { t } from '../../i18n';
+import { serverNotice } from './serverNotice';
 
 /** The Worker's room API; in development Vite forwards it to `npm run server:dev` (vite.config.ts). */
 export const API_BASE = '/api';
@@ -112,7 +114,7 @@ export async function createRoom(turnstile: string | null): Promise<string> {
   });
   const body = (await response.json().catch(() => ({}))) as { room?: string; error?: string };
   if (!response.ok || !body.room) {
-    throw new Error(body.error ?? `無法開房（${response.status}）`);
+    throw new Error(body.error === undefined ? t('online.host.failedStatus', { status: response.status }) : serverNotice(body.error));
   }
   return body.room;
 }
@@ -249,7 +251,7 @@ export function connectRoom(code: string): OnlineClient {
         storageRemove(`bmg7.joined.${code}`);
         forgetLastRoom(code);
       }
-      update({ notice: message.message, fatal: state.fatal || fatal });
+      update({ notice: serverNotice(message.message), fatal: state.fatal || fatal });
       return;
     }
     if (message.type === 'timed-out') {

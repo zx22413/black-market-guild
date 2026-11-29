@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { ROLE_IDS, RULES_CURRENT, cooldownFor, type PlayerId, type Rules } from '../../v07/game';
 import { BUILDING_LABELS, ISLAND_LABELS, ISLAND_TEXT, ROLE_LABELS } from '../labels';
 import type { Board, BoardPlayer } from '../session/board';
@@ -35,15 +36,15 @@ export function PlayersPanel({ board, order, nameOf, viewerId, waiting, rules = 
             <div className="v7-player-head">
               <strong>
                 {nameOf(id)}
-                {id === viewerId && <em>（你）</em>}
+                {id === viewerId && <em>{t('shared.you')}</em>}
               </strong>
-              {board.wanted.includes(id) && <span className="v7-badge wanted" title="現金最多：被通緝（§9.6）">通緝</span>}
-              {waiting.includes(id) && <span className="v7-badge wait">決定中</span>}
+              {board.wanted.includes(id) && <span className="v7-badge wanted" title={t('shared.players.wantedTip')}>{t('shared.players.wanted')}</span>}
+              {waiting.includes(id) && <span className="v7-badge wait">{t('shared.players.deciding')}</span>}
               <b className="v7-cash">{player.cash} G</b>
             </div>
             <div className="v7-player-meta">
               {island && (
-                <span className="v7-island" title={`優點：${ISLAND_TEXT[island].pro}\n缺點：${ISLAND_TEXT[island].con}`}>
+                <span className="v7-island" title={t('shared.players.islandTip', { pro: ISLAND_TEXT[island].pro, con: ISLAND_TEXT[island].con })}>
                   {ISLAND_LABELS[island]}
                 </span>
               )}
@@ -54,10 +55,10 @@ export function PlayersPanel({ board, order, nameOf, viewerId, waiting, rules = 
               ))}
             </div>
             <div className="v7-player-stock">
-              <span className="v7-muted">倉庫</span> <GoodsList goods={player.stock} />
+              <span className="v7-muted">{t('shared.players.warehouse')}</span> <GoodsList goods={player.stock} />
             </div>
             {cooling.length > 0 && (
-              <div className="v7-cooling" title="冷卻中的角色（§9.3）">
+              <div className="v7-cooling" title={t('shared.players.coolingTip')}>
                 {cooling.map((role) => (
                   <span key={role}>{ROLE_LABELS[role]}</span>
                 ))}

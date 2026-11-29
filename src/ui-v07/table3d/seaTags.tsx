@@ -3,6 +3,7 @@ import type { BeatSeat } from '../scene/beatStage';
 import { shipPose } from '../../ui/scene/Ships';
 import { seatPosition, type Vec3 } from '../../ui/scene/layout';
 import type { TablePin } from '../scene/TableCanvas';
+import { t } from '../../i18n';
 import { SHIP_TYPE_LABELS } from '../labels';
 import { InfoTip } from './InfoTip';
 
@@ -77,11 +78,11 @@ export function seaTagPins(
         position: spot.position,
         node: (
           <span className={`beat3d-plate inv-plate sea-tag ${spot.side}`} style={{ borderColor: seat?.color ?? '#888' }}>
-            {seat?.isViewer ? '你' : (seat?.name ?? '')}的{SHIP_TYPE_LABELS[ship.type]}
-            <small>{ship.fromEarlier ? '本回合抵達' : '航行中，下回合抵達'}</small>
+            {seat?.isViewer ? t('invest.sea.yours', { ship: SHIP_TYPE_LABELS[ship.type] }) : t('invest.sea.owned', { name: seat?.name ?? '', ship: SHIP_TYPE_LABELS[ship.type] })}
+            <small>{ship.fromEarlier ? t('invest.arrivesNow') : t('invest.sea.arrivesNext')}</small>
             {ship.skill && (
-              <InfoTip title={`技能：${ship.skill.label}`} text={ship.skill.text}>
-                <small className="sea-skill">技能・{ship.skill.label}</small>
+              <InfoTip title={t('invest.skill.title', { label: ship.skill.label })} text={ship.skill.text}>
+                <small className="sea-skill">{t('invest.skill.tag', { label: ship.skill.label })}</small>
               </InfoTip>
             )}
           </span>

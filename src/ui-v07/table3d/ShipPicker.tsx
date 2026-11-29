@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
+import { joinList, labels, t } from '../../i18n';
 import type { ShipTypeId } from '../../v07/game';
 import { SHIP_TYPE_LABELS, SHIP_TYPE_TEXT } from '../labels';
 import { GOODS } from '../../v07/game';
@@ -33,21 +34,34 @@ const shipArtUrl = (type: ShipTypeId): string => `${import.meta.env.BASE_URL}art
 
 const signed = (n: number): string => `${n > 0 ? '+' : '−'}${Math.abs(n)}`;
 /** What the dice table's two row titles say when they are hovered or tapped (numbers come from the table itself). */
-const FINAL_VALUE_TEXT = '出航時擲一顆骰子，加上航海事件、島嶼、護衛（+1）、海盜（−1）的修正，就是最終值（最低 1）。最終值決定這艘船的下場。';
-const CARGO_SHARE_TEXT = '船抵達時，船東拿到船上貨物價值的幾成：100% 是原價，超過 100% 是加成；「沉」代表貨物全損。貨值以抵達那回合的價格計。';
+const finalValueText = (): string => t('invest.ship.finalValueText');
+const cargoShareText = (): string => t('invest.ship.cargoShareText');
 
 // V0.8 prototype (rules.v08.crates, not rules): the table gives crates lost instead of a share of the cargo's value.
-const CRATE_LOSS_TEXT = '這個最終值會掉幾箱貨，先掉最便宜的，剩下的照到港那回合的價格賣。「×」是加成倍率，「沉」是整船貨都沒了。';
+const crateLossText = (): string => t('invest.ship.crateLossText');
 const times = (percent: number): string => `×${percent / 100}`;
 /** What a row of the crate table pays: 「沉」, 「全到」, 「掉 2」, with the multiplier when it is not 1. */
 export function crateRowText(row: { readonly sinks: boolean; readonly lose: number | null; readonly percent: number }): string {
-  if (row.sinks) return '沉';
+  if (row.sinks) return t('invest.ship.sinkShort');
   const bonus = row.percent === 100 ? '' : times(row.percent);
-  if (row.lose === 0) return bonus || '全到';
-  return `掉 ${row.lose}${bonus ? ` ${bonus}` : ''}`;
+  if (row.lose === 0) return bonus || t('invest.ship.allArrive');
+  return `${t('invest.ship.lose', { count: row.lose ?? 0 })}${bonus ? ` ${bonus}` : ''}`;
 }
 
-const partsText = (effect: ShipEffect): string => effect.parts.map((p) => `${p.label} ${signed(p.delta)}`).join('、');
+type CurveRow = { readonly final: number; readonly sinks: boolean; readonly lose: number | null; readonly percent: number; readonly orMore: boolean };
+/** The hover line of a dice-table row: the final value, then what it does to the cargo. */
+function rowTitle(row: CurveRow): string {
+  const head = (more: string) => t('invest.ship.rowHead', { final: row.final, more });
+  if (row.sinks) return head('') + t('invest.ship.rowSink');
+  const more = row.orMore ? t('invest.ship.orMore') : '';
+  if (row.lose !== null) {
+    const body = row.lose === 0 ? t('invest.ship.allArrived') : t('invest.ship.loseCrates', { count: row.lose });
+    return head(more) + body + (row.percent === 100 ? '' : t('invest.ship.arrivedTimes', { times: times(row.percent) }));
+  }
+  return head(more) + t('invest.ship.rowShare', { percent: row.percent });
+}
+
+const partsText = (effect: ShipEffect): string => joinList(effect.parts.map((p) => `${p.label} ${signed(p.delta)}`));
 const reducedMotion = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** How long the modifier's flight takes (ms); the table changes after it. */
@@ -91,7 +105,7 @@ interface ShipHandProps {
 
 /** V0.8 prototype (rules.v08, not rules): the skill of each ship type, as the invest step works it out. */
 export type ShipSkills = Partial<Record<ShipTypeId, ShipSkill>>;
-const SKILL_STATE: Readonly<Record<ShipSkill['state'], string>> = { open: '已開啟', opening: '本回合開啟', closed: '未開啟' };
+export const SKILL_STATE = labels<ShipSkill['state']>('invest.skill.state', ['open', 'opening', 'closed']);
 
 export function ShipHand({ cards, picked, todo, effect, revealed, fresh, onPick, onPeek, arrival = NO_ARRIVAL, skills = {} }: ShipHandProps) {
   const arrive = arrivalProps(arrival);
@@ -122,27 +136,27 @@ export function ShipHand({ cards, picked, todo, effect, revealed, fresh, onPick,
               <img src={shipArtUrl(c.id)} alt="" />
             </span>
             {skills[c.id] && skills[c.id]!.state !== 'closed' && (
-              <span className={`ship-skill-mark ${skills[c.id]!.state}`} title={`${SKILL_LABELS[c.id]}：${SKILL_STATE[skills[c.id]!.state]}`}>
+              <span className={`ship-skill-mark ${skills[c.id]!.state}`} title={t('invest.skill.labelState', { label: SKILL_LABELS[c.id], state: SKILL_STATE[skills[c.id]!.state] })}>
                 {SKILL_LABELS[c.id]}
               </span>
             )}
             {/* Closed and the crates are there: the card says so, like the skill's slot on the info card. */}
             {skills[c.id]?.state === 'closed' && skills[c.id]!.legal && (
-              <span className="ship-skill-mark can" title={`${SKILL_LABELS[c.id]}：可開啟`}>
-                可開啟
+              <span className="ship-skill-mark can" title={t('invest.skill.labelState', { label: SKILL_LABELS[c.id], state: t('invest.skill.canOpen') })}>
+                {t('invest.skill.canOpen')}
               </span>
             )}
             <b>{SHIP_TYPE_LABELS[c.id]}</b>
-            <span className="dep-fee" title={`船費 ${c.fee} G`}>
+            <span className="dep-fee" title={t('invest.ship.fee', { fee: c.fee })}>
               <IconDisc src={tokenIconUrl('coin')} />
               {c.fee}
             </span>
             <span
               className="ship-odds"
-              title={`沉船機率 ${c.sinkPercent}%（擲一顆骰子會沉的機會）${withEffect ? `，算上${partsText(effect)}是 ${c.sinkPercentNow}%` : ''}${c.cooldown > 0 ? `。用過後休息 ${c.cooldown} 回合` : ''}`}
+              title={t('invest.ship.sinkTitle', { percent: c.sinkPercent }) + (withEffect ? t('invest.ship.sinkNow', { parts: partsText(effect), now: c.sinkPercentNow }) : '') + (c.cooldown > 0 ? t('invest.ship.restAfter', { count: c.cooldown }) : '')}
             >
               <span className={withEffect && c.sinkPercent !== c.sinkPercentNow ? 'changed' : ''}>
-                沉 {withEffect ? <SinkChange from={c.sinkPercent} to={c.sinkPercentNow} play={fresh === c.id} /> : `${c.sinkPercent}%`}
+                {t('invest.ship.sinkShort')} {withEffect ? <SinkChange from={c.sinkPercent} to={c.sinkPercentNow} play={fresh === c.id} /> : `${c.sinkPercent}%`}
               </span>
               {c.cooldown > 0 && (
                 <span className="ship-rest">
@@ -165,7 +179,7 @@ export function ShipHand({ cards, picked, todo, effect, revealed, fresh, onPick,
         onClick={() => onPick('none')}
       >
         <span className="dep-ic none">✕</span>
-        <b>不出航</b>
+        <b>{t('invest.ship.none')}</b>
         <span className="dep-fee">&nbsp;</span>
         <span className="ship-odds">&nbsp;</span>
       </button>
@@ -229,7 +243,7 @@ export function ShipInfo({ cards, shown, effect, revealed, fresh, layout, arriva
   if (shown === null) {
     return (
       <div className={`${frame} idle`} {...arrive}>
-        <p>選一艘船出航，或選「不出航」。</p>
+        <p>{t('invest.ship.pickHint', { none: t('invest.ship.none') })}</p>
       </div>
     );
   }
@@ -246,20 +260,20 @@ export function ShipInfo({ cards, shown, effect, revealed, fresh, layout, arriva
       {shown === 'none' && (
         <>
           <header>
-            <b>不出航</b>
+            <b>{t('invest.ship.none')}</b>
           </header>
-          <p>這回合船留在港裡，不付船費。</p>
+          <p>{t('invest.ship.noneText')}</p>
         </>
       )}
       {card && (
         <>
           <header>
             <b>{SHIP_TYPE_LABELS[card.id]}</b>
-            <span className="chip" title={`船費 ${card.fee} G`}>
+            <span className="chip" title={t('invest.ship.fee', { fee: card.fee })}>
               <IconDisc src={tokenIconUrl('coin')} />
               {card.fee}
             </span>
-            <span className="chip" title={card.cooldown === 0 ? '沒有冷卻' : `用過後冷卻 ${card.cooldown} 回合`}>
+            <span className="chip" title={card.cooldown === 0 ? t('invest.ship.noCooldown') : t('invest.ship.cooldownTitle', { count: card.cooldown })}>
               <ClockIcon />
               {card.cooldown}
             </span>
@@ -269,19 +283,19 @@ export function ShipInfo({ cards, shown, effect, revealed, fresh, layout, arriva
           <ol
             className={`ship-dice ${card.curve.length > 6 ? 'long' : ''} ${rolled ? 'rolled' : ''} ${play ? 'fresh' : ''}`}
             style={{ '--faces': card.curve.length } as CSSProperties}
-            aria-label={crates ? '骰值表：最終值，與這艘船掉的貨箱數' : '骰值表：最終值，與這艘船的獲利率'}
+            aria-label={crates ? t('invest.ship.diceLabelCrates') : t('invest.ship.diceLabelShare')}
           >
             <li className="label">
               {rolled && (
-                <InfoTip title="擲出" text="這回合的修正（航海事件、島嶼、護衛與海盜）都算進去後，擲到這些點數的船，會落在這一欄的最終值。">
-                  <em>擲出</em>
+                <InfoTip title={t('invest.ship.rolled')} text={t('invest.ship.rolledText')}>
+                  <em>{t('invest.ship.rolled')}</em>
                 </InfoTip>
               )}
-              <InfoTip title="最終值" text={FINAL_VALUE_TEXT}>
-                <small>最終值</small>
+              <InfoTip title={t('invest.ship.final')} text={finalValueText()}>
+                <small>{t('invest.ship.final')}</small>
               </InfoTip>
-              <InfoTip title={crates ? '掉貨' : '獲利率'} text={crates ? CRATE_LOSS_TEXT : CARGO_SHARE_TEXT}>
-                <b>{crates ? '掉貨' : '獲利率'}</b>
+              <InfoTip title={crates ? t('invest.ship.loss') : t('invest.ship.share')} text={crates ? crateLossText() : cargoShareText()}>
+                <b>{crates ? t('invest.ship.loss') : t('invest.ship.share')}</b>
               </InfoTip>
             </li>
             {card.curve.map((row, i) => {
@@ -291,11 +305,11 @@ export function ShipInfo({ cards, shown, effect, revealed, fresh, layout, arriva
                   key={row.final}
                   className={`${row.sinks ? 'sink' : row.percent > 100 ? 'win' : ''} ${rolled && rolls.length === 0 ? 'dead' : ''}`}
                   style={{ '--i': i } as CSSProperties}
-                  title={row.sinks ? `最終值 ${row.final}：沉，貨全損` : row.lose !== null ? `最終值 ${row.final}${row.orMore ? ' 以上' : ''}：${row.lose === 0 ? '貨全到' : `掉 ${row.lose} 箱`}${row.percent === 100 ? '' : `，到港的貨 ${times(row.percent)}`}` : `最終值 ${row.final}${row.orMore ? ' 以上' : ''}：獲利率 ${row.percent}%（拿到貨值的 ${row.percent}%）`}
+                  title={rowTitle(row)}
                 >
-                  {rolled && <em>{rolls.length > 0 ? rolls.join('、') : '—'}</em>}
+                  {rolled && <em>{rolls.length > 0 ? joinList(rolls.map(String)) : '—'}</em>}
                   <small>{row.orMore ? `${row.final}+` : row.final}</small>
-                  <b>{row.lose !== null ? crateRowText(row) : row.sinks ? '沉' : `${row.percent}%`}</b>
+                  <b>{row.lose !== null ? crateRowText(row) : row.sinks ? t('invest.ship.sinkShort') : `${row.percent}%`}</b>
                 </li>
               );
             })}
@@ -312,14 +326,14 @@ export function ShipInfo({ cards, shown, effect, revealed, fresh, layout, arriva
 }
 
 /** The raised gambler's table while loading (V0.8 prototype): each final value, red where the raised ship sinks. */
-export function RaiseDice({ curve }: { readonly curve: readonly { readonly final: number; readonly sinks: boolean; readonly lose: number | null; readonly percent: number; readonly orMore: boolean }[] }) {
+export function RaiseDice({ curve }: { readonly curve: readonly CurveRow[] }) {
   if (curve.length === 0) return null;
   return (
-    <ol className="raise-dice" aria-label="加注後的骰值表：最終值，與到港或沉船">
+    <ol className="raise-dice" aria-label={t('invest.ship.raiseLabel')}>
       {curve.map((row) => (
-        <li key={row.final} className={row.sinks ? 'sink' : 'win'} title={row.sinks ? `最終值 ${row.final}：加注後沉船，貨全損` : `最終值 ${row.final}${row.orMore ? ' 以上' : ''}：${crateRowText(row)}`}>
+        <li key={row.final} className={row.sinks ? 'sink' : 'win'} title={row.sinks ? t('invest.ship.rowHead', { final: row.final, more: '' }) + t('invest.ship.raiseSink') : t('invest.ship.rowHead', { final: row.final, more: row.orMore ? t('invest.ship.orMore') : '' }) + crateRowText(row)}>
           <small>{row.orMore ? `${row.final}+` : row.final}</small>
-          <b>{row.sinks ? '沉' : times(row.percent)}</b>
+          <b>{row.sinks ? t('invest.ship.sinkShort') : times(row.percent)}</b>
         </li>
       ))}
     </ol>
@@ -341,14 +355,14 @@ function SkillRow({ ship, skill, text, onToggle }: SkillRowProps) {
   return (
     <section className={`ship-skill ${skill.state} ${can ? 'can' : ''}`} data-focus={`skill-${ship}`} data-done={skill.state !== 'closed'} onClick={(e) => e.stopPropagation()}>
       <header>
-        <small>技能</small>
+        <small>{t('invest.skill.name')}</small>
         <b>{SKILL_LABELS[ship]}</b>
-        <span className="ship-skill-state">{can ? '可開啟' : SKILL_STATE[skill.state]}</span>
+        <span className="ship-skill-state">{can ? t('invest.skill.canOpen') : SKILL_STATE[skill.state]}</span>
       </header>
       <p>{text}</p>
       {skill.state !== 'open' && onToggle && (
         <button type="button" className="ship-skill-open" disabled={!skill.legal && !opening} aria-pressed={opening} onClick={onToggle}>
-          {opening ? '取消開啟' : '開啟'}
+          {opening ? t('invest.skill.cancel') : t('invest.skill.open')}
           {!opening &&
             GOODS.filter((g) => skill.cost[g] > 0).map((g) => (
               <GoodCount key={g} good={g} count={skill.cost[g]} size="sm" />

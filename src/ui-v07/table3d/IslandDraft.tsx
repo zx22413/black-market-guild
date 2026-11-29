@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { t } from '../../i18n';
 import type { DecisionContext } from '../../v07/bots';
 import type { Action, IslandId, PlayerId } from '../../v07/game';
 import { soundEngine } from '../audio/soundEngine';
@@ -51,12 +52,12 @@ export function IslandDraft({ context, onSubmit }: IslandDraftProps) {
     setTimeout(() => onSubmit(action), FLY_MS);
   };
   return (
-    <div className="beat-backdrop draft-backdrop" role="dialog" aria-modal="true" aria-label="選島">
+    <div className="beat-backdrop draft-backdrop" role="dialog" aria-modal="true" aria-label={t('invest.draft.label')}>
       <div data-focus="draft" className={`draft ${flying ? 'flying' : ''}`}>
         <header className="draft-head">
-          <span>只有你看得到</span>
-          <strong>選一座島，整局都用它</strong>
-          <small>兩座選一座，所有人同時公開</small>
+          <span>{t('invest.draft.private')}</span>
+          <strong>{t('invest.draft.headline')}</strong>
+          <small>{t('invest.draft.sub')}</small>
         </header>
         <div className="isle-deal">
           {options.map((a, i) => (
@@ -76,7 +77,7 @@ export function IslandDraft({ context, onSubmit }: IslandDraftProps) {
         </div>
         <footer className="beat-foot">
           <button type="button" className="primary" disabled={picked === null || flying} onClick={confirm}>
-            {picked ? '選定' : '選一座島'}
+            {picked ? t('invest.draft.confirm') : t('invest.draft.pick')}
           </button>
         </footer>
       </div>
@@ -99,11 +100,11 @@ export function IslandReveal({ islands, seats, onClose, watchingLeft }: IslandRe
   const [open, setOpen] = useState<PlayerId | null>(null);
   useSoundOnce('islands-reveal');
   return (
-    <div className="beat-backdrop draft-backdrop" role="dialog" aria-modal="true" aria-label="島嶼公開">
+    <div className="beat-backdrop draft-backdrop" role="dialog" aria-modal="true" aria-label={t('invest.reveal.label')}>
       <div data-focus="reveal" className="isle-reveal">
         <header className="draft-head">
-          <strong>各商會的島</strong>
-          <small>點一張卡看完整說明</small>
+          <strong>{t('invest.reveal.headline')}</strong>
+          <small>{t('invest.reveal.sub')}</small>
         </header>
         <div className="isle-deal">
           {seats.map((s, i) => {
@@ -114,7 +115,7 @@ export function IslandReveal({ islands, seats, onClose, watchingLeft }: IslandRe
                 key={s.id}
                 island={island}
                 order={i}
-                owner={s.isViewer ? '你' : s.name}
+                owner={s.isViewer ? t('invest.you') : s.name}
                 color={s.color}
                 open={open === s.id}
                 onToggle={() => setOpen(open === s.id ? null : s.id)}
@@ -125,10 +126,10 @@ export function IslandReveal({ islands, seats, onClose, watchingLeft }: IslandRe
         <footer className="beat-foot">
           {watchingLeft === undefined ? (
             <button type="button" className="primary" onClick={onClose}>
-              開始
+              {t('invest.reveal.start')}
             </button>
           ) : (
-            <small>{watchingLeft === null ? '稍後自動開始' : `${watchingLeft} 秒後自動開始`}</small>
+            <small>{watchingLeft === null ? t('invest.reveal.soon') : t('invest.reveal.countdown', { count: watchingLeft })}</small>
           )}
         </footer>
       </div>
@@ -153,7 +154,7 @@ function DraftSlot({ island, order, picked, flying, onPick }: DraftSlotProps) {
     <button
       type="button"
       className={`isle-slot ${on ? 'on' : ''} ${flying && !on ? 'gone' : ''} ${flying && on ? 'fly' : ''}`}
-      title={`${text.pro}。${text.con}`}
+      title={t('invest.island.proCon', { pro: text.pro, con: text.con })}
       aria-label={ISLAND_LABELS[island]}
       aria-pressed={on}
       disabled={!up}
@@ -183,7 +184,7 @@ function RevealSlot({ island, order, owner, color, open, onToggle }: RevealSlotP
         <IslandIcon island={island} />
         {owner}
       </span>
-      <button type="button" className="isle-slot" aria-expanded={open} aria-label={`${owner}：${ISLAND_LABELS[island]}`} title={`${text.pro}。${text.con}`} onClick={onToggle}>
+      <button type="button" className="isle-slot" aria-expanded={open} aria-label={t('invest.reveal.slot', { owner, island: ISLAND_LABELS[island] })} title={t('invest.island.proCon', { pro: text.pro, con: text.con })} onClick={onToggle}>
         <IslandCard island={island} faceUp={up} showFull={open} size="small" />
       </button>
     </span>

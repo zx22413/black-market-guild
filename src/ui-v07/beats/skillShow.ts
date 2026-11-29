@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { MatchEvent, PlayerId, ShipId, V08Effect } from '../../v07/game';
 import { SKILL_LABELS } from '../table/v08Text';
 
@@ -31,16 +32,16 @@ export function skillMoments(events: readonly MatchEvent[], round: number): Skil
     switch (e.effect) {
       case 'reroll': {
         const saved = mine.some((o) => o.effect === 'reroll-saved' && o.shipId === e.shipId);
-        return [{ ...base, at: 'die', name: SKILL_LABELS.standard, text: saved ? '重擲，逃過沉沒' : '重擲', tone: 'gain' }];
+        return [{ ...base, at: 'die', name: SKILL_LABELS.standard, text: saved ? t('resolve.skill.rerollSaved') : t('resolve.skill.reroll'), tone: 'gain' }];
       }
       case 'extra-die':
-        return [{ ...base, at: 'die', name: SKILL_LABELS.breaker, text: `再加 ${e.crates}`, tone: 'gain', added: e.crates }];
+        return [{ ...base, at: 'die', name: SKILL_LABELS.breaker, text: t('resolve.skill.extraDie', { n: e.crates }), tone: 'gain', added: e.crates }];
       case 'raise-won':
-        return [{ ...base, at: 'outcome', name: SKILL_LABELS.gambler, text: `成功 +${e.value} G`, tone: 'gain' }];
+        return [{ ...base, at: 'outcome', name: SKILL_LABELS.gambler, text: t('resolve.skill.raiseWon', { value: e.value }), tone: 'gain' }];
       case 'raise-lost':
-        return [{ ...base, at: 'outcome', name: SKILL_LABELS.gambler, text: '失敗', tone: 'loss' }];
+        return [{ ...base, at: 'outcome', name: SKILL_LABELS.gambler, text: t('resolve.skill.raiseLost'), tone: 'loss' }];
       case 'salvage':
-        return [{ ...base, shipId: null, at: 'market', name: SKILL_LABELS.freighter, text: `撈到 ${e.crates} 箱 +${e.value} G`, tone: 'gain' }];
+        return [{ ...base, shipId: null, at: 'market', name: SKILL_LABELS.freighter, text: t('resolve.skill.salvage', { count: e.crates, value: e.value }), tone: 'gain' }];
       default:
         return [];
     }

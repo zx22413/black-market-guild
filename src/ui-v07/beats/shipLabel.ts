@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { MatchEvent, PlayerId, ShipId } from '../../v07/game';
 import { SHIP_TYPE_LABELS } from '../labels';
 
@@ -18,7 +19,8 @@ export function shipOrigin(events: readonly MatchEvent[], round: number, shipId:
  */
 export function shipLabel(events: readonly MatchEvent[], round: number, shipId: ShipId, viewer: PlayerId | null, nameOf: (id: PlayerId) => string): string {
   const origin = shipOrigin(events, round, shipId);
-  if (!origin) return '船';
-  const who = origin.owner === viewer ? '你' : nameOf(origin.owner);
-  return `${who}的${SHIP_TYPE_LABELS[origin.type]}${origin.fromEarlier ? '（上回合出發）' : ''}`;
+  if (!origin) return t('resolve.ship.generic');
+  const thing = SHIP_TYPE_LABELS[origin.type];
+  const named = origin.owner === viewer ? t('resolve.owned.mine', { thing }) : t('resolve.owned.other', { owner: nameOf(origin.owner), thing });
+  return `${named}${origin.fromEarlier ? t('resolve.ship.fromEarlier') : ''}`;
 }

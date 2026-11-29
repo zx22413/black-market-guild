@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { GOODS, capacityFor, producedFor, shipCostFor, traitOf, type GoodId, type IslandId, type PlayerId, type Rules } from '../../v07/game';
 import { GOOD_LABELS } from '../labels';
 
@@ -44,12 +45,12 @@ export function openingMoments(
     const made = producedFor(rules, island, round);
     const chips: MomentChip[] = GOODS.flatMap((good): MomentChip[] => {
       const diff = made[good] - ordinary[good];
-      if (diff > 0) return [{ good, text: `+${diff}`, tone: 'gain', title: `${GOOD_LABELS[good]}多產 ${diff}` }];
-      if (diff < 0) return [{ good, text: '沒產', tone: 'loss', title: `這回合沒產${GOOD_LABELS[good]}` }];
+      if (diff > 0) return [{ good, text: `+${diff}`, tone: 'gain', title: t('resolve.moment.more', { good: GOOD_LABELS[good], n: diff }) }];
+      if (diff < 0) return [{ good, text: t('resolve.moment.none'), tone: 'loss', title: t('resolve.moment.noneTitle', { good: GOOD_LABELS[good] }) }];
       return [];
     });
     const kept = carriedSpice(playerId);
-    if (traitOf(rules, island).keepsSpice > 0 && kept > 0) chips.push({ good: 'spice', text: `保住 ${kept}`, tone: 'gain', title: `上回合的 ${kept} 香料沒有壞` });
+    if (traitOf(rules, island).keepsSpice > 0 && kept > 0) chips.push({ good: 'spice', text: t('resolve.moment.kept', { n: kept }), tone: 'gain', title: t('resolve.moment.keptTitle', { n: kept }) });
     return moment(playerId, island, chips);
   });
 }
@@ -63,9 +64,9 @@ export function launchMoments(islands: Readonly<Record<PlayerId, IslandId>>, lau
     if (!island) return [];
     const chips: MomentChip[] = [];
     const myCost = shipCostFor(rules, island);
-    if (myCost !== cost) chips.push({ good: null, text: `出航 ${myCost} G`, tone: myCost < cost ? 'gain' : 'loss', title: `出航成本 ${myCost} G（一般 ${cost} G）` });
+    if (myCost !== cost) chips.push({ good: null, text: t('resolve.moment.sail', { cost: myCost }), tone: myCost < cost ? 'gain' : 'loss', title: t('resolve.moment.sailTitle', { cost: myCost, normal: cost }) });
     const myHold = capacityFor(rules, [], island) - hold;
-    if (myHold !== 0) chips.push({ good: null, text: `可裝 ${myHold > 0 ? '+' : '−'}${Math.abs(myHold)}`, tone: myHold > 0 ? 'gain' : 'loss', title: `可裝貨量 ${myHold > 0 ? '+' : '−'}${Math.abs(myHold)}` });
+    if (myHold !== 0) chips.push({ good: null, text: t('resolve.moment.hold', { n: `${myHold > 0 ? '+' : '−'}${Math.abs(myHold)}` }), tone: myHold > 0 ? 'gain' : 'loss', title: t('resolve.moment.holdTitle', { n: `${myHold > 0 ? '+' : '−'}${Math.abs(myHold)}` }) });
     return moment(playerId, island, chips);
   });
 }

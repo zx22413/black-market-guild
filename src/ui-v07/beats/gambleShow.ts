@@ -2,6 +2,8 @@
 // throws them all and knocks the low ones away. Built from the dice the engine publishes with the round's modifiers
 // (`VoyageModifier.dice`), so the dice shown are the dice thrown.
 
+import { t } from '../../i18n';
+
 export interface Gamble {
   /** Every die thrown, in the order thrown. */
   readonly dice: readonly number[];
@@ -21,7 +23,12 @@ export function gambleOf(dice: readonly number[] | undefined): Gamble | null {
 
 /** What the tag says beside the dice: before they have landed nothing of the result, then what was thrown and kept. */
 export function gambleText(gamble: Gamble, picked: boolean): { readonly title: string; readonly note: string } {
-  if (!picked) return { title: '最後一搏', note: `擲 ${gamble.dice.length} 顆，取高的` };
+  if (!picked) return { title: t('resolve.gamble.title'), note: t('resolve.gamble.roll', { count: gamble.dice.length }) };
   const all = gamble.dice.every((d) => d === gamble.value);
-  return { title: `取高的 ${gamble.value}`, note: all ? `${gamble.dice.length === 2 ? '兩' : gamble.dice.length}顆都是 ${gamble.value}` : `擲出 ${gamble.dice.join(' 與 ')}` };
+  const note = all
+    ? gamble.dice.length === 2
+      ? t('resolve.gamble.both', { value: gamble.value })
+      : t('resolve.gamble.all', { count: gamble.dice.length, value: gamble.value })
+    : t('resolve.gamble.rolled', { dice: gamble.dice.join(t('resolve.gamble.and')) });
+  return { title: t('resolve.gamble.picked', { value: gamble.value }), note };
 }

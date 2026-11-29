@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { joinList, t } from '../../i18n';
 import { soundEngine } from '../audio/soundEngine';
 import { FAST_TICK_SECONDS, TICK_SECONDS, TIMEOUT_DEFAULT, URGENT_SECONDS, clockText } from './clockText';
 import type { OnlineClient, OnlineState } from './onlineClient';
@@ -85,40 +86,40 @@ export function MatchClock({ state, client, replaying = false }: MatchClockProps
     <div className="mc-layer">
       {takenOver && (
         <div className="mc-takeover" role="status">
-          <span>託管中：由電腦代你決定</span>
+          <span>{t('online.takeover.you')}</span>
           <button type="button" className="mc-resume" onClick={() => client.resume()}>
-            取消託管
+            {t('online.takeover.resume')}
           </button>
         </div>
       )}
       {match.paused && (
         <div className="mc-others" role="status">
-          對局暫停：沒有玩家在線上，有人回來就繼續{state.room?.spectating ? '；兩分鐘後沒人回來，由電腦接手打完' : ''}
+          {t(state.room?.spectating ? 'online.paused.spectating' : 'online.paused')}
         </div>
       )}
-      {others.length > 0 && <div className="mc-others">託管中：{others.map((p) => p.name).join('、')}</div>}
+      {others.length > 0 && <div className="mc-others">{t('online.takeover.others', { names: joinList(others.map((p) => p.name)) })}</div>}
       {deciding.length > 0 && !replaying && (
-        <ul className="mc-waits" aria-label="其他玩家的決定剩餘時間">
+        <ul className="mc-waits" aria-label={t('online.clock.others')}>
           {deciding.map((c) => {
             const left = seatSeconds[c.seat] ?? null;
             return (
               <li key={c.seat} className={left !== null && left <= URGENT_SECONDS ? 'urgent' : ''}>
                 <span>{nameOf(c.seat)}</span>
-                <span className="mc-wait-time">{match.paused ? '暫停' : left === null ? '等待中' : clockText(left)}</span>
+                <span className="mc-wait-time">{match.paused ? t('online.clock.paused') : left === null ? t('online.clock.waiting') : clockText(left)}</span>
               </li>
             );
           })}
         </ul>
       )}
       {secondsLeft !== null && !takenOver && (
-        <div className={`mc-clock ${secondsLeft <= URGENT_SECONDS ? 'urgent' : ''}`} role="timer" aria-label="決定剩餘時間">
+        <div className={`mc-clock ${secondsLeft <= URGENT_SECONDS ? 'urgent' : ''}`} role="timer" aria-label={t('online.clock.label')}>
           {clockText(secondsLeft)}
         </div>
       )}
       {toast && !takenOver && (
         <div className="mc-toast" role="alert">
-          <strong>時間到，{TIMEOUT_DEFAULT[toast.phase]}</strong>
-          <span>再逾時一次，就會由電腦代你決定</span>
+          <strong>{t('online.toast.title', { action: TIMEOUT_DEFAULT[toast.phase] })}</strong>
+          <span>{t('online.toast.note')}</span>
         </div>
       )}
     </div>

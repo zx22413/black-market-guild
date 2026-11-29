@@ -1,3 +1,4 @@
+import { i18n, t } from '../../i18n';
 import { soundEngine } from '../audio/soundEngine';
 import { CinnabarChop, GameTitle } from '../skin/titleMark';
 
@@ -17,11 +18,11 @@ export function StartGate({ onStart }: StartGateProps) {
     <button type="button" className="start-gate" onClick={start} autoFocus>
       <span className="menu-title-mark">
         <span className="start-gate-title">
-          <GameTitle />
+          <GameTitle lang={i18n.locale() === 'en' ? 'en' : 'zh'} />
         </span>
         <CinnabarChop className="menu-title-chop" />
       </span>
-      <span className="start-gate-prompt">點擊開始遊戲</span>
+      <span className="start-gate-prompt">{t('menu.start.prompt')}</span>
     </button>
   );
 }

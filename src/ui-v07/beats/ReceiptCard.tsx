@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { t } from '../../i18n';
 import type { PlayerId, ShipId } from '../../v07/game';
 import { CASH_REASON_LABELS } from '../labels';
 import type { ReceiptNote } from '../table3d/inspectionShow';
@@ -26,14 +27,14 @@ const money = (n: number): string => `${n >= 0 ? '+' : '−'}${Math.abs(n)} G`;
 
 export function ReceiptCard({ round, lines, shipName, net, notes = [], onClose, autoCloseIn = null }: ReceiptCardProps) {
   return (
-    <div className="beat-backdrop" onClick={onClose} role="dialog" aria-label={`第 ${round} 回合帳單`}>
+    <div className="beat-backdrop" onClick={onClose} role="dialog" aria-label={t('resolve.receipt.aria', { round })}>
       <div className="beat-card receipt">
         <header className="beat-head">
-          <span>第 {round} 回合</span>
-          <strong>你的帳單</strong>
+          <span>{t('resolve.round.n', { round })}</span>
+          <strong>{t('resolve.receipt.title')}</strong>
         </header>
         <ul className="receipt-lines">
-          {lines.length === 0 && <li className="muted">這回合沒有現金異動。</li>}
+          {lines.length === 0 && <li className="muted">{t('resolve.receipt.empty')}</li>}
           {lines.map((l, i) => (
             <Fragment key={`${l.shipId}|${l.reason}`}>
               {/* Each ship's money under its own heading, so a ship that came in from an earlier round can be told apart. */}
@@ -54,14 +55,14 @@ export function ReceiptCard({ round, lines, shipName, net, notes = [], onClose, 
           ))}
         </ul>
         <p className="receipt-net" style={{ animationDelay: `${lines.length * 120 + 200}ms` }}>
-          <span>本回合合計</span>
+          <span>{t('resolve.receipt.total')}</span>
           <b className={net >= 0 ? 'up' : 'down'}>{money(net)}</b>
         </p>
       </div>
       {/* The card has no button: say how to go on, once the total is in. */}
       {onClose && (
         <p className="tap-hint" data-focus="tap" style={{ animationDelay: `${lines.length * 120 + 700}ms` }}>
-          {autoCloseIn === null ? '點任意處繼續' : `點任意處繼續（${autoCloseIn}）`}
+          {autoCloseIn === null ? t('resolve.receipt.tap') : t('resolve.receipt.tapIn', { seconds: autoCloseIn })}
         </p>
       )}
     </div>
