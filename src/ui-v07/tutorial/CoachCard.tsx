@@ -1,4 +1,5 @@
 import { forwardRef, type CSSProperties } from 'react';
+import { t } from '../../i18n';
 import type { CoachView } from '../../v07/tutorial';
 
 // The host's card (docs/tutorial-outline.md §1): beside the table, never over it, so the part being
@@ -28,18 +29,18 @@ export const CoachCard = forwardRef<HTMLElement, CoachCardProps>(function CoachC
     return todo ? (
       <aside ref={ref} style={style} className={`coach coach-todo ${ready ? 'ready' : ''}`} aria-live="polite">
         <span className="coach-todo-mark" aria-hidden="true" />
-        {ready ? '好了，按「提交」。' : todo}
+        {ready ? t('tutui.coach.todoReady') : todo}
       </aside>
     ) : null;
   }
   // Only the very last step offers what to do next; earlier steps read with 「下一步」.
   const ending = view.number === view.total;
   return (
-    <aside ref={ref} style={style} className="coach" aria-live="polite" aria-label="教學說明">
+    <aside ref={ref} style={style} className="coach" aria-live="polite" aria-label={t('tutui.coach.aria')}>
       <header className="coach-head">
         <strong>{step.title}</strong>
         <span className="coach-count">
-          {view.number}／{view.total}
+          {t('tutui.coach.count', { number: view.number, total: view.total })}
         </span>
       </header>
       {step.lines.map((line, i) => (
@@ -56,11 +57,11 @@ export const CoachCard = forwardRef<HTMLElement, CoachCardProps>(function CoachC
         ) : (
           <>
             <button type="button" onClick={onSkip}>
-              離開教學
+              {t('tutui.coach.leave')}
             </button>
             {/* The only thing to press while a step is read: it breathes, and waves when the table is clicked. */}
             <button key={`next-${nudge}`} type="button" className={`primary coach-next-btn ${nudge > 0 ? 'nudged' : ''}`} onClick={onRead}>
-              下一步
+              {t('tutui.coach.next')}
             </button>
           </>
         )}

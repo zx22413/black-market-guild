@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { customsNaming, diplomatGuessing, roleOn } from './allow';
 import { BOT, F, R, SEATS, fee, goods, nameOf, shortRules } from './seats';
 import type { CoachStep, CoachTrigger, FocusTarget, GuideStep, TutorialScript } from './types';
@@ -10,7 +11,7 @@ const vande = nameOf(BOT.vande);
 const tide = nameOf(BOT.tide);
 const { guard, pirate, smuggler, diplomat } = R.roles;
 const anchor = nameOf(BOT.anchor);
-const refund = diplomat.refundPercent === 50 ? '一半' : `${diplomat.refundPercent}%`;
+const refund = diplomat.refundPercent === 50 ? t('scenarios.refund.half') : `${diplomat.refundPercent}%`;
 const lootPct = (final: number): number => pirate.lootPercentByFinal[final] ?? 0;
 
 const DEPLOY: CoachTrigger = { kind: 'decision', round: 1, phase: 'role-deployment' };
@@ -34,25 +35,25 @@ const step = (
 });
 
 /** Said before the first role a lesson asks for. */
-const deployIntro = step(DEPLOY, '部署角色', [F.hand], [
-  '出航決定好後，大家偷偷派一個角色，也可以不派，沒出航也能派，最後一起翻開。',
-  `派角色要付部署費，派過要休息 ${R.roles.cooldown} 回合。`,
+const deployIntro = step(DEPLOY, t('scenarios.deploy.title'), [F.hand], [
+  t('scenarios.deploy.line1'),
+  t('scenarios.deploy.line2', { count: R.roles.cooldown }),
 ]);
 
 /**
  * While the round resolves: what to watch, never the result (the explanation comes at the end).
  * The voyage event card opens the resolution, so it is lit with what moves the show on.
  */
-const watch = (focus: readonly FocusTarget[], line: string, trigger: CoachTrigger = RESOLVING): CoachStep => step(trigger, '看結算', [...focus, F.event], [line]);
+const watch = (focus: readonly FocusTarget[], line: string, trigger: CoachTrigger = RESOLVING): CoachStep => step(trigger, t('scenarios.watch.title'), [...focus, F.event], [line]);
 const voyaged = (owners: readonly string[], round = 1): CoachTrigger => ({ kind: 'voyage', round, owners });
-const done = (next: string): CoachStep => step(END, '情境完成', [F.rank], [next]);
+const done = (next: string): CoachStep => step(END, t('scenarios.done.title'), [F.rank], [next]);
 
 const scenario = (script: Omit<TutorialScript, 'rules' | 'seats'>): TutorialScript => ({ ...script, rules: shortRules(1), seats: SEATS });
 
 export const GUARD: TutorialScript = scenario({
   id: 'guard',
-  title: '護衛',
-  summary: '守住自己的船：骰值 +1。',
+  title: t('scenarios.guard.title'),
+  summary: t('scenarios.guard.summary'),
   seed: 70201,
   rounds: [
     {
@@ -67,31 +68,29 @@ export const GUARD: TutorialScript = scenario({
     },
   ],
   coach: [
-    step(DEPLOY, '你的船已經出航', [F.island('p1')], ['這課你的船已經裝好 1 木材、1 香料出航了。']),
+    step(DEPLOY, t('scenarios.ownShip.title'), [F.island('p1')], [t('scenarios.ownShip.line')]),
     deployIntro,
     step(
       DEPLOY,
-      '護衛',
+      t('scenarios.guard.title'),
       [F.hand, F.island('p1')],
-      [
-        `護衛守自己的船，骰值 +${guard.modifier}。你看不到自己擲幾，但信天翁號只有最終值 1 會沉，加 ${guard.modifier} 就不會沉了。`,
-      ],
-      `派護衛守自己的船（部署費 ${fee('guard')} G）。`,
+      [t('scenarios.guard.explain', { mod: guard.modifier, ship: t('ship.standard') })],
+      t('scenarios.guard.todo', { fee: fee('guard') }),
       [F.role('guard'), F.target('p1')],
     ),
-    watch([], '角色翻開後，看你的船：擲幾、護衛加多少、到沒到。'),
-    step(voyaged(['p1']), '差一點就沉了', [F.beat], [
-      `你擲到 1，本來會沉；護衛加 ${guard.modifier} 變 2，撐住了。`,
-      `碰上「月黑風高」，有護衛的船 ${R.voyageEvents.moonlessNight}，護衛就白派了。`,
+    watch([], t('scenarios.guard.watch')),
+    step(voyaged(['p1']), t('scenarios.guard.closeTitle'), [F.beat], [
+      t('scenarios.guard.close1', { mod: guard.modifier }),
+      t('scenarios.guard.close2', { event: R.voyageEvents.moonlessNight }),
     ]),
-    done('下一課：海盜。'),
+    done(t('scenarios.guard.next')),
   ],
 });
 
 export const PIRATE: TutorialScript = scenario({
   id: 'pirate',
-  title: '海盜',
-  summary: '攔截對手的船，分走一部分貨值。',
+  title: t('scenarios.pirate.title'),
+  summary: t('scenarios.pirate.summary'),
   seed: 70202,
   rounds: [
     {
@@ -106,32 +105,32 @@ export const PIRATE: TutorialScript = scenario({
     },
   ],
   coach: [
-    step(DEPLOY, '你這回合不出航', [F.island(BOT.vande), F.island(BOT.tide)], [`這課你不出航，只派角色。${vande}和${tide}出航了。`]),
+    step(DEPLOY, t('scenarios.notSailing.title'), [F.island(BOT.vande), F.island(BOT.tide)], [t('scenarios.pirate.sailing', { vande, tide })]),
     deployIntro,
     step(
       DEPLOY,
-      '海盜',
+      t('scenarios.pirate.title'),
       [F.hand, F.island(BOT.vande)],
       [
-        `海盜讓一艘船 ${pirate.modifier}。船沉了，海盜分走貨值的 ${lootPct(1)}%。`,
-        `最終值 2 還會到港，海盜分走船東收入的 ${lootPct(2)}%，3 以上就拿不到。攔到通緝者的船，銀行再多給 ${R.wanted.lootBonus} G。`,
+        t('scenarios.pirate.explain1', { mod: pirate.modifier, sink: lootPct(1) }),
+        t('scenarios.pirate.explain2', { dock: lootPct(2), bonus: R.wanted.lootBonus }),
       ],
-      `派海盜鎖定${vande}的船（部署費 ${fee('pirate')} G）。`,
+      t('scenarios.pirate.todo', { vande, fee: fee('pirate') }),
       [F.role('pirate'), F.target(BOT.vande)],
     ),
-    watch([], `看${vande}的船會不會被海盜的 ${pirate.modifier} 拖下水。`),
-    step(voyaged([BOT.vande]), '擊沉', [F.beat], [
-      `${vande}擲到 2，海盜 ${pirate.modifier} 變 1，沉了，貨值的 ${lootPct(1)}% 歸你。`,
-      `碰上「海霧」，被海盜盯上的船反而 +${R.voyageEvents.seaFog}。`,
+    watch([], t('scenarios.pirate.watch', { vande, mod: pirate.modifier })),
+    step(voyaged([BOT.vande]), t('scenarios.pirate.hitTitle'), [F.beat], [
+      t('scenarios.pirate.hit1', { vande, mod: pirate.modifier, sink: lootPct(1) }),
+      t('scenarios.pirate.hit2', { fog: R.voyageEvents.seaFog }),
     ]),
-    done('下一課：海關。'),
+    done(t('scenarios.pirate.next')),
   ],
 });
 
 export const CUSTOMS: TutorialScript = scenario({
   id: 'customs',
-  title: '海關',
-  summary: '指名對手船上的一種貨，抵達時優先拿走。',
+  title: t('scenarios.customs.title'),
+  summary: t('scenarios.customs.summary'),
   seed: 70203,
   rounds: [
     {
@@ -151,29 +150,29 @@ export const CUSTOMS: TutorialScript = scenario({
     },
   ],
   coach: [
-    step(DEPLOY, '你這回合不出航', [F.island(BOT.vande)], [`這課你不出航。${vande}載著貨出航了。`]),
+    step(DEPLOY, t('scenarios.notSailing.title'), [F.island(BOT.vande)], [t('scenarios.customs.sailing', { vande })]),
     deployIntro,
     step(
       DEPLOY,
-      '海關',
+      t('scenarios.customs.title'),
       [F.hand, F.island(BOT.vande)],
       [
-        '海關盯一艘別人的船，指名一種貨。那種貨送到港幾箱，錢就全歸你，船上沒有就白派。',
-        `船上的走私商人也會被抓，罰 ${smuggler.fine} G，私貨的錢歸你。`,
+        t('scenarios.customs.explain1'),
+        t('scenarios.customs.explain2', { fine: smuggler.fine }),
       ],
-      `派海關鎖定${vande}的船，指名軍火（部署費 ${fee('customs')} G）。`,
+      t('scenarios.customs.todo', { vande, arms: t('good.arms'), fee: fee('customs') }),
       [F.role('customs'), F.target(BOT.vande), F.naming('arms')],
     ),
-    watch([], `看${vande}的船：到港後，軍火的錢先歸你。`),
-    step(voyaged([BOT.vande]), '沒收', [F.beat], [`${vande}的船到港，軍火的錢歸你，${vande}只賣到木材。`]),
-    done('下一課：走私商人。'),
+    watch([], t('scenarios.customs.watch', { vande })),
+    step(voyaged([BOT.vande]), t('scenarios.customs.seizeTitle'), [F.beat], [t('scenarios.customs.seize', { vande })]),
+    done(t('scenarios.customs.next')),
   ],
 });
 
 export const SMUGGLER: TutorialScript = scenario({
   id: 'smuggler',
-  title: '走私商人',
-  summary: '搭別人的船夾帶私貨；遇到海關就會被抓。',
+  title: t('scenarios.smuggler.title'),
+  summary: t('scenarios.smuggler.summary'),
   seed: 70204,
   rounds: [
     {
@@ -193,25 +192,25 @@ export const SMUGGLER: TutorialScript = scenario({
     },
   ],
   coach: [
-    step(DEPLOY, '你這回合不出航', [F.island(BOT.vande), F.island(BOT.tide)], [`這課你不出航。${vande}和${tide}出航了。`]),
+    step(DEPLOY, t('scenarios.notSailing.title'), [F.island(BOT.vande), F.island(BOT.tide)], [t('scenarios.smuggler.sailing', { vande, tide })]),
     deployIntro,
     step(
       DEPLOY,
-      '走私商人',
+      t('scenarios.smuggler.title'),
       [F.hand, F.island(BOT.vande), F.island(BOT.tide)],
       [
-        `走私商人搭別人的船夾帶私貨，自己不用出航。船平安到港、船上沒有海關，你就從船東那裡抽 ${smuggler.goodsValue} G。`,
-        `船上有海關就被抓，罰 ${smuggler.fine} G。船沉了又有海盜，私貨會被搶。`,
+        t('scenarios.smuggler.explain1', { value: smuggler.goodsValue }),
+        t('scenarios.smuggler.explain2', { fine: smuggler.fine }),
       ],
-      '選一艘對手的船夾帶私貨。',
+      t('scenarios.smuggler.todo'),
       [F.role('smuggler'), [F.target(BOT.vande), F.target(BOT.tide)]],
     ),
-    watch([], '角色翻開時，看你搭的船上有沒有海關。'),
-    step(voyaged([BOT.vande, BOT.tide]), '揭曉', [F.beat], [
-      `${anchor}的海關上了${tide}的船，搭那艘會被抓，搭${vande}的就成功了。`,
-      `這回合「黑市熱絡」，私貨從 ${smuggler.goodsValue} G 漲成 ${R.voyageEvents.blackMarketRushGoodsValue} G。`,
+    watch([], t('scenarios.smuggler.watch')),
+    step(voyaged([BOT.vande, BOT.tide]), t('scenarios.smuggler.revealTitle'), [F.beat], [
+      t('scenarios.smuggler.reveal1', { anchor, tide, vande }),
+      t('scenarios.smuggler.reveal2', { value: smuggler.goodsValue, rush: R.voyageEvents.blackMarketRushGoodsValue }),
     ]),
-    done('下一課：掩護。'),
+    done(t('scenarios.smuggler.next')),
   ],
 });
 
@@ -224,8 +223,8 @@ const MARKET: CoachTrigger = { kind: 'market', round: 1 };
 
 export const COVER: TutorialScript = scenario({
   id: 'cover',
-  title: '掩護',
-  summary: '走私商人派在自己船上，擋海關沒收和軍火查扣。',
+  title: t('scenarios.cover.title'),
+  summary: t('scenarios.cover.summary'),
   seed: 70206,
   rounds: [
     {
@@ -240,35 +239,33 @@ export const COVER: TutorialScript = scenario({
     },
   ],
   coach: [
-    step(DEPLOY, '軍火太多了', [F.island('p1'), F.market], [
-      '這課你的船裝了 1 木材、1 軍火出航。',
-      `軍火這回合「需」是 ${COVER_DEMAND.arms}，你那箱送到就會被查扣。`,
+    step(DEPLOY, t('scenarios.cover.tooMuchTitle'), [F.island('p1'), F.market], [
+      t('scenarios.cover.tooMuch1'),
+      t('scenarios.cover.tooMuch2', { demand: COVER_DEMAND.arms }),
     ]),
     deployIntro,
     step(
       DEPLOY,
-      '掩護',
+      t('scenarios.cover.title'),
       [F.hand, F.island('p1')],
       [
-        '走私商人派在自己船上叫「掩護」：船上的軍火不會被查扣，海關也沒收不了。',
-        '掩護不抽錢，也不會被罰。',
+        t('scenarios.cover.explain1'),
+        t('scenarios.cover.explain2'),
       ],
-      '派走私商人上自己的船。',
+      t('scenarios.cover.todo'),
       [F.role('smuggler'), F.target('p1')],
     ),
-    watch([], '角色翻開時，看誰盯上你的船。'),
-    step(voyaged(['p1']), '海關落空', [F.beat], [`${anchor}派海關指名你的軍火。你有掩護，他一毛都拿不到。`]),
-    step(MARKET, '查緝也擋下', [F.marketCard], [
-      '軍火超過需求，查緝來了。你有掩護，那箱軍火保住了，等一下賣得到錢。',
-    ]),
-    done('下一課：外交官。'),
+    watch([], t('scenarios.cover.watch')),
+    step(voyaged(['p1']), t('scenarios.cover.missTitle'), [F.beat], [t('scenarios.cover.miss', { anchor })]),
+    step(MARKET, t('scenarios.cover.inspectTitle'), [F.marketCard], [t('scenarios.cover.inspect')]),
+    done(t('scenarios.cover.next')),
   ],
 });
 
 export const DIPLOMAT: TutorialScript = scenario({
   id: 'diplomat',
-  title: '外交官',
-  summary: '猜哪個角色會衝著你的船來；猜中就作廢它並向對手拿錢。',
+  title: t('scenarios.diplomat.title'),
+  summary: t('scenarios.diplomat.summary'),
   seed: 70205,
   rounds: [
     {
@@ -288,22 +285,22 @@ export const DIPLOMAT: TutorialScript = scenario({
     },
   ],
   coach: [
-    step(DEPLOY, '你的船已經出航', [F.island('p1')], ['這課你的船已經裝好 1 木材、1 香料出航了。']),
+    step(DEPLOY, t('scenarios.ownShip.title'), [F.island('p1')], [t('scenarios.ownShip.line')]),
     deployIntro,
     step(
       DEPLOY,
-      '外交官',
+      t('scenarios.diplomat.title'),
       [F.hand, F.island('p1')],
       [
-        '外交官守自己的船，猜哪個角色會被派上來，護衛、海盜、走私商人、海關都能猜。',
-        `猜中，那個角色作廢，被作廢的對手每人付你 ${diplomat.take} G。猜錯，退你${refund}部署費。`,
+        t('scenarios.diplomat.explain1'),
+        t('scenarios.diplomat.explain2', { take: diplomat.take, refund }),
       ],
-      `派外交官守自己的船，猜海盜（部署費 ${fee('diplomat')} G）。`,
+      t('scenarios.diplomat.todo', { pirate: t('role.pirate'), fee: fee('diplomat') }),
       [F.role('diplomat'), F.target('p1'), F.naming('pirate')],
     ),
-    watch([], '角色翻開時，看有沒有人真的派海盜來。'),
-    step(voyaged(['p1']), '猜中了', [F.beat], [`${tide}派海盜盯你的船，被你的外交官作廢了，海盜的 ${pirate.modifier} 沒生效，還付你 ${diplomat.take} G。`]),
-    done('角色教學到這裡結束。'),
+    watch([], t('scenarios.diplomat.watch')),
+    step(voyaged(['p1']), t('scenarios.diplomat.hitTitle'), [F.beat], [t('scenarios.diplomat.hit', { tide, mod: pirate.modifier, take: diplomat.take })]),
+    done(t('scenarios.diplomat.next')),
   ],
 });
 

@@ -1,4 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { t } from '../../i18n';
+import { lessonTitle } from './lessonText';
 import type { TutorialScript } from '../../v07/tutorial';
 import { startTutorialSession } from '../session/tutorialSession';
 import { DieDiagram } from './DieDiagram';
@@ -102,14 +104,14 @@ export function TutorialScreen({ script, next, onReplay, onNext, onExit }: Tutor
   }, [ended, script.id]);
 
   const endActions: CoachEndAction[] = [
-    { label: '再玩一次', onClick: onReplay },
-    { label: '回教學選單', onClick: onExit, ...(next ? {} : { primary: true }) },
-    ...(next ? [{ label: `下一課：${next.title}`, primary: true, onClick: onNext }] : []),
+    { label: t('tutui.end.replay'), onClick: onReplay },
+    { label: t('tutui.end.menu'), onClick: onExit, ...(next ? {} : { primary: true }) },
+    ...(next ? [{ label: t('tutui.end.next', { title: lessonTitle(next.id) }), primary: true, onClick: onNext }] : []),
   ];
 
   return (
     <>
-      <Suspense fallback={<div style={LOADING_STYLE}>整理港口中…</div>}>
+      <Suspense fallback={<div style={LOADING_STYLE}>{t('tutui.screen.loading')}</div>}>
         <Table3DScreen
           session={session}
           onExit={onExit}

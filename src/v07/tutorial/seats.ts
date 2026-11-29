@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { RULES_CURRENT, RULES_V07, type GoodId, type Goods, type PlayerId, type RoleId, type Rules, type ShipTypeId, type V08BuildingId } from '../game';
 import type { FocusTarget, TutorialSeat } from './types';
 
@@ -5,10 +6,10 @@ import type { FocusTarget, TutorialSeat } from './types';
 // bots on islands whose traits do not touch the scripted dice.
 
 export const SEATS: readonly TutorialSeat[] = [
-  { name: '你', island: 'lumber' },
-  { name: '凡德商行', island: 'mine' },
-  { name: '黑潮會', island: 'spice-isles' },
-  { name: '金錨公會', island: 'smuggler-port' },
+  { name: t('scenarios.seat.you'), island: 'lumber' },
+  { name: t('scenarios.seat.vande'), island: 'mine' },
+  { name: t('scenarios.seat.tide'), island: 'spice-isles' },
+  { name: t('scenarios.seat.anchor'), island: 'smuggler-port' },
 ];
 
 export const BOT = { vande: 'p2', tide: 'p3', anchor: 'p4' } as const;

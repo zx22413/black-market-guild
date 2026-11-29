@@ -1,4 +1,5 @@
 import type { Action, Goods, MaterialAction } from '../game';
+import { joinList, t } from '../../i18n';
 import { unitsOf } from './allow';
 import { F, R, SEATS, goods, shortRules } from './seats';
 import type { CoachStep, CoachTrigger, FocusTarget, GuideStep, TutorialScript } from './types';
@@ -25,7 +26,11 @@ const step = (trigger: CoachTrigger, title: string, focus: readonly FocusTarget[
 });
 
 const cost = (c: Goods): string =>
-  [c.wood > 0 ? `${c.wood} 木材` : '', c.iron > 0 ? `${c.iron} 鐵礦` : '', c.spice > 0 ? `${c.spice} 香料` : '', c.arms > 0 ? `${c.arms} 軍火` : ''].filter(Boolean).join('、');
+  joinList(
+    (['wood', 'iron', 'spice', 'arms'] as const)
+      .filter((g) => c[g] > 0)
+      .map((g) => t('lessons.cost.item', { n: c[g], good: t(`good.${g}`) })),
+  );
 const same = (a: MaterialAction | undefined, b: MaterialAction): boolean => JSON.stringify(a ?? null) === JSON.stringify(b);
 const within = (load: Goods, max: Partial<Goods>): boolean => (Object.keys(load) as (keyof Goods)[]).every((g) => load[g] <= (max[g] ?? 0));
 
@@ -50,8 +55,8 @@ const saved = (v.tables.standard.lose[2] ?? 0) - v.repairyard.save;
 
 export const GROWTH: TutorialScript = {
   id: 'growth',
-  title: '成長：建築與船技能',
-  summary: '2 回合：用材料蓋修船廠、開啟孤注號的加注。',
+  title: t('lessons.growth.title'),
+  summary: t('lessons.growth.summary'),
   seed: 70801,
   rules: shortRules(ROUNDS),
   seats: SEATS,
@@ -87,40 +92,40 @@ export const GROWTH: TutorialScript = {
   ],
   coach: [
     // ── Round 1: build ──
-    step(invest(1), '材料不只能賣', [F.stock], [
-      '木材和鐵礦不一定要賣。每回合可以拿來開一種船的技能，或蓋一棟建築。',
-      `開技能要 ${cost(v.costs.open)}，蓋建築要 ${cost(v.costs.build.repairyard)}。建築一局只能蓋 ${v.maxBuildings} 棟。`,
+    step(invest(1), t('lessons.growth.materials.title'), [F.stock], [
+      t('lessons.growth.materials.l1'),
+      t('lessons.growth.materials.l2', { open: cost(v.costs.open), build: cost(v.costs.build.repairyard), count: v.maxBuildings }),
     ]),
     step(
       invest(1),
-      '蓋修船廠',
+      t('lessons.growth.build.title'),
       [F.materials],
       [
-        `修船廠讓你的船最終值 ${v.repairyard.fromFinal}～${v.repairyard.toFinal} 時少掉 ${v.repairyard.save} 箱，蓋好這回合就有效。`,
+        t('lessons.growth.build.l1', { from: v.repairyard.fromFinal, to: v.repairyard.toFinal, count: v.repairyard.save }),
       ],
-      '選信天翁號，按「裝貨」，裝 1 香料、1 軍火；再打開「蓋建築」選修船廠，然後提交。',
+      t('lessons.growth.build.todo'),
       [F.ship('standard'), F.shipNext, F.crate('spice'), F.crate('arms'), F.materials, F.material('repairyard')],
     ),
-    step(voyage(1), '少掉 1 箱', [F.beat], [
-      `你擲到 2，本來掉 ${v.tables.standard.lose[2] ?? 0} 箱，修船廠讓你只掉 ${saved} 箱。先掉最便宜的香料，軍火送到了。`,
+    step(voyage(1), t('lessons.growth.lost.title'), [F.beat], [
+      t('lessons.growth.lost.l1', { lost: v.tables.standard.lose[2] ?? 0, count: saved }),
     ]),
 
     // ── Round 2: a ship skill ──
     step(
       invest(2),
-      '船技能',
+      t('lessons.growth.skill.title'),
       [F.ship('gambler')],
       [
-        '每種船有一個技能，開啟後，派那種船出航才用得到。',
-        `孤注號能加注，最終值要 ${v.raise.minFinal} 才到港，到了賣 ×${v.raise.multiplier / 100}。你加注，大家都看得到。`,
+        t('lessons.growth.skill.l1'),
+        t('lessons.growth.skill.l2', { min: v.raise.minFinal, mult: v.raise.multiplier / 100 }),
       ],
-      `選孤注號，在說明卡按「開啟」技能（${cost(v.costs.open)}），裝 1 木材、1 香料、1 軍火，再按船上的「加注」，然後提交。`,
+      t('lessons.growth.skill.todo', { cost: cost(v.costs.open) }),
       [F.ship('gambler'), F.skill('gambler'), F.shipNext, F.crate('wood'), F.crate('spice'), F.crate('arms'), F.raise],
     ),
-    step(voyage(2), '賭贏了', [F.beat], [`你擲到 6，加注的孤注號全部送到，賣 ×${v.raise.multiplier / 100}。擲 ${v.raise.minFinal - 1} 以下就沉了。`]),
-    step({ kind: 'end' }, '成長到這裡', [F.rank], [
-      '開了什麼技能、蓋了什麼建築，大家都看得到，可以看看對手怎麼押。',
-      '下一課「暗潮」會講建築的另一個用處。',
+    step(voyage(2), t('lessons.growth.won.title'), [F.beat], [t('lessons.growth.won.l1', { mult: v.raise.multiplier / 100, below: v.raise.minFinal - 1 })]),
+    step({ kind: 'end' }, t('lessons.growth.end.title'), [F.rank], [
+      t('lessons.growth.end.l1'),
+      t('lessons.growth.end.l2'),
     ]),
   ],
 };

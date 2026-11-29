@@ -1,3 +1,4 @@
+import { t } from '../../../i18n';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import { Vector3, type Group } from 'three';
@@ -22,10 +23,10 @@ import { CRANE, OVERVIEW, OVERVIEW_TALL, endShot, shotAt, smooth, type Shot } fr
 // with the table kept right of center for the end card.
 
 const SEATS: readonly BeatSeat[] = [
-  { id: 'p1' as PlayerId, name: '你', color: PLAYER_COLORS[0], buildings: [], island: 'lumber', isViewer: true },
-  { id: 'p2' as PlayerId, name: '凡德商行', color: PLAYER_COLORS[1], buildings: [], island: 'mine', isViewer: false },
-  { id: 'p3' as PlayerId, name: '黑潮會', color: PLAYER_COLORS[2], buildings: [], island: 'spice-isles', isViewer: false },
-  { id: 'p4' as PlayerId, name: '金錨公會', color: PLAYER_COLORS[3], buildings: [], island: 'smuggler-port', isViewer: false },
+  { id: 'p1' as PlayerId, name: t('scenarios.seat.you'), color: PLAYER_COLORS[0], buildings: [], island: 'lumber', isViewer: true },
+  { id: 'p2' as PlayerId, name: t('scenarios.seat.vande'), color: PLAYER_COLORS[1], buildings: [], island: 'mine', isViewer: false },
+  { id: 'p3' as PlayerId, name: t('scenarios.seat.tide'), color: PLAYER_COLORS[2], buildings: [], island: 'spice-isles', isViewer: false },
+  { id: 'p4' as PlayerId, name: t('scenarios.seat.anchor'), color: PLAYER_COLORS[3], buildings: [], island: 'smuggler-port', isViewer: false },
 ];
 
 /** Seconds a ship takes from its dock to the market's berth: slow, so it is still near home when the crane ends. */

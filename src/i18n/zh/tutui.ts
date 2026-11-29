@@ -1,4 +1,34 @@
 // Chinese messages for the tutorial screens: menu, coach card, die diagram, focus mask (src/ui-v07/tutorial).
 // Keys start with `tutui.`; add the English in ../en/tutui.ts (the catalog test fails while one is missing).
 
-export const tutuiZh = {} as const;
+export const tutuiZh = {
+  'tutui.menu.title': '新手教學',
+  'tutui.menu.note': '先玩基礎課，其他課挑想學的玩。每一課都能重玩。',
+  'tutui.menu.group.basics': '基礎',
+  'tutui.menu.group.growth': '成長與暗潮',
+  'tutui.menu.group.roles': '角色',
+  'tutui.menu.group.opening': '開局',
+  'tutui.menu.done': '已完成',
+  'tutui.menu.notDone': '未完成',
+  'tutui.menu.back': '返回',
+  'tutui.menu.prev': '上一頁',
+  'tutui.menu.nextPage': '下一頁',
+  'tutui.menu.page': '{page} / {total}',
+  'tutui.coach.todoReady': '好了，按「提交」。',
+  'tutui.coach.aria': '教學說明',
+  'tutui.coach.count': '{number}／{total}',
+  'tutui.coach.leave': '離開教學',
+  'tutui.coach.next': '下一步',
+  'tutui.end.replay': '再玩一次',
+  'tutui.end.menu': '回教學選單',
+  'tutui.end.next': '下一課：{title}',
+  'tutui.screen.loading': '整理港口中…',
+  'tutui.die.aria': '最終值 {successMin} 到 {dieMax} 抵達，1 到 {sinkMax} 沉沒',
+  'tutui.die.start': '起始骰',
+  'tutui.die.event': '事件',
+  'tutui.die.role': '角色',
+  'tutui.die.equals': '＝',
+  'tutui.die.final': '最終值',
+  'tutui.die.sink': '沉沒',
+  'tutui.die.arrive': '抵達',
+} as const;

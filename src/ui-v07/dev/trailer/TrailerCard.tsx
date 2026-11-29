@@ -14,7 +14,10 @@ export const END_LINES = { hook: '誰在護航？誰在打劫？', facts: '單�
 /** The V0.8 trailer's end card: a V0.8 match has no fixed length, so it names no minutes. */
 export const END_LINES_V08 = { hook: '兩種暗潮，只會來一種', facts: '有新手教學・免註冊・瀏覽器免費玩', scan: '掃描立即玩' } as const;
 
-type EndLines = typeof END_LINES | typeof END_LINES_V08;
+/** &lang=en: the same end card in English; its two facts are joined by a middle dot. */
+export const END_LINES_V08_EN = { hook: 'Two tides are possible. Only one comes.', facts: 'Tutorial included · No sign-up · Free in your browser', scan: 'Scan to play' } as const;
+
+type EndLines = { readonly hook: string; readonly facts: string; readonly scan: string };
 
 /** "a[b]c" → text with the bracketed part in gold. */
 function gold(text: string) {
@@ -38,35 +41,45 @@ function Caption({ text, top }: { readonly text: string; readonly top: boolean }
   );
 }
 
-function Genre() {
+function Genre({ en }: { readonly en: boolean }) {
   useReady();
   return (
     <div className="trailer-card genre">
       <p className="genre-kind">
-        <span>4 人的</span>
+        <span>{en ? 'A 4-player game of' : '4 人的'}</span>
         <span>
-          <em>航運貿易</em> × <em>心理博弈</em>
+          {en ? (
+            <>
+              <em>sea trade</em> × <em>bluffing</em>
+            </>
+          ) : (
+            <>
+              <em>航運貿易</em> × <em>心理博弈</em>
+            </>
+          )}
         </span>
       </p>
     </div>
   );
 }
 
-function End({ lines: END_LINES }: { readonly lines: EndLines }) {
+function End({ lines: END_LINES, en }: { readonly lines: EndLines; readonly en: boolean }) {
   useReady();
+  const sep = en ? ' · ' : '・';
+  const cut = END_LINES.facts.indexOf(sep);
   return (
     <div className="trailer-card end">
       <div className="end-copy">
         <div className="end-title">
-          <GameTitle />
-          <CinnabarChop className="end-chop" />
+          {en ? <GameTitle lang="en" showZh={false} /> : <GameTitle />}
+          <CinnabarChop className="end-chop" lang={en ? 'en' : 'zh'} />
         </div>
         <p className="end-hook">{END_LINES.hook}</p>
         <p className="end-facts">
           {/* One line on a wide screen; on a portrait one it breaks after the first fact. */}
-          <span>{END_LINES.facts.slice(0, END_LINES.facts.indexOf('・'))}</span>
-          <span className="end-sep">・</span>
-          <span>{END_LINES.facts.slice(END_LINES.facts.indexOf('・') + 1)}</span>
+          <span>{END_LINES.facts.slice(0, cut)}</span>
+          <span className="end-sep">{sep.trim()}</span>
+          <span>{END_LINES.facts.slice(cut + sep.length)}</span>
         </p>
         <figure className="end-qr">
           <img src={qrUrl} alt="" />
@@ -80,7 +93,8 @@ function End({ lines: END_LINES }: { readonly lines: EndLines }) {
 export function TrailerCard() {
   const q = new URLSearchParams(location.search);
   const card = q.get('card');
-  if (card === 'end') return <End lines={q.get('lines') === 'v08' ? END_LINES_V08 : END_LINES} />;
-  if (card === 'genre') return <Genre />;
+  const en = q.get('lang') === 'en';
+  if (card === 'end') return <End lines={q.get('lines') === 'v08' ? (en ? END_LINES_V08_EN : END_LINES_V08) : END_LINES} en={en} />;
+  if (card === 'genre') return <Genre en={en} />;
   return <Caption text={q.get('text') ?? ''} top={q.get('place') === 'top'} />;
 }

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import { F, R, SEATS, goods, shortRules } from './seats';
 import type { TutorialScript } from './types';
 
@@ -10,8 +11,8 @@ const { offered } = R.islands;
 
 export const ISLANDS: TutorialScript = {
   id: 'islands',
-  title: '開局選島',
-  summary: '拿到 2 座島、秘密選 1 座，所有人同時公開。',
+  title: t('lessons.islands.title'),
+  summary: t('lessons.islands.summary'),
   seed: 70301,
   rules: shortRules(1),
   seats: [{ ...SEATS[0]!, offer: 'lighthouse' }, ...SEATS.slice(1)],
@@ -28,29 +29,35 @@ export const ISLANDS: TutorialScript = {
   coach: [
     {
       trigger: { kind: 'decision', round: 0, phase: 'island-choice' },
-      title: `抽 ${offered} 選 1`,
+      title: t('lessons.islands.draft.title', { offered }),
       focus: [F.draft],
       lines: [
-        `開局每人拿到 ${offered} 座島，只有自己看得到。偷偷選 1 座，大家選好後一起翻開。`,
-        '選好的島整局都有效。',
+        t('lessons.islands.draft.l1', { offered }),
+        t('lessons.islands.draft.l2'),
       ],
     },
     {
       trigger: { kind: 'decision', round: 0, phase: 'island-choice' },
-      title: '每座島都有取捨',
+      title: t('lessons.islands.trade.title'),
       focus: [F.draft],
       lines: [
-        '每座島有好處也有代價，點卡片看說明。',
-        `像船塢島，船多裝 ${yard.capacityDelta} 箱，出航卻要多付 ${yard.shipCostDelta} G。燈塔島的船骰 ${R.v08.islands.ownShipMinRaw} 以上會 +${lighthouse.ownShipModifier}，但最多只補到 ${lighthouse.ownShipFinalCap}。`,
+        t('lessons.islands.trade.l1'),
+        t('lessons.islands.trade.l2', {
+          count: yard.capacityDelta,
+          tax: yard.shipCostDelta,
+          min: R.v08.islands.ownShipMinRaw,
+          mod: lighthouse.ownShipModifier,
+          cap: lighthouse.ownShipFinalCap,
+        }),
       ],
-      todo: '選一座島，然後確認。',
+      todo: t('lessons.islands.trade.todo'),
     },
     {
       trigger: { kind: 'decision', round: 1, phase: 'invest' },
-      title: '同時公開',
+      title: t('lessons.islands.reveal.title'),
       focus: [F.reveal, F.rules],
       lines: [
-        '大家的島一起翻開了。之後想查哪座島、角色或建築，按上方的書本鈕。',
+        t('lessons.islands.reveal.l1'),
       ],
     },
   ],
