@@ -1,6 +1,6 @@
 # 暗潮商戰｜推廣素材包（2026-10-29 草稿）
 
-**狀態：** 推廣用的草稿，**不是規則來源**。文案裡提到的玩法都是 `game-design.md`（V0.7.1）已定案的內容；改規則時要回頭檢查這裡的說法。**2026-11-08 已把介紹文案改成 V0.7.1（五艘船、海關與外交官）；線上版部署前不要發新貼文，已發過文的平台請用 [`update-v071.md`](update-v071.md) 的改版公告。**方向見 [`../online/public-launch-plan.md`](../online/public-launch-plan.md) 第 9 節。
+**狀態：** 推廣用的草稿，**不是規則來源**。文案裡提到的玩法都是 `game-design.md`（V0.8）的內容；改規則時要回頭檢查這裡的說法。**2026-11-29 已把介紹文案改成 V0.8（件數制、材料行動、暗潮）；V0.8 還沒部署，部署前不要發新貼文，已發過文的平台請用 [`update-v08.md`](update-v08.md) 的改版公告。**V0.7.1 時期的公告與記錄留在第 9、10 節。方向見 [`../online/public-launch-plan.md`](../online/public-launch-plan.md) 第 9 節。
 
 網址：<https://contrabay.lbdog.uk/>
 
@@ -8,7 +8,7 @@
 
 **一句話：** 誰在護航？誰在打劫？你能平安到港嗎？各懷鬼胎，讓骰子決定命運。
 
-**三十秒說明：** 4 名商會島主，6 回合比誰最有錢。島上生產木材、鐵礦、香料、軍火，你每回合選一艘船（五種船各有船費、收益曲線與特殊能力）、裝貨運去巴扎港的黑市賣。航海事件回合一開始就公開，但每艘船的航行骰是秘密的，所有人同時、秘密地派出角色：護衛押船平安、海盜押船沉、走私商人在別人船上夾帶私貨、海關指名查貨、外交官猜別人的角色。大家搶同一種貨，價格就崩。
+**三十秒說明：** 4 名商會島主，6～10 回合比誰最有錢。島上生產木材、鐵礦、香料、軍火，你每回合選一艘船（五種船各有船費、掉貨表與特殊能力）、裝貨運去巴扎港的黑市賣；骰子決定船沉了、掉幾箱貨還是全部到港。材料可以賣，也可以拿來開船的技能、蓋建築。對局中途翻出「暗潮將至」，倉庫少一半，之後每回合多一種危險。航海事件回合一開始就公開，但每艘船的航行骰是秘密的，所有人同時、秘密地派出角色：護衛押船平安、海盜押船沉、走私商人在別人船上夾帶私貨、海關指名查貨、外交官猜別人的角色。大家搶同一種貨，價格就崩。
 
 **三個賣點：**
 
@@ -16,9 +16,9 @@
 2. **別人的選擇決定你的收入。** 你的船沉不沉、貨賣多少，看的是其他人押了什麼、運了什麼。
 3. **打開就能玩。** 瀏覽器、手機都能玩，免費、免註冊；單人對電腦一局約 10 分鐘，也能開房間找朋友，空位由電腦補上。
 
-**可以引用的數字：** 4 人、6 回合、5 種角色、8 座各有特色的島、4 種貨品、5 種船；單人一局約 10 分鐘（正式環境統計）；線上每個決定預設限時 2 分鐘，斷線或掛機由電腦託管。
+**可以引用的數字：** 4 人、6～10 回合（平均約 8 回合）、5 種角色、8 座各有特色的島、4 種貨品、5 種船、5 種船技能、3 種建築、4 種暗潮；單人一局的時間要等 V0.8 部署後用 `/stats` 重新量（V0.7.1 的 6 回合約 10 分鐘，V0.8 會更長，量到之前文案只寫回合數）；線上每個決定預設限時 2 分鐘，斷線或掛機由電腦託管。
 
-**避免的說法：** 「平衡完美」「上市」「正式版」（現在是 V0.7.1 試玩版）；不要承諾還沒做的功能（帳號、排行榜、手機 App）。
+**避免的說法：** 「平衡完美」「上市」「正式版」（現在是 V0.8 試玩版）；不要承諾還沒做的功能（帳號、排行榜、手機 App）。
 
 ## 2. 連結要帶來源標記
 
@@ -53,31 +53,35 @@
 
 > 誰在護航？誰在打劫？你能平安到港嗎？
 >
-> 《暗潮商戰》是 4 人的航海商戰。每人經營一座島，島上生產木材、鐵礦、香料和軍火。每回合你要決定：選哪一艘船（穩穩賺、賭一把，還是不會沉但慢一回合）、裝什麼貨運去巴扎港的黑市賣錢？
+> 《暗潮商戰》是 4 人的航海商戰。每人經營一座島，島上生產木材、鐵礦、香料和軍火。每回合你要決定：選哪一艘船（穩穩賺、賭一把，還是不會沉但慢一回合）、裝什麼貨運去巴扎港的黑市賣錢？骰子一擲，船沉了、掉了幾箱貨，還是全部到港，一眼就看得出來。
 >
-> 船的航行骰是秘密的。所有人同時、秘密地派出角色——護衛守自己的船、海盜攔別人的船、走私商人在別人船上夾帶私貨、海關指名查貨、外交官猜誰要針對你——然後一起揭曉。大家搶同一種貨，價格就崩。6 回合後，總財富最高的商會獲勝。
+> 材料除了賣錢，也能拿來開船的技能、蓋一棟建築。對局中途會翻出「暗潮將至」：倉庫裡的貨少一半，之後每回合多一種危險，開局就公開的兩種候選暗潮，你押對了嗎？
 >
-> - 單人對電腦，一局約 10 分鐘
+> 船的航行骰是秘密的。所有人同時、秘密地派出角色——護衛守自己的船、海盜攔別人的船、走私商人在別人船上夾帶私貨、海關指名查貨、外交官猜誰要針對你——然後一起揭曉。大家搶同一種貨，價格就崩。6～10 回合後，最有錢的商會獲勝。
+>
+> - 單人對電腦
 > - 開房間傳連結給朋友，空位由電腦補上
 > - 瀏覽器、手機都能玩，免費、免註冊
 > - 有新手教學，一課一課帶你玩
 >
-> 這是一個人開發中的試玩版（V0.7.1），結算畫面可以一鍵回饋，很想知道你卡在哪裡、哪裡好玩。
+> 這是一個人開發中的試玩版（V0.8），結算畫面可以一鍵回饋，很想知道你卡在哪裡、哪裡好玩。
 
 **介紹（英文）：**
 
 > Who's escorting? Who's raiding? Will your ship make it to port?
 >
-> Contrabay is a trading-and-bluffing game for 4 players. Each of you runs an island that produces wood, iron, spice and arms. Every round you pick one of five ships — a safe cog, a 250%-or-nothing gambler, a whale that can't sink — load her, and sail for the black market.
+> Contrabay is a trading-and-bluffing game for 4 players. Each of you runs an island that produces wood, iron, spice and arms. Every round you pick one of five ships — a safe cog, an all-or-nothing gambler, a whale that can't sink — load her, and sail for the black market. One roll tells you whether she sank, lost a few crates or made port with everything.
 >
-> Every ship's sailing die is secret. Everyone secretly sends out one role at the same time — a guard protecting your own ship, a pirate raiding someone else's, a smuggler hiding cargo on a rival's ship, customs naming a good to seize, a diplomat guessing who will target them — then all are revealed at once. Ship what everyone else ships and the price crashes. After 6 rounds, the richest guild wins.
+> Materials can be sold, or spent on a ship's skill or a building. Halfway through, the "Undertow Rising" card turns up: every warehouse loses half its goods and one danger hits every round from then on. Two possible undertows are shown from the start. Did you prepare for the right one?
 >
-> - Solo vs. bots, about 10 minutes a match
+> Every ship's sailing die is secret. Everyone secretly sends out one role at the same time — a guard protecting your own ship, a pirate raiding someone else's, a smuggler hiding cargo on a rival's ship, customs naming a good to seize, a diplomat guessing who will target them — then all are revealed at once. Ship what everyone else ships and the price crashes. After 6 to 10 rounds, the richest guild wins.
+>
+> - Solo vs. bots
 > - Open a room and send friends the link; bots fill empty seats
 > - Plays in the browser, on phones too — free, no sign-up
 > - Interface in Traditional Chinese for now (an English version is not ready yet)
 >
-> A one-person work in progress (V0.7.1). I'd love to hear where you got stuck.
+> A one-person work in progress (V0.8). I'd love to hear where you got stuck.
 
 > 介面目前只有中文，英文說明一定要寫清楚，避免英文玩家點進來才發現看不懂。
 
@@ -94,8 +98,9 @@
 ```
 大家好，我自己做了一款線上桌遊，想請版上的大家幫忙試玩、給意見。
 
-《暗潮商戰》是 4 人的航海商戰，6 回合比誰最有錢。
-每人經營一座島，決定選哪艘船、裝什麼貨運去黑市賣（五種船各有風險曲線）。
+《暗潮商戰》是 4 人的航海商戰，6～10 回合比誰最有錢。
+每人經營一座島，決定選哪艘船、裝什麼貨運去黑市賣（五種船各有掉貨表）。
+材料可以賣，也可以拿來開船的技能、蓋建築；對局中途暗潮來襲，倉庫少一半。
 
 最核心的機制是「同時秘密下注」：
 船的航行骰是秘密的，所有人同時派出角色——
@@ -103,7 +108,7 @@
 海關指名查貨、外交官猜誰要針對你——然後一起揭曉。
 大家搶同一種貨，價格就崩。
 
-‧ 單人對電腦一局約 10 分鐘
+‧ 可以單人對電腦
 ‧ 可以開房間找朋友，空位由電腦補上
 ‧ 瀏覽器、手機都能玩，免費、免註冊
 
@@ -132,7 +137,7 @@
 4 人的商戰，每回合所有人同時秘密派出角色，
 護衛、海盜、走私商人、海關、外交官，揭曉那一刻才知道誰在搞你。
 
-單人對電腦 10 分鐘一局，也能開房間揪朋友。
+可以單人對電腦，也能開房間揪朋友。
 瀏覽器、手機都能玩，免費免註冊👇
 https://contrabay.lbdog.uk/?src=dcard
 
@@ -148,7 +153,7 @@ https://contrabay.lbdog.uk/?src=dcard
 你能平安到港嗎？
 
 一個人做的線上航海商戰，所有人同時秘密下注，揭曉那一刻才知道誰在搞你。
-瀏覽器免費玩，一局 10 分鐘 ⚓
+瀏覽器免費玩 ⚓
 https://contrabay.lbdog.uk/?src=threads
 ```
 
@@ -187,10 +192,12 @@ https://contrabay.lbdog.uk/?src=threads
 
 ```
 做了一款線上航海商戰：誰在護航？誰在打劫？所有人同時秘密下注，揭曉才知道誰在搞你。
-單人 10 分鐘一局，也能開房揪朋友，瀏覽器免費玩 → https://contrabay.lbdog.uk/?src=discord
+單人對電腦，也能開房揪朋友，瀏覽器免費玩 → https://contrabay.lbdog.uk/?src=discord
 ```
 
 ## 5. 宣傳片、封面與截圖
+
+> **V0.8（2026-11-29）：** 下表與分鏡都是 V0.7.1 的畫面（百分比收益、固定 6 回合）。V0.8 的截圖與封面在 `promo-out/v08/`（`scripts/promo/v08-shots.ts`，清單見 [`update-v08.md`](update-v08.md)）；新宣傳片的分鏡稿在 [`trailer-v08-plan.md`](trailer-v08-plan.md)，確認後才拍。V0.8 部署後，下表的檔案都不要再用。
 
 全部由腳本從實機畫面產生，檔案放在 `promo-out/`（不進版本控制，可隨時重做）。宣傳片是 `TRAILER` 劇本局（`src/v07/tutorial/trailer.ts`），骰值、事件與角色固定，畫面上每個結果都是引擎真的算出來的；分鏡、字幕與配樂在 `scripts/trailer/plan.ts`。
 
@@ -300,3 +307,7 @@ V0.7.1 上線後，兩篇舊文章都改成 V0.7.1 的說法，改版內容放�
 - **`devlog_open`（開發日誌）：** 部署後尚無人打開。
 
 **下次要看：** 部署後一週，看 `bahamut-indie`、`bahamut-bg`、`fb-*` 的人數，以及離開位置裡投資階段的比例有沒有變；選船與裝貨的離開已能分開看（`/stats` 的「中途離開時的階段」）；改版前的 `invest` 是舊紀錄，不要和新的混著比。
+
+## 11. V0.8 改版（2026-11-29 準備中）
+
+介紹貼文（本文件第 1、3、4 節、[`fb-posts.md`](fb-posts.md)、[`youtube.md`](youtube.md)）已改寫成 V0.8 的說法（件數制、材料行動、暗潮、6～10 回合）。已發過文的平台改發改版公告，草稿在 [`update-v08.md`](update-v08.md)。**V0.8 部署前都不要發**；部署前依凍結的數字再對一次文案。單人一局的時間部署後用 `/stats` 重新量，量到之前文案不寫分鐘數。
