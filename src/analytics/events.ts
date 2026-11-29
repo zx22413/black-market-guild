@@ -46,6 +46,10 @@ export const EVENTS = {
   table_ready: { mode, ms: int(0, 600_000) },
 } as const satisfies Readonly<Record<string, Readonly<Record<string, Field>>>>;
 
+/** The page languages a batch can be sent in (the game's own, src/i18n). Anything else is not stored. */
+export const ANALYTICS_LANGS = ['zh-Hant', 'en'] as const;
+export type AnalyticsLang = (typeof ANALYTICS_LANGS)[number];
+
 export type EventName = keyof typeof EVENTS;
 export type EventValue = string | number | boolean | Readonly<Record<string, number>>;
 export type EventData = Readonly<Record<string, EventValue>>;
@@ -97,13 +101,16 @@ export function checkData(name: EventName, data: unknown): EventData {
 }
 
 /**
- * A request body as the server writes it: the client id and the events with a known name,
+ * A request body as the server writes it: the client id, the page language (when it is one of ours) and the events with a known name,
  * their fields checked, and their time kept only when within a day of `now`. Null when the body
  * is not a batch at all.
  */
-export function checkBatch(body: unknown, now: number): { readonly client: string; readonly events: readonly AnalyticsEvent[] } | null {
+export function checkBatch(
+  body: unknown,
+  now: number,
+): { readonly client: string; readonly lang: AnalyticsLang | null; readonly events: readonly AnalyticsEvent[] } | null {
   if (typeof body !== 'object' || body === null) return null;
-  const { client, events } = body as Record<string, unknown>;
+  const { client, events, lang } = body as Record<string, unknown>;
   if (typeof client !== 'string' || !CLIENT_ID.test(client) || !Array.isArray(events)) return null;
   const checked = events.slice(0, MAX_BATCH).flatMap((event: unknown): AnalyticsEvent[] => {
     if (typeof event !== 'object' || event === null) return [];
@@ -112,7 +119,7 @@ export function checkBatch(body: unknown, now: number): { readonly client: strin
     const time = typeof at === 'number' && Math.abs(at - now) <= DAY_MS ? Math.round(at) : now;
     return [{ name, at: time, data: checkData(name, data) }];
   });
-  return { client, events: checked };
+  return { client, lang: ANALYTICS_LANGS.find((l) => l === lang) ?? null, events: checked };
 }
 
 /** The day in Taiwan time (UTC+8), for daily charts. */

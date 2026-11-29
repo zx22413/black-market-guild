@@ -15,7 +15,7 @@ export const END_LINES = { hook: '誰在護航？誰在打劫？', facts: '單�
 export const END_LINES_V08 = { hook: '兩種暗潮，只會來一種', facts: '有新手教學・免註冊・瀏覽器免費玩', scan: '掃描立即玩' } as const;
 
 /** &lang=en: the same end card in English; its two facts are joined by a middle dot. */
-export const END_LINES_V08_EN = { hook: 'Two tides are possible. Only one comes.', facts: 'Tutorial included · No sign-up · Free in your browser', scan: 'Scan to play' } as const;
+export const END_LINES_V08_EN = { hook: 'Two tides. Only one comes.', facts: 'Tutorial included · No sign-up · Free in your browser', scan: 'Scan to play' } as const;
 
 type EndLines = { readonly hook: string; readonly facts: string; readonly scan: string };
 
@@ -32,10 +32,10 @@ function useReady() {
   }, []);
 }
 
-function Caption({ text, top }: { readonly text: string; readonly top: boolean }) {
+function Caption({ text, top, en }: { readonly text: string; readonly top: boolean; readonly en: boolean }) {
   useReady();
   return (
-    <div className={`trailer-card caption ${top ? 'top' : ''}`}>
+    <div className={`trailer-card caption ${top ? 'top' : ''} ${en ? 'en' : ''}`}>
       <p>{gold(text)}</p>
     </div>
   );
@@ -45,7 +45,7 @@ function Genre({ en }: { readonly en: boolean }) {
   useReady();
   return (
     <div className="trailer-card genre">
-      <p className="genre-kind">
+      <p className={`genre-kind${en ? ' en' : ''}`}>
         <span>{en ? 'A 4-player game of' : '4 人的'}</span>
         <span>
           {en ? (
@@ -96,5 +96,5 @@ export function TrailerCard() {
   const en = q.get('lang') === 'en';
   if (card === 'end') return <End lines={q.get('lines') === 'v08' ? (en ? END_LINES_V08_EN : END_LINES_V08) : END_LINES} en={en} />;
   if (card === 'genre') return <Genre en={en} />;
-  return <Caption text={q.get('text') ?? ''} top={q.get('place') === 'top'} />;
+  return <Caption text={q.get('text') ?? ''} top={q.get('place') === 'top'} en={en} />;
 }

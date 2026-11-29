@@ -31,11 +31,11 @@ export async function recordEvents(
   if (batch.events.length === 0) return new Response(null, { status: 204 });
   const country = (request as Request & { cf?: { country?: string } }).cf?.country ?? null;
   const insert = env.ANALYTICS.prepare(
-    'INSERT INTO events (at, received, day, client, name, data, country) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO events (at, received, day, client, name, data, country, lang) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
   );
   try {
     await env.ANALYTICS.batch(
-      batch.events.map((e) => insert.bind(e.at, now, taipeiDay(e.at), batch.client, e.name, JSON.stringify(e.data), country)),
+      batch.events.map((e) => insert.bind(e.at, now, taipeiDay(e.at), batch.client, e.name, JSON.stringify(e.data), country, batch.lang)),
     );
   } catch (error) {
     console.error('analytics write failed', error);

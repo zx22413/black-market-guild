@@ -23,7 +23,7 @@ export const menuZh = {
   'menu.welcome.skip': '我會玩了',
 
   'menu.privacy.link': '匿名統計',
-  'menu.privacy.text': '為了改進遊戲，我們會記錄匿名的遊玩統計：玩到第幾回合、有沒有玩完、載入多久、在哪裡出錯。不記商會名稱，也不記 IP 位址。',
+  'menu.privacy.text': '為了改進遊戲，我們會記錄匿名的遊玩統計：玩到第幾回合、有沒有玩完、載入多久、在哪裡出錯、頁面用哪種語言。不記商會名稱，也不記 IP 位址。',
   'menu.privacy.browserOff': '你的瀏覽器已要求網站不要追蹤，所以不會記錄。',
   'menu.privacy.optOut': '不要記錄',
   'menu.privacy.close': '關閉',

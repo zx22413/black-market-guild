@@ -57,4 +57,14 @@ describe('analytics events', () => {
     // 20:00 UTC is already the next day in Taiwan.
     expect(taipeiDay(NOW)).toBe('2026-10-29');
   });
+
+  it('keeps the language a batch was sent in, and nothing else in its place', () => {
+    const event = { name: 'visit', at: NOW, data: {} };
+    expect(checkBatch({ client: 'abcdef12-3456', lang: 'en', events: [event] }, NOW)?.lang).toBe('en');
+    expect(checkBatch({ client: 'abcdef12-3456', lang: 'zh-Hant', events: [event] }, NOW)?.lang).toBe('zh-Hant');
+    // An older build sends none, and anything that is not one of the two languages is dropped, not stored.
+    expect(checkBatch({ client: 'abcdef12-3456', events: [event] }, NOW)?.lang).toBeNull();
+    expect(checkBatch({ client: 'abcdef12-3456', lang: 'fr', events: [event] }, NOW)?.lang).toBeNull();
+    expect(checkBatch({ client: 'abcdef12-3456', lang: { x: 1 }, events: [event] }, NOW)?.lang).toBeNull();
+  });
 });

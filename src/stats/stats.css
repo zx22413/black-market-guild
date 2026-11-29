@@ -179,3 +179,18 @@ button {
   justify-content: space-between;
   gap: 8px;
 }
+/* The language filter: three buttons side by side; the pressed one is the language the numbers are about. */
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+.filter button {
+  padding: 4px 12px;
+}
+.filter button[aria-pressed='true'] {
+  background: var(--a);
+  border-color: var(--a);
+  color: #fff;
+}

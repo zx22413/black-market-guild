@@ -26,7 +26,7 @@ export const menuEn: Catalog<keyof typeof menuZh> = {
 
   'menu.privacy.link': 'Anonymous Stats',
   'menu.privacy.text':
-    'To improve the game we log anonymous play stats: how far you got, whether you finished, load time, and where errors happen. We do not log guild names or IP addresses.',
+    'To improve the game we log anonymous play stats: how far you got, whether you finished, load time, where errors happen, and which language the page is in. We do not log guild names or IP addresses.',
   'menu.privacy.browserOff': 'Your browser asks sites not to track you, so nothing is recorded.',
   'menu.privacy.optOut': 'Do not record',
   'menu.privacy.close': 'Close',

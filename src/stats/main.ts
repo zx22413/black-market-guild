@@ -14,6 +14,10 @@ interface LiveMatch {
 
 interface Stats {
   readonly since: string;
+  /** The language the numbers are filtered to: 'all', 'zh-Hant' or 'en'. */
+  readonly lang: string;
+  /** Players by page language, whatever the filter is. */
+  readonly languages: readonly Row[];
   readonly live: { readonly active: readonly LiveMatch[]; readonly quiet: readonly LiveMatch[] };
   readonly funnel: Readonly<Record<'visitors' | 'started' | 'finished' | 'again' | 'invited' | 'guestsFinished', number>>;
   readonly daily: readonly Row[];
@@ -57,6 +61,20 @@ const ROLE_NAMES: Readonly<Record<string, string>> = {
 };
 const CHAPTERS: Readonly<Record<string, string>> = { roles: '角色', islands: '島嶼', ships: '船', buildings: '建築（舊）', goods: '貨品', events: '事件', score: '計分', online: '連線' };
 const MODES: Readonly<Record<string, string>> = { local: '單機', hotseat: '同機輪流', online: '線上' };
+const LANGUAGES: readonly (readonly [string, string])[] = [
+  ['all', '全部'],
+  ['zh-Hant', '繁體中文'],
+  ['en', 'English'],
+];
+const LANGUAGE_NAMES: Readonly<Record<string, string>> = { 'zh-Hant': '繁體中文', en: 'English' };
+/** The language the numbers are filtered to; the choice lasts while the tab is open. */
+let filterLang = (() => {
+  try {
+    return sessionStorage.getItem('bmg7.stats.lang') ?? 'all';
+  } catch {
+    return 'all';
+  }
+})();
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Readonly<Record<string, string>> = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -154,6 +172,62 @@ function liveCard(live: Stats['live']): HTMLElement {
   );
 }
 
+/** Players by page language side by side: the answer to "how many English players are there, and do they get as far?" */
+function languageCard(rows: readonly Row[]): HTMLElement {
+  if (rows.length === 0) return card('各語言（人數）', el('p', { class: 'empty' }, '還沒有資料'), true);
+  const th = (text: string) => el('th', {}, text);
+  const cells = (r: Row) => {
+    const visitors = num(r.visitors);
+    const started = num(r.started);
+    const finished = num(r.finished);
+    const likes = num(r.likes);
+    const dislikes = num(r.dislikes);
+    return [
+      el('td', {}, LANGUAGE_NAMES[String(r.lang)] ?? String(r.lang)),
+      el('td', {}, String(visitors)),
+      el('td', {}, `${started}（${pct(started, visitors)}）`),
+      el('td', {}, `${finished}（${pct(finished, started)}）`),
+      el('td', {}, String(num(r.basics))),
+      el('td', {}, likes + dislikes > 0 ? `👍 ${likes} · 👎 ${dislikes}（${pct(likes, likes + dislikes)}）` : '—'),
+    ];
+  };
+  return card(
+    '各語言（人數）',
+    el(
+      'div',
+      {},
+      el('table', {}, el('tr', {}, th('語言'), th('進站'), th('開始對局'), th('打完一局'), th('完成基礎課'), th('一鍵評分')), ...rows.map((r) => el('tr', {}, ...cells(r)))),
+      el(
+        'p',
+        { class: 'sub' },
+        '依事件送出時頁面的語言算，人數以瀏覽器計：同一個瀏覽器兩種語言都用過會各算一次。語言記錄上線前的事件都算繁體中文（那時只有中文版）。不受上面的語言篩選影響。',
+      ),
+    ),
+    true,
+  );
+}
+
+/** The language filter: which language every other number on the page is about. */
+function languageFilter(): HTMLElement {
+  return el(
+    'div',
+    { class: 'filter', role: 'group', 'aria-label': '語言' },
+    ...LANGUAGES.map(([value, label]) => {
+      const b = el('button', { type: 'button', ...(value === filterLang ? { 'aria-pressed': 'true' } : { 'aria-pressed': 'false' }) }, label);
+      b.addEventListener('click', () => {
+        filterLang = value;
+        try {
+          sessionStorage.setItem('bmg7.stats.lang', value);
+        } catch {
+          // Without session storage the choice lasts until the next refresh.
+        }
+        void load();
+      });
+      return b;
+    }),
+  );
+}
+
 function render(stats: Stats): void {
   const f = stats.funnel;
   const funnel = bars([
@@ -183,13 +257,21 @@ function render(stats: Stats): void {
     el(
       'div',
       { class: 'head' },
-      el('div', {}, el('h1', {}, '遊玩統計'), el('p', { class: 'sub' }, `每日圖表從 ${stats.since} 起；漏斗與其他數字是全部期間（人數以瀏覽器計）`)),
+      el(
+        'div',
+        {},
+        el('h1', {}, '遊玩統計'),
+        el('p', { class: 'sub' }, `每日圖表從 ${stats.since} 起；漏斗與其他數字是全部期間（人數以瀏覽器計）`),
+        languageFilter(),
+        el('p', { class: 'sub' }, stats.lang === 'all' ? '下面的數字包含所有語言。' : `下面的數字只算「${LANGUAGE_NAMES[stats.lang] ?? stats.lang}」（目前線上對局與各語言對照不受影響）。`),
+      ),
       el('div', {}, refreshButton(), logoutButton()),
     ),
     el(
       'div',
       { class: 'grid' },
       liveCard(stats.live),
+      languageCard(stats.languages),
       card('漏斗', funnel),
       card('一鍵評分', el('div', {}, bars([{ label: '👍 好玩', value: likes }, { label: '👎 不太行', value: dislikes }]), el('p', { class: 'sub' }, `好評 ${pct(likes, likes + dislikes)}`))),
       card('每日進站人數', dailyChart(stats.daily, stats.since), true),
@@ -277,7 +359,7 @@ async function load(): Promise<void> {
     return;
   }
   try {
-    const response = await fetch('/api/stats', { headers: { Authorization: `Bearer ${key}` } });
+    const response = await fetch(`/api/stats?lang=${encodeURIComponent(filterLang)}`, { headers: { Authorization: `Bearer ${key}` } });
     const body = (await response.json()) as Stats & { error?: string };
     if (!response.ok) {
       if (response.status === 403) localStorage.removeItem(KEY);

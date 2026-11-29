@@ -1,4 +1,5 @@
-import type { EventName, EventValue } from '../../analytics/events';
+import type { AnalyticsLang, EventName, EventValue } from '../../analytics/events';
+import { i18n } from '../../i18n';
 import { randomId } from '../randomId';
 
 // The browser half of the anonymous play statistics (docs/online/public-launch-plan.md §4.3):
@@ -63,9 +64,12 @@ function clientId(): string {
 let queue: { readonly name: EventName; readonly at: number; readonly data: Readonly<Record<string, EventValue>> }[] = [];
 let timer: ReturnType<typeof setInterval> | null = null;
 
+/** The request body for a queued batch: this browser's id, the language the page is in and the events. */
+export const batchBody = (client: string, lang: AnalyticsLang, events: typeof queue): string => JSON.stringify({ client, lang, events });
+
 function flush(leaving = false): void {
   if (queue.length === 0) return;
-  const body = JSON.stringify({ client: clientId(), events: queue });
+  const body = batchBody(clientId(), i18n.locale(), queue);
   queue = [];
   try {
     if (leaving && navigator.sendBeacon?.(ENDPOINT, new Blob([body], { type: 'application/json' }))) return;

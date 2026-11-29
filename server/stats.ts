@@ -1,6 +1,7 @@
 // The /stats dashboard's numbers (docs/online/public-launch-plan.md §4.4), read from the D1
 // statistics. Only for whoever holds the Worker secret ADMIN_KEY.
 import { LIVE_LOOKBACK_MS, liveReport, type OpenMatchRow } from '../src/analytics/live';
+import { languageCondition, scopeSql } from '../src/analytics/scope';
 import type { WindowRule } from './limits';
 
 interface StatsEnv {
@@ -65,7 +66,31 @@ async function openOnlineMatches(db: D1Database, now: number): Promise<OpenMatch
 /** The role ids the statistics count: the V0.7.1 five and the V0.7 two older builds may still report. */
 const ROLE_KEYS = ['guard', 'pirate', 'smuggler', 'customs', 'diplomat', 'intel', 'broker'] as const;
 
-async function collect(db: D1Database, since: string) {
+/** The database as the dashboard's queries see it: through the language filter, when there is one. */
+function scoped(db: D1Database, condition: string | null): D1Database {
+  return { prepare: (sql: string) => db.prepare(scopeSql(sql, condition)) } as unknown as D1Database;
+}
+
+/**
+ * Players by page language, whatever language the dashboard is filtered to: people who visited, started and finished a
+ * match, finished the basics lesson, and the two kinds of rating. A browser is counted under each language it used.
+ */
+async function byLanguage(db: D1Database) {
+  return all(
+    db,
+    `SELECT COALESCE(lang, 'zh-Hant') AS lang,
+            COUNT(DISTINCT CASE WHEN name = 'visit' AND ${NOT_A_PLAYER} THEN client END) AS visitors,
+            COUNT(DISTINCT CASE WHEN name = 'match_start' THEN client END) AS started,
+            COUNT(DISTINCT CASE WHEN name = 'match_end' THEN client END) AS finished,
+            COUNT(DISTINCT CASE WHEN name = 'tutorial_done' AND json_extract(data, '$.lesson') = 'basics' THEN client END) AS basics,
+            SUM(name = 'feedback' AND json_extract(data, '$.like') = 1) AS likes,
+            SUM(name = 'feedback' AND json_extract(data, '$.like') = 0) AS dislikes
+       FROM events GROUP BY 1 ORDER BY visitors DESC`,
+  );
+}
+
+async function collect(raw: D1Database, since: string, condition: string | null) {
+  const db = scoped(raw, condition);
   const [visitors, started, finished, again, invited, guestsFinished, bots] = await Promise.all([
     one(db, `SELECT COUNT(DISTINCT client) AS n FROM events WHERE name = 'visit' AND ${NOT_A_PLAYER}`),
     distinctClients(db, 'match_start'),
@@ -140,7 +165,10 @@ async function collect(db: D1Database, since: string) {
   ]);
   const now = Date.now();
   return {
-    live: liveReport(await openOnlineMatches(db, now), now),
+    // Matches in progress are all matches: a deploy ends them whatever language they are in.
+    live: liveReport(await openOnlineMatches(raw, now), now),
+    languages: await byLanguage(raw),
+    lang: condition === null ? 'all' : condition.includes("'en'") ? 'en' : 'zh-Hant',
     funnel: { visitors, started, finished, again, invited, guestsFinished },
     bots,
     daily,
@@ -173,7 +201,8 @@ export async function serveStats(
   }
   const since = new Date(Date.now() + 8 * 3600_000 - DAYS_SHOWN * 86_400_000).toISOString().slice(0, 10);
   try {
-    return json({ since, ...(await collect(env.ANALYTICS, since)) });
+    const lang = new URL(request.url).searchParams.get('lang');
+    return json({ since, ...(await collect(env.ANALYTICS, since, languageCondition(lang))) });
   } catch (error) {
     console.error('stats query failed', error);
     return json({ error: '讀取統計失敗' }, 500);

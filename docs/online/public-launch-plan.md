@@ -103,6 +103,8 @@
 
 **實作位置：** 事件與欄位白名單 `src/analytics/events.ts`（瀏覽器與伺服器共用）；瀏覽器端 `src/ui-v07/analytics/`（`track.ts` 佇列與開關、`useMatchAnalytics.ts` 對局、`PrivacyNote.tsx` 註腳、`FeedbackBox.tsx` 評分）；伺服器 `server/analytics.ts`（寫入）、`server/stats.ts`（儀表板資料）；資料表 `migrations/0001_events.sql`；儀表板頁 `stats.html`＋`src/stats/`。D1 資料庫 `contrabay-analytics` 已建立，資料表已套用到正式環境。
 
+**頁面語言（2026-11-30）：** 每一批事件另外帶 `lang`（`zh-Hant` 或 `en`，不是事件欄位，在批次這一層，`checkBatch` 只留這兩個值），存進 `events.lang`（`migrations/0002_lang.sql`，可為空）。沒有語言的事件是記錄語言之前的，全部來自中文頁，儀表板算繁體中文。`/api/stats?lang=en|zh-Hant` 讓每個數字只算一種語言（`src/analytics/scope.ts` 把每個 `FROM events` 換成過濾後的子查詢，目前線上對局不受影響，因為部署會中斷所有語言的對局），另有「各語言」對照表（進站、開始、打完、完成基礎課、評分），不受篩選影響。語言是頁面設定，不是個人資料；隱私說明已加上「頁面用哪種語言」。**上線順序：** 先對正式資料庫套用遷移（`npx wrangler d1 migrations apply contrabay-analytics --remote`，新欄位可為空，舊 Worker 不受影響），再部署 Worker 與網頁。
+
 **上線前要使用者做的事：** 用 `npx wrangler secret put ADMIN_KEY` 設一把管理密碼，部署後到 `/stats` 輸入它。外部問卷建好後，把連結填進 `FeedbackBox.tsx` 的 `SURVEY_URL`。
 
 - **儲存：** Cloudflare D1（SQL 資料庫）。免費額度每天寫入 10 萬列，初期流量遠低於此。**先不設保存期限**。

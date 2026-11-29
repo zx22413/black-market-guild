@@ -79,6 +79,16 @@ html.trailer-card-page #app {
     0 0 28px rgb(0 0 0 / 0.6);
 }
 
+.trailer-card.genre .genre-kind.en {
+  font-size: 46px;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  text-align: center;
+}
+.trailer-card.genre .genre-kind.en span {
+  display: block;
+}
+
 .trailer-card.end {
   display: flex;
   align-items: center;
@@ -177,6 +187,15 @@ html.trailer-tall .trailer-card.caption p {
   padding: 8px 18px 10px;
   font-size: 24px;
   white-space: nowrap;
+}
+
+/* English captions are longer: on the portrait cut they wrap inside the frame instead of running off it. */
+html.trailer-tall .trailer-card.caption.en p {
+  max-width: 372px;
+  white-space: normal;
+  text-align: center;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
 }
 
 html.trailer-tall .trailer-card.genre .genre-kind span,
