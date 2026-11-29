@@ -172,3 +172,39 @@ V0.7.1 舊建築（造船廠、航運保險、打撈公司、貿易交易所）�
 - **選單用標準短標籤**：Single Player、Online Room、Tutorial、Rules、Play Again、Room Code。
 - **不採用**：Customs Officer、Weapons、Behemoth、Patch Notes 以外的長說法；Leviathan 保留（9 個字母，和 Albatross 一樣長）。
 - 動詞 deploy 暫時不動；介面出現時再看 Assign（一樣 6 個字母）是否更自然。
+
+## 12. 英文用詞待決清單（2026-11-30，由各區塊搬字串時回報的不確定處整理）
+
+「現在」欄是語言檔目前的實際英文（2026-11-30 從 `src/i18n/en/*.ts` 撈的）；「建議」欄是我的判斷，不是查到的定論。要改哪些，由使用者決定後再改語言檔。
+
+### A. 建議改（我認為現在的詞比較差）
+
+| 中文 | 現在 | 建議 | 理由 |
+| --- | --- | --- | --- |
+| 好處／代價（島嶼） | Pro／Con | **Perk／Drawback** | 同一處已有「No drawback」，用詞不一致；Pro／Con 像論壇 |
+| 帳單 | Bill／Your Bill | **Receipt／Your Receipt** | 在遊戲裡 bill 像水電帳單 |
+| 得手（海盜） | Cut | **Looted** | Cut 看不出是成功 |
+| 起始骰 | Start die | **Raw roll** | 術語表已定「原始骰 = Raw roll」 |
+| 取消託管（按鈕） | Take Back | **Resume** | Take Back 像悔棋 |
+| 坐到觀眾席 | Join Spectators | **Spectate** | 更短 |
+| 入座 | Sit Down | **Join** | Sit Down 像叫人坐下 |
+| 黑市大開 | Open Market | **查確認**：這是舊的牌名，現行規則只有「最後的大市集（Grand Bazaar）」；若玩家看得到，要改成 Grand Bazaar |
+
+### B. 建議保留
+
+Auto-play（託管）、Spectators（觀眾席）、Remove（移出）、Stay in Port（不出航）、No Deploy（不部署）、Guilds／Guild（商會）、Payout（獲利率）、Loss（掉貨）、Materials Ready（材料夠了）、Held／Failed（護衛章）、Tide Candidates（暗潮候選）、Swept by Undertow（暗潮捲走）、Settle（結帳）、Round end、Leave、Replay、Growth & Tides、Setup、Island Draft、Load Cargo、Pass & Play、Single Player。
+
+### C. 要使用者拿主意（兩邊都說得通）
+
+| 問題 | 選項 | 我的傾向 |
+| --- | --- | --- |
+| 動詞 deploy（部署角色） | **Deploy**（現在）／Assign | 保留 Deploy：西方玩家看「Deploy a Guard」很自然；Assign 一樣長，沒有明顯好處 |
+| 最終值 | **Final value**（現在，多數字串已這樣寫）／Final roll | 保留 Final value：已有約 60 處；Raw roll 與 Final value 並用也不衝突 |
+| 開發日誌 | **Dev Log**（現在，短）／Patch Notes／What's New | 保留 Dev Log：你說盡量短 |
+| 簡介裡的 chip（「點暗潮候選的晶片」） | chip／button | 改 button，介面上它就是按鈕 |
+
+### D. 發現的小問題（不是用詞）
+
+- 教學的暗潮課簡介寫「3 回合」，實際是 4 回合（已改）。
+- V0.8 開發日誌日期寫 2026-11-23，實際部署是 2026-11-29。
+- 結果畫面「End」（終）印章可能超出圓圈，沒有實際看過。
