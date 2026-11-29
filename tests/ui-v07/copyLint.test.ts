@@ -28,6 +28,7 @@ const BANNED: readonly { readonly word: string; readonly why: string }[] = [
   { word: '先掉最貴', why: 'crate losses take the cheapest crate first (2026-11-29)' },
   { word: '先掉變價前最貴', why: 'crate losses take the cheapest crate first (2026-11-29)' },
   { word: '4 倍', why: '貨滿為患 no longer multiplies 崩盤潮’s drops; it lowers demand (2026-11-28)' },
+  { word: '不再掩護', why: '月黑風高 never flips in V0.8; the own smuggler always covers (2026-11-29)' },
 ];
 
 /** Tutorial steps (copy-style.md §4): a step is read in a glance beside the table. */
