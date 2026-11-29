@@ -2,7 +2,7 @@
 
 **狀態：** 討論紀錄與方向整理，**不是規則**，也不是已採納的決策。本文件不是 gameplay source of truth，其中的機制、數值與世界觀都不得寫入實作或測試；任何一項要採用，都須先經使用者確認，並依 [`AGENTS.md`](../../AGENTS.md) 的流程先更新 [`game-design.md`](../game-design.md)。
 **來源：** session「遊戲擴展方向討論」（2026-10-25）。內容以對話為準，AI 提出的建議不等於使用者的決定；使用者明確表態的部分另外標出。
-**後續：** 單機入門路線的具體提案見 [`2026-10-chapter-progression.md`](2026-10-chapter-progression.md)。
+**後續：** 單機入門路線的具體提案見 [`2026-10-chapter-progression.md`](2026-10-chapter-progression.md)；2026-11-30 的全新單機版方向討論見 [`2026-11-single-player-direction.md`](2026-11-single-player-direction.md)。
 
 **世界觀進度更新（2026-11-02）：** 使用者已確認主方向為「鯨島、雲港，融合適量賽博元素」，見 [`2026-11-world-direction.md`](2026-11-world-direction.md)。以下「未選／未定案」保留為當時討論紀錄；具體設定與玩法仍未定案。
 
