@@ -60,7 +60,7 @@ export const ISLAND_GLANCE: Readonly<Record<IslandId, readonly GlanceItem[]>> = 
 
 /** The glance items under `rules`: the V0.8 prototype (rules.v08.islands, not rules) changes the free port and the lighthouse. */
 export function islandGlance(rules: Rules, island: IslandId): readonly GlanceItem[] {
-  const { freePortFeePercent, ownShipMinRaw } = rules.v08.islands;
+  const { freePortFeePercent, ownShipMinRaw, capBonusOnly } = rules.v08.islands;
   if (island === 'free-port' && freePortFeePercent > 0) {
     return [{ sign: 1, icon: ship, text: freePortFeePercent === 50 ? '所有船費減半' : `船費只付 ${freePortFeePercent}%` }];
   }
@@ -70,6 +70,11 @@ export function islandGlance(rules: Rules, island: IslandId): readonly GlanceIte
     const gap = rounds.length > 1 ? rounds[1]! - rounds[0]! : 0;
     const even = gap > 0 && rounds.every((r, i) => i === 0 || r - rounds[i - 1]! === gap);
     return ISLAND_GLANCE.mine.map((item) => (item.sign === -1 ? { ...item, text: even ? `每 ${gap} 回合一次` : `只在第 ${rounds.join('、')} 回合` } : item));
+  }
+  if (island === 'lighthouse' && capBonusOnly === 1) {
+    // V0.8 (2026-11-29): the +1 only tops up to the cap, and nothing else is capped (labels.ts islandText).
+    const cap = rules.islands.traits.lighthouse.ownShipFinalCap;
+    return ISLAND_GLANCE.lighthouse.filter((item) => item.sign === 1).map((item, i) => (i === 0 ? { ...item, text: `出航 +1（骰 ${ownShipMinRaw} 以上，最多到 ${cap}）` } : item));
   }
   if (island === 'lighthouse' && ownShipMinRaw > 0) {
     return ISLAND_GLANCE.lighthouse.map((item, i) => (i === 0 ? { ...item, text: `出航 +1（骰 ${ownShipMinRaw} 以上）` } : item));

@@ -1,4 +1,4 @@
-import { GOODS, activeTide, capacityFor, dropMultiplier, eventShift, nextRoundTide, noPriceDrop, tideDropMultiplier, tideShift, priceAt, shipIncomePercent, shipSinks, type BuildingId, type GoodId, type PlayerView, type PublicPlayer, type Rules, type ShipTypeId, type ViewShip } from '../game';
+import { GOODS, activeTide, capIslandShift, capacityFor, dropMultiplier, eventShift, nextRoundTide, noPriceDrop, tideDropMultiplier, tideShift, priceAt, shipIncomePercent, shipSinks, type BuildingId, type GoodId, type PlayerView, type PublicPlayer, type Rules, type ShipTypeId, type ViewShip } from '../game';
 
 // Expected-value estimates from public information only (ported from src/proto/economy/bots).
 // They are deliberately rough: simulation results reflect this way of deciding, not real players.
@@ -70,12 +70,15 @@ export function expectedLoot(rules: Rules, modifier: number, cargoValue: number,
 export function curveOutlook(rules: Rules, type: ShipTypeId, modifier: number, islandCap = 0): { readonly income: number; readonly sink: number } {
   const { dieMin, dieMax } = rules.sailing;
   const typeCap = rules.ships.types[type].uncapped === 1 ? Number.MAX_SAFE_INTEGER : dieMax;
-  // The island may limit the final value of its owner's ships (§9.1 step 6); 0 = no limit.
-  const cap = islandCap > 0 ? Math.min(typeCap, islandCap) : typeCap;
+  // The island may limit the final value of its owner's ships (§9.1 step 6); 0 = no limit. With
+  // v08.islands.capBonusOnly the limit only holds back a positive modifier (read as the island's own +1).
+  const bonusOnly = rules.v08.islands.capBonusOnly === 1 && islandCap > 0;
+  const cap = islandCap > 0 && !bonusOnly ? Math.min(typeCap, islandCap) : typeCap;
   let income = 0;
   let sink = 0;
   for (let face = dieMin; face <= dieMax; face += 1) {
-    const final = Math.min(cap, Math.max(dieMin, face + modifier));
+    const shift = bonusOnly && modifier > 0 ? capIslandShift(modifier, face, islandCap) : modifier;
+    const final = Math.min(cap, Math.max(dieMin, face + shift));
     income += shipIncomePercent(rules, type, final) / 100;
     sink += shipSinks(rules, type, final) ? 1 : 0;
   }

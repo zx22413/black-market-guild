@@ -127,6 +127,15 @@ export function ownShipApplies(rules: Rules, raw: number): boolean {
   return raw >= rules.v08.islands.ownShipMinRaw;
 }
 
+/**
+ * v08.islands.capBonusOnly: the island's own-ship shift, held back so it never lifts `before` (the final without it)
+ * past the island's cap (`cap` 0 = no cap). A negative or zero shift passes through.
+ */
+export function capIslandShift(shift: number, before: number, cap: number): number {
+  if (shift <= 0 || cap <= 0) return shift;
+  return Math.max(0, Math.min(shift, cap - before));
+}
+
 /** v08.islands.lighthouseBeacon: the extra modifier each pirate adds against a ship whose owner is on the lighthouse. */
 export function beaconShift(rules: Rules, ownerIsland: string | null): number {
   return ownerIsland === 'lighthouse' ? rules.v08.islands.lighthouseBeacon : 0;

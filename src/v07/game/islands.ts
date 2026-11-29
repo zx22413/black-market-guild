@@ -48,7 +48,8 @@ export function shipTypeAvailableFor(rules: Rules, island: IslandId | null, type
 }
 
 export function shipFinalCapFor(rules: Rules, island: IslandId | null, type: ShipTypeId): number {
-  const limit = traitOf(rules, island).ownShipFinalCap;
+  // v08.islands.capBonusOnly: the island's cap only holds back its own +1 (resolution.ts), never the final itself.
+  const limit = rules.v08.islands.capBonusOnly === 1 ? 0 : traitOf(rules, island).ownShipFinalCap;
   const cap = shipFinalCap(rules, type);
   return limit > 0 ? Math.min(cap, limit) : cap;
 }

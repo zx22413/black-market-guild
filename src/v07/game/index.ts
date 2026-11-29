@@ -50,6 +50,7 @@ export {
   noPriceDrop,
   islandFaded,
   ownShipApplies,
+  capIslandShift,
   ownShipShift,
   pirateModifier,
   rushValue,

@@ -5,7 +5,7 @@ import { FINAL_EFFECTS } from './types';
 import { nextInt, type RngState } from './rng';
 import { shipDelay, shipSinks } from './rules';
 import { GOODS, type Deployment, type FinalRoundEffect, type MatchEvent, type VoyageEventId, type MatchState, type Ship, type Step, type VoyageModifier, type VoyageOutcome } from './types';
-import { activeTide, beaconShift, bossSide, darkNight, diceToRoll, eventShift, eventsOn, isLateCard, moonlessShift, islandFaded, ownShipApplies, ownShipShift, pirateModifier, publicEvents, seaFogShift, stormTideLossActs, tideShift } from './v08-events';
+import { activeTide, beaconShift, bossSide, capIslandShift, darkNight, diceToRoll, eventShift, eventsOn, isLateCard, moonlessShift, islandFaded, ownShipApplies, ownShipShift, pirateModifier, publicEvents, seaFogShift, stormTideLossActs, tideShift } from './v08-events';
 import { armShips, armedShift } from './v08-armory';
 import { crateTerms, extraDieFrom, facilityOf, repairyardSaved, rerolls, skillLevel, stormShielded, takeLost, unshieldedTerms, v08On, type CrateContext, type CrateTerms } from './v08';
 
@@ -139,9 +139,13 @@ export function voyageModifier(state: MatchState, ship: Ship): VoyageModifier {
   const pirate = ship.blunted === true ? 0 : targeting(state, ship, 'pirate').reduce((sum, d) => sum + pirateModifier(rules, pe, card) + trait(d.playerId).pirateModifier + beacon, 0) + 0;
   const event = eventModifier(state, ship) + 0;
   // v08.islands.ownShipMinRaw: the lighthouse's +1 only on a raw die of 3 or more.
-  const island = (ownShipApplies(rules, base) ? ownShipShift(rules, trait(ship.owner).ownShipModifier, pe) : 0) + 0;
+  const shift = (ownShipApplies(rules, base) ? ownShipShift(rules, trait(ship.owner).ownShipModifier, pe) : 0) + 0;
   // v08.islands.lighthouseFades: in phase II the island's own cap fades too (only the ship type's cap remains).
-  const capIsland = islandFaded(rules, pe) ? null : playerOf(state, ship.owner).island;
+  const faded = islandFaded(rules, pe);
+  // v08.islands.capBonusOnly: the island's cap only holds back its own +1; nothing else is capped by the island.
+  const bonusOnly = rules.v08.islands.capBonusOnly === 1;
+  const island = bonusOnly && !faded ? capIslandShift(shift, base + guarded + pirate + event, trait(ship.owner).ownShipFinalCap) : shift;
+  const capIsland = faded || bonusOnly ? null : playerOf(state, ship.owner).island;
   const clamp = (value: number) => Math.min(shipFinalCapFor(rules, capIsland, ship.type), Math.max(rules.sailing.dieMin, value));
   // V0.8 prototype (v08.armory.armedBonus / armedMaxFinal): the armed merchant's +1 counts with the guards (a moonless
   // night keeps it), and with armedMaxFinal only when the final without it would be that low.

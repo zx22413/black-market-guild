@@ -76,7 +76,7 @@ export const ISLAND_TEXT: Readonly<Record<IslandId, { readonly pro: string; read
  * (rules.v08.islands) get their V0.8 lines, worded from the rules' own numbers.
  */
 export function islandText(rules: Rules, island: IslandId): { readonly pro: string; readonly con: string } {
-  const { freePortFeePercent, ownShipMinRaw } = rules.v08.islands;
+  const { freePortFeePercent, ownShipMinRaw, capBonusOnly } = rules.v08.islands;
   if (island === 'free-port' && freePortFeePercent > 0) {
     return { pro: freePortFeePercent === 50 ? '所有船的船費減半' : `所有船的船費只付 ${freePortFeePercent}%`, con: '沒有缺點' };
   }
@@ -84,6 +84,11 @@ export function islandText(rules: Rules, island: IslandId): { readonly pro: stri
     // The event deck (V0.8) runs up to v08.events.maxRounds, so the wood rounds go on past round 4.
     const rounds = Array.from({ length: rules.v08.events.maxRounds }, (_, i) => i + 1).filter((r) => producedFor(rules, 'mine', r).wood > 0);
     return { ...ISLAND_TEXT.mine, con: `木材只在第 ${rounds.join('、')} 回合生產` };
+  }
+  if (island === 'lighthouse' && capBonusOnly === 1) {
+    // V0.8 (2026-11-29): the island's cap only holds back its own +1, so the lighthouse has no drawback left.
+    const t = rules.islands.traits.lighthouse;
+    return { pro: `自己的船骰 ${ownShipMinRaw} 以上時 +${t.ownShipModifier}，最多補到 ${t.ownShipFinalCap}；海關免部署費`, con: '沒有缺點' };
   }
   if (island === 'lighthouse' && ownShipMinRaw > 0) {
     return { pro: `自己的船出航 +1（原始骰要 ${ownShipMinRaw} 以上，骰到更小照樣會沉）；海關免部署費`, con: '自己的船最終值最大 5（海嘯號也一樣）' };

@@ -13,9 +13,10 @@ describe('island lines by rules', () => {
 
   it('word the two islands the V0.8 prototype changes from its numbers', () => {
     expect(islandText(RULES_V08, 'free-port')).toEqual({ pro: '所有船的船費減半', con: '沒有缺點' });
-    expect(islandText(RULES_V08, 'lighthouse').pro).toContain('原始骰要 3 以上');
+    // 2026-11-29: the lighthouse's +1 only tops up to 4, so it has no drawback left.
+    expect(islandText(RULES_V08, 'lighthouse')).toEqual({ pro: '自己的船骰 3 以上時 +1，最多補到 4；海關免部署費', con: '沒有缺點' });
     expect(islandGlance(RULES_V08, 'free-port').map((i) => i.text)).toEqual(['所有船費減半']);
-    expect(islandGlance(RULES_V08, 'lighthouse')[0]!.text).toBe('出航 +1（骰 3 以上）');
+    expect(islandGlance(RULES_V08, 'lighthouse').map((i) => i.text)).toEqual(['出航 +1（骰 3 以上，最多到 4）', '海關免費']);
     expect(islandText(RULES_V08, 'mine')).toEqual({ ...ISLAND_TEXT.mine, con: '木材只在第 1、4、7、10 回合生產' });
   });
 

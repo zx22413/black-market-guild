@@ -3,10 +3,12 @@ import {
   RULES_V07,
   RULES_V08,
   beaconShift,
+  capIslandShift,
   islandFaded,
   ownShipApplies,
   ownShipShift,
   shipCostFor,
+  shipFinalCapFor,
   shipTypeAvailableFor,
   type PublicEvents,
   type Rules,
@@ -60,6 +62,25 @@ describe('V0.8 prototype: island balance', () => {
     expect(beaconShift(beacon, 'lighthouse')).toBe(-1);
     // 4 + 1 (lighthouse) − 2 (pirate under the beacon) = 3.
     expect(modifiers(lighthouseRound(beacon, 4, true).events)).toMatchObject({ pirate: -2, island: 1, final: 3 });
+  });
+
+  it('lets the lighthouse cap hold back only its own +1, at 4 (2026-11-29)', () => {
+    expect(capIslandShift(1, 4, 5)).toBe(1);
+    expect(capIslandShift(1, 5, 5)).toBe(0);
+    expect(capIslandShift(1, 7, 5)).toBe(0);
+    expect(capIslandShift(1, 5, 0)).toBe(1);
+    expect(capIslandShift(-1, 5, 5)).toBe(-1);
+    expect(shipFinalCapFor(RULES_V08, 'lighthouse', 'standard')).toBe(6);
+    // V0.8: a raw 6 stays a 6 (the +1 does nothing from 4 up); a raw 3 is topped up to 4.
+    expect(modifiers(lighthouseRound(RULES_V08, 6).events)).toMatchObject({ island: 0, final: 6 });
+    expect(modifiers(lighthouseRound(RULES_V08, 4).events)).toMatchObject({ island: 0, final: 4 });
+    expect(modifiers(lighthouseRound(RULES_V08, 3).events)).toMatchObject({ island: 1, final: 4 });
+    // A pirate's −1 takes a raw 4 down to 3; the +1 brings it back to 4.
+    expect(modifiers(lighthouseRound(RULES_V08, 4, true).events)).toMatchObject({ pirate: -1, island: 1, final: 4 });
+    // The old rule (switch off, cap 5): a raw 6 is held at 5.
+    const capped = withIslands({ capBonusOnly: 0 });
+    const old = { ...capped, islands: { ...capped.islands, traits: { ...capped.islands.traits, lighthouse: { ...capped.islands.traits.lighthouse, ownShipFinalCap: 5 } } } };
+    expect(modifiers(lighthouseRound(old, 6).events)).toMatchObject({ island: 1, final: 5 });
   });
 
   it('keeps the free port’s restless gambler as a switch (off in the baseline)', () => {

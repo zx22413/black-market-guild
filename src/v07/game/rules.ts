@@ -333,6 +333,10 @@ export const RULES_V08: Rules = {
       ...RULES_V07.islands.traits,
       'free-port': trait({}),
       'smuggler-port': { ...RULES_V07.islands.traits['smuggler-port'], armsUncoverable: 0 },
+      // 2026-11-29 (user): the cap of 5 made the raise always sink and the breaker worse than the standard ship there; the
+      // +1 now only stops at 4 (v08.islands.capBonusOnly) and nothing else is capped (bot win rate 23.4 % → 24.4 %,
+      // docs/simulations/2026-11-29-v08-lighthouse-cap.md).
+      lighthouse: { ...RULES_V07.islands.traits.lighthouse, ownShipFinalCap: 4 },
     },
   },
   // 2026-11-14 tuning baseline (docs/proposals/2026-11-playtest-feedback-and-direction.md §10.9), test values only:
@@ -414,7 +418,7 @@ export const RULES_V08: Rules = {
     },
     // 2026-11-16: the lighthouse's +1 needs a raw die of 3 or more (user's idea: a 1 or 2 can still sink you); the
     // beacon, the phase II fade and the free port's restless gambler are kept as switches but off.
-    islands: { lighthouseFades: 0, freePortGamblerNoRest: 0, lighthouseBeacon: 0, ownShipMinRaw: 3, freePortFeePercent: 50 },
+    islands: { lighthouseFades: 0, freePortGamblerNoRest: 0, lighthouseBeacon: 0, ownShipMinRaw: 3, freePortFeePercent: 50, capBonusOnly: 1 },
     // 2026-11-16: the armory guards against people (人禍): it also collects the fee of every pirate sent at its owner's
     // ships and halves what customs confiscates from them. 2026-11-21: on a sunk ship the half it keeps from the pirates
     // is paid to the owner (refundSunkLoot), so the armory moves its owner's cash, not only the pirates'. Same day, to

@@ -1,5 +1,5 @@
 import type { DecisionContext } from '../../v07/bots';
-import { SHIP_TYPE_IDS, type V08BuildingId, activeTide, crateTerms, cratesOn, facilityOf, shipCostFor, shipDelay, shipFinalCap, shipFinalCapFor, shipIncomePercent, shipTypeAvailable, skillLevel, traitOf, type ShipTypeId } from '../../v07/game';
+import { SHIP_TYPE_IDS, type IslandId, type Rules, type V08BuildingId, activeTide, capIslandShift, crateTerms, cratesOn, facilityOf, shipCostFor, shipDelay, shipFinalCap, shipFinalCapFor, shipIncomePercent, shipTypeAvailable, skillLevel, ownShipApplies, traitOf, type ShipTypeId } from '../../v07/game';
 import { ISLAND_LABELS, VOYAGE_EVENT_LABELS, VOYAGE_EVENT_TEXT } from '../labels';
 
 // The ship choice of the ship-bay experiment (docs/proposals/2026-11-ship-bays.md, not a decided rule) as
@@ -73,8 +73,23 @@ export function shipEffect(context: DecisionContext): ShipEffect {
   if (island !== 0 && me.island !== null) parts.push({ label: ISLAND_LABELS[me.island], delta: island });
   const conditional = view.voyageEvent === 'sea-fog' || view.voyageEvent === 'moonless-night' ? `${VOYAGE_EVENT_LABELS[view.voyageEvent]}：${VOYAGE_EVENT_TEXT[view.voyageEvent]}` : null;
   const cap = traitOf(view.rules, me.island).ownShipFinalCap;
-  const limit = cap > 0 && cap < view.rules.sailing.dieMax && me.island !== null ? `${ISLAND_LABELS[me.island]}：最終值最大 ${cap}` : null;
+  // v08.islands.capBonusOnly: the cap only holds back the island's own +1.
+  const bonusOnly = view.rules.v08.islands.capBonusOnly === 1;
+  const limit =
+    cap > 0 && cap < view.rules.sailing.dieMax && me.island !== null ? `${ISLAND_LABELS[me.island]}：${bonusOnly ? `+${island} 最多補到 ${cap}` : `最終值最大 ${cap}`}` : null;
   return { parts, total: parts.reduce((n, p) => n + p.delta, 0), conditional, limit };
+}
+
+/**
+ * The known modifier on a roll (§9.1 steps 2–5): the island's own shift only from v08.islands.ownShipMinRaw up and, with
+ * v08.islands.capBonusOnly, only as far as the island's cap; `total` is shipEffect's total, island included.
+ */
+export function rollShift(rules: Rules, island: IslandId | null, roll: number, total: number): number {
+  const trait = traitOf(rules, island);
+  const own = island === null ? 0 : trait.ownShipModifier;
+  const others = total - own;
+  if (!ownShipApplies(rules, roll)) return others;
+  return others + (rules.v08.islands.capBonusOnly === 1 ? capIslandShift(own, roll + others, trait.ownShipFinalCap) : own);
 }
 
 /**
@@ -128,7 +143,7 @@ export function shipCards(context: DecisionContext, pending: PendingTerms = {}):
     // Each roll with the known modifier added: its final value (clamped as in §9.1), and the curve row it lands on.
     const landed = Array.from({ length: dieMax - dieMin + 1 }, (_, i) => {
       const roll = dieMin + i;
-      return { roll, final: Math.min(cap, Math.max(dieMin, roll + total)) };
+      return { roll, final: Math.min(cap, Math.max(dieMin, roll + rollShift(rules, me.island, roll, total))) };
     });
     const rowOf = (final: number): number => Math.min(curve.length - 1, final - dieMin);
     const effectRolls = curve.map((_, row) => landed.filter((l) => rowOf(l.final) === row).map((l) => l.roll));

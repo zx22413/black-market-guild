@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DecisionContext } from '../../src/v07/bots';
-import { RULES_V07, getLegalActions, getPendingDecisions, getPlayerView, type MatchState, type VoyageEventId } from '../../src/v07/game';
+import { RULES_V07, RULES_V08, getLegalActions, getPendingDecisions, getPlayerView, type MatchState, type VoyageEventId } from '../../src/v07/game';
 import {
   EMPTY_CHOICE,
   actionFor,
@@ -21,8 +21,8 @@ function contextOf(state: MatchState, playerId = 'p1'): DecisionContext {
 }
 
 /** Round-1 investment of p1 under the ship-bay rules, on an island that changes neither fee nor capacity. */
-function scenario(patch: Parameters<typeof edit>[2] = {}, event: VoyageEventId | null = null, island: 'mine' | 'lighthouse' = 'mine') {
-  const base = edit(start(4, RULES_V07, { p1: island }), 'p1', { cash: 1000, stock: G(3, 3, 3, 3), buildings: [], ...patch });
+function scenario(patch: Parameters<typeof edit>[2] = {}, event: VoyageEventId | null = null, island: 'mine' | 'lighthouse' = 'mine', rules = RULES_V07) {
+  const base = edit(start(4, rules, { p1: island }), 'p1', { cash: 1000, stock: G(3, 3, 3, 3), buildings: [], ...patch });
   const state = { ...base, roundState: { ...base.roundState, voyageEvent: event } };
   return contextOf(state);
 }
@@ -131,6 +131,14 @@ describe('ship cards (ship-bay experiment)', () => {
     // The curve is still the ship's own: the limit is not in it.
     expect(standard.curve.map((r) => r.percent)).toEqual([0, 30, 45, 60, 75, 100]);
     expect(card(lighthouse, 'breaker').effectRolls.slice(5)).toEqual([[], [], [], []]);
+  });
+
+  it('under V0.8 the lighthouse +1 needs a raw 3 and only tops up to 4; a 6 is still a 6 (2026-11-29)', () => {
+    const lighthouse = scenario({}, null, 'lighthouse', RULES_V08);
+    expect(shipEffect(lighthouse)).toMatchObject({ total: 1, limit: '燈塔島：+1 最多補到 4' });
+    // Rolls 1 and 2 get nothing, 3 becomes 4, 4–6 stay as they are.
+    expect(card(lighthouse, 'standard').effectRolls).toEqual([[1], [2], [], [3, 4], [5], [6]]);
+    expect(card(lighthouse, 'gambler').effectRolls).toEqual([[1], [2], [], [3, 4], [5], [6]]);
   });
 
   it('says only in a line that sea fog and a moonless night move the ships a role targets (nothing is added)', () => {

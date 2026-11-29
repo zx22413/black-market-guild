@@ -41,7 +41,7 @@ export const ISLANDS: TutorialScript = {
       focus: [F.draft],
       lines: [
         '每座島有好處也有代價，點卡片看說明。',
-        `像船塢島，船多裝 ${yard.capacityDelta} 箱，出航卻要多付 ${yard.shipCostDelta} G。燈塔島的船骰 ${R.v08.islands.ownShipMinRaw} 以上會 +${lighthouse.ownShipModifier}，可是最高只到 ${lighthouse.ownShipFinalCap}。`,
+        `像船塢島，船多裝 ${yard.capacityDelta} 箱，出航卻要多付 ${yard.shipCostDelta} G。燈塔島的船骰 ${R.v08.islands.ownShipMinRaw} 以上會 +${lighthouse.ownShipModifier}，但最多只補到 ${lighthouse.ownShipFinalCap}。`,
       ],
       todo: '選一座島，然後確認。',
     },

@@ -40,6 +40,7 @@ import {
   nextRoundTide,
   islandFaded,
   ownShipApplies,
+  capIslandShift,
   ownShipShift,
   pirateModifier,
   stormTideLossActs,
@@ -125,10 +126,16 @@ function finals(view: PlayerView, plan: Plan, cache: V08Cache): readonly (readon
   const typeCap = rules.ships.types[plan.type].uncapped === 1 ? Number.MAX_SAFE_INTEGER : dieMax;
   // v08.islands.lighthouseFades: the island's cap is gone in phase II (next round for a delayed ship).
   const islandCap = islandFaded(rules, view.events, plan.delayed === true) ? 0 : traitOf(rules, plan.island).ownShipFinalCap;
-  const cap = islandCap > 0 ? Math.min(typeCap, islandCap) : typeCap;
+  // v08.islands.capBonusOnly: the island's cap only holds back its own +1 (applied in finalOf), not the final.
+  const bonusOnly = rules.v08.islands.capBonusOnly === 1;
+  const cap = islandCap > 0 && !bonusOnly ? Math.min(typeCap, islandCap) : typeCap;
   // v08.islands.ownShipMinRaw: the island's own-ship modifier (already inside plan.modifier) drops out below the minimum raw die.
   const ownShift = ownShipShift(rules, traitOf(rules, plan.island).ownShipModifier, view.events, plan.delayed === true);
-  const finalOf = (raw: number) => Math.min(cap, Math.max(dieMin, raw + plan.modifier - (ownShipApplies(rules, raw) ? 0 : ownShift)));
+  const finalOf = (raw: number) => {
+    const before = raw + plan.modifier - ownShift;
+    const shift = ownShipApplies(rules, raw) ? (bonusOnly ? capIslandShift(ownShift, before, islandCap) : ownShift) : 0;
+    return Math.min(cap, Math.max(dieMin, before + shift));
+  };
   const out = new Map<number, number>();
   const add = (final: number, p: number) => out.set(final, (out.get(final) ?? 0) + p);
   // V0.8 prototype (最後一搏, v08.events): the raw die is the best of `dice` dice; a delayed ship meets next round's dice.
