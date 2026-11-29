@@ -1,13 +1,19 @@
 import { useState } from 'react';
 import { flushNow, track } from './track';
 import type { MatchMode } from './matchStats';
-import { i18n, t } from '../../i18n';
+import { i18n, t, type Locale } from '../../i18n';
 
 // The result screen's one-tap question (docs/online/public-launch-plan.md §4.4): 👍／👎, an
 // optional line, and the outside survey once its link exists. Asked until answered once.
 
-/** The outside survey (a Google form, docs/promo/survey.md); when empty the link stays hidden. */
-export const SURVEY_URL = 'https://forms.gle/ZYxcUvH2yiC6Yysr8';
+/** The outside survey, one Google form per language (docs/promo/survey.md); when a language's is empty its link stays hidden. */
+export const SURVEY_URLS: Readonly<Record<Locale, string>> = {
+  'zh-Hant': 'https://forms.gle/ZYxcUvH2yiC6Yysr8',
+  en: 'https://forms.gle/mNu5G4joedUHpMVk6',
+};
+
+/** The survey link for `locale`. */
+export const surveyUrl = (locale: Locale): string => SURVEY_URLS[locale];
 
 const ANSWERED_KEY = 'bmg7.feedback.answered';
 const TEXT_MAX = 200;
@@ -47,9 +53,8 @@ export function FeedbackBox({ mode }: { readonly mode: MatchMode }) {
     return (
       <div className="feedback-box">
         <p>{t('menu.feedback.thanks')}</p>
-        {/* The survey form is in Chinese, so only the Chinese page offers it until there is an English one. */}
-        {SURVEY_URL && i18n.locale() === 'zh-Hant' && (
-          <a href={SURVEY_URL} target="_blank" rel="noreferrer">
+        {surveyUrl(i18n.locale()) && (
+          <a href={surveyUrl(i18n.locale())} target="_blank" rel="noreferrer">
             {t('menu.feedback.survey')}
           </a>
         )}

@@ -35,7 +35,7 @@ function entry(slug: string, version: string, date: string, shape: readonly numb
 }
 
 export const DEV_LOG: readonly DevLogEntry[] = [
-  entry('v08', 'V0.8', '2026-11-23', [4, 3, 4, 7]),
+  entry('v08', 'V0.8', '2026-11-29', [4, 3, 4, 7]),
   entry('v071', 'V0.7.1', '2026-11-08', [5, 4, 3, 4]),
   entry('v07', 'V0.7', '2026-10-23', [4, 3, 3]),
 ];

@@ -3,6 +3,7 @@ import { PROTOCOL_VERSION, type ClientMessage, type OnlineRequest, type RoomSnap
 import type { GameSession, SessionSnapshot } from '../session/gameSession';
 import { randomId } from '../randomId';
 import { t } from '../../i18n';
+import { localizeBotName } from './botNames';
 import { serverNotice } from './serverNotice';
 
 /** The Worker's room API; in development Vite forwards it to `npm run server:dev` (vite.config.ts). */
@@ -179,7 +180,7 @@ function toSessionSnapshot(room: RoomSnapshot): SessionSnapshot | null {
   if (!match) return null;
   return {
     status: match.error ? 'error' : match.result ? 'finished' : 'running',
-    players: match.players,
+    players: match.players.map((p) => (p.kind === 'bot' ? { ...p, name: localizeBotName(p.name) } : p)),
     events: match.events,
     privateEvents: match.privateEvents,
     requests: match.requests,
