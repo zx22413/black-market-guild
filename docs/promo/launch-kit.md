@@ -208,6 +208,7 @@ https://contrabay.lbdog.uk/?src=threads
 | `cover-itch-1260x1000.jpg` | itch.io 封面（630×500 的 2 倍） | itch.io 封面圖 |
 | `cover-wide-1920x1080.jpg` | 橫幅 | 開發日誌、YouTube 縮圖、社群貼文配圖 |
 | `cover-tall-1080x1920.jpg` | 直立（`part=cover&format=tall`，島嶼在上、標題卡在下） | YouTube Shorts 縮圖（只能用手機 App 上傳）、限動 |
+| `en/cover-itch-1260x1000-en.jpg`、`en/cover-wide-1920x1080-en.jpg` | 英文版封面（`part=cover&lang=en`：CONTRABAY 無中文、英文朱印與英文文案；直立版還沒做，標題卡會切掉英文朱印）；重拍：`node --experimental-websocket --import tsx scripts/promo/v08-shots.ts --out promo-out/en --only covers-en` | 英文 itch.io 頁、Reddit |
 | `screenshots/01～07` | 1920×1080 | itch.io 截圖（依序：黑市崩價、部署角色、角色揭曉、護航、雷擊、結果畫面、無介面的雷擊） |
 
 **宣傳片分鏡（約 35 秒）：** 暴風雨開場、鏡頭升空看四座島（「4 人的航運貿易 × 心理博弈」）→ 選船（五艘船的手牌，選信天翁號）→ 裝貨 → 黑市崩價 → 秘密派角色 → 暴風雨事件卡 → 所有角色盯上你的船 → 凡德商行的船：骰子、無介面的雷擊蒙太奇、沉沒 → 你的船 4 → 5 → 4 → 3 驚險抵達 → 晴天結尾卡（標題、一句話介紹、QR Code 連到 `?src=video`）。全片的船都是信天翁號。開場只有暴風雨聲，封面音樂從選船起，暴風雨段壓低讓雷聲優先，結尾淡出換勝利號角。

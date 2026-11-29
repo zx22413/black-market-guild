@@ -5,7 +5,7 @@ import { args, bytes, fs, proc } from '../trailer/node';
 // main menu and a real match (you against three bots, V0.8 rules); no game state is faked. Needs the dev server (npm run dev):
 //
 //   node --experimental-websocket --import tsx scripts/promo/v08-shots.ts --out promo-out/v08 [--base http://localhost:5173]
-//     [--seed 18] [--only ships,menu,covers,match,cover] [--burst <dir>]
+//     [--seed 18] [--only ships,menu,covers,covers-en,match,cover] [--burst <dir>]
 //
 // --only runs some of the stages (the composed cover only reads the JPGs the other stages saved); --burst also saves a
 // frame every few seconds of the match to <dir>, to look for moments the named shots missed.
@@ -96,6 +96,17 @@ if (only.includes('covers')) {
   await viewport(1200, 630, 1);
   await open('/v07.html?dev=og-card', 16000);
   await save('og-card');
+  await viewport(1920, 1080, 1);
+}
+
+// The English store covers (&lang=en: CONTRABAY without Chinese, the English chop and lines), the wide and itch sizes (the tall cut is not done: its card clips the English chop).
+if (only.includes('covers-en')) {
+  await viewport(1280, 720, 1.5);
+  await open('/v07.html?dev=trailer&part=cover&lang=en', 7000);
+  await save('cover-wide-1920x1080-en');
+  await viewport(630, 500, 2);
+  await open('/v07.html?dev=trailer&part=cover&lang=en', 7000);
+  await save('cover-itch-1260x1000-en');
   await viewport(1920, 1080, 1);
 }
 
