@@ -20,6 +20,7 @@ import '../menu/menu.css';
 
 // Dev-only: the link preview card (Open Graph image, 1200×630) at /v07.html?dev=og-card. The fleet
 // sails from every island to the market under full canvas, with the title on the left.
+//   lang=en  the English card: CONTRABAY with no Chinese, the English chop and lines (copy=1…2)
 //   shot=sail   daylight with a tailwind's swell, the camera low over the water   (default)
 //   shot=night  the same voyage on a moonless night: lanterns and the lighthouse lit
 //   cam=x,y,z&look=x,y,z  try another camera; t=0.2,0.5,… each ship's place on its lane (0 dock, 1 market);
@@ -115,6 +116,10 @@ function FrozenShip({ angle, t, type, color, night }: { readonly angle: number; 
 }
 
 /** Cover lines to compare (`copy=1…`): a hook, then what the game is. */
+const COPY_EN: readonly { readonly hook: readonly string[]; readonly line: string }[] = [
+  { hook: ['Who guards? Who raids?', 'Will you make port?'], line: 'Everyone schemes. The dice decide.' },
+  { hook: ['Everyone bets in secret.', 'One roll of the same dice.'], line: 'Free to play online · solo vs bots' },
+];
 const COPY: readonly { readonly hook: readonly string[]; readonly line: string }[] = [
   // Chosen 2026-10-29 for the cover.
   { hook: ['誰在護航？誰在打劫？', '你能平安到港嗎？'], line: '各懷鬼胎，讓骰子決定命運' },
@@ -132,7 +137,8 @@ export function OgCardPreview() {
   const t = q.get('t')?.split(',').map(Number) ?? shot.t;
   const hero = vec(q.get('hero')) ?? shot.hero;
   const night = shot.weather === 'moonless-night';
-  const copy = COPY[Number(q.get('copy') ?? 1) - 1] ?? COPY[0]!;
+  const en = q.get('lang') === 'en';
+  const copy = en ? (COPY_EN[Number(q.get('copy') ?? 1) - 1] ?? COPY_EN[0]!) : (COPY[Number(q.get('copy') ?? 1) - 1] ?? COPY[0]!);
   const angles = useMemo(() => seatAngles(SEATS.length), []);
   const market: MarketShow = {
     prices: menuPrices(0),
@@ -169,15 +175,15 @@ export function OgCardPreview() {
       <div className="og-shade" />
       <div className="og-copy">
         <div className="og-title">
-          <GameTitle />
-          <CinnabarChop className="og-chop" />
+          {en ? <GameTitle lang="en" showZh={false} /> : <GameTitle />}
+          <CinnabarChop className="og-chop" lang={en ? 'en' : 'zh'} />
         </div>
-        <p className="og-tagline">
+        <p className={`og-tagline${en ? ' en' : ''}`}>
           {copy.hook[0]}
           <br />
           {copy.hook[1]}
         </p>
-        <p className="og-note">{copy.line}</p>
+        <p className={`og-note${en ? " en" : ""}`}>{copy.line}</p>
       </div>
       <style>{OG_CSS}</style>
     </div>
@@ -195,5 +201,7 @@ html, body { margin: 0; background: #0e1c22; }
 .og-title .title-stencil { display: block; width: 380px; height: auto; color: #f4e9d2; filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.55)); }
 .og-chop { position: absolute; top: 6px; left: calc(100% + 8px); width: 58px; color: #c2412b; rotate: -6deg; }
 .og-tagline { margin: 0; font-size: 40px; font-weight: 900; line-height: 1.35; letter-spacing: 0.04em; text-shadow: 0 2px 8px rgb(0 0 0 / 0.6); }
+.og-note.en { white-space: nowrap; }
+.og-tagline.en { font-size: 36px; letter-spacing: 0.01em; line-height: 1.3; }
 .og-note { margin: 0; font-size: 24px; font-weight: 700; color: #e6c27a; letter-spacing: 0.06em; text-shadow: 0 2px 6px rgb(0 0 0 / 0.6); }
 `;

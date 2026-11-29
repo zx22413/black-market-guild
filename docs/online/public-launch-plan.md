@@ -45,7 +45,7 @@
 
 - **主選單一句話介紹：** 標題下「各懷鬼胎，讓骰子決定命運」與「單人對電腦一局約 10 分鐘・免註冊」（10 分鐘來自正式環境第一局的統計）。2026-11-29 起改成「可單人對電腦・免註冊」：V0.8 一局 6～10 回合，時間要部署後重新量，量到之前不寫分鐘數（網頁描述、分享預覽、商店封面同步）。
 - **單人局後邀請朋友：** 單機結算畫面多一顆「邀請朋友一起玩」，按下直接建一間線上房間（照常過 Turnstile），進大廳後複製連結；統計記為 `menu_pick`（`invite-after-match`）。
-- **分享預覽：** `index.html` 有 Open Graph 標籤與封面 `public/og-card.jpg`（1200×630）。封面是遊戲本身的 3D 場景（`/v07.html?dev=og-card`：順風天氣、主角船揚帆駛向疊市），文案大標「誰在護航？誰在打劫？你能平安到港嗎？」、小標「各懷鬼胎，讓骰子決定命運」（使用者定稿）。重新截圖用 Chrome 無頭模式：`--headless=new --enable-unsafe-swiftshader --use-angle=swiftshader --window-size=1200,630 --virtual-time-budget=20000 --screenshot=… "http://localhost:5173/v07.html?dev=og-card"`，再用 `sips` 轉成 JPEG。
+- **分享預覽：** `index.html` 有 Open Graph 標籤與封面 `public/og-card.jpg`（1200×630）。封面是遊戲本身的 3D 場景（`/v07.html?dev=og-card`：順風天氣、主角船揚帆駛向疊市），文案大標「誰在護航？誰在打劫？你能平安到港嗎？」、小標「各懷鬼胎，讓骰子決定命運」（使用者定稿）。重新截圖用 Chrome 無頭模式：`--headless=new --enable-unsafe-swiftshader --use-angle=swiftshader --window-size=1200,630 --virtual-time-budget=20000 --screenshot=… "http://localhost:5173/v07.html?dev=og-card"`，再用 `sips` 轉成 JPEG。 英文版 `public/og-card-en.jpg`：網址加 `&lang=en`（標題只有 CONTRABAY、英文朱印、英文文案 `COPY_EN`），截圖時等待要拉長（`--virtual-time-budget=60000`，太短會拍到只有文字的空場景）；`og:image` 是靜態 HTML，要讓社群網站抓到英文版得由 Worker 依 `?lang=en` 改寫，目前只供手動貼圖（Reddit、itch.io）。
 
 ### 「新手局」暫緩
 

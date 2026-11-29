@@ -33,14 +33,15 @@ function SprayFilter({ id }: { readonly id: string }) {
 
 /**
  * The stencilled name. `zh`: 暗潮商戰 large, one stencil bridge cut through every character, and
- * CONTRABAY under it. `en`: CONTRABAY large (the stencil face brings its own bridges), 暗潮商戰 small.
+ * CONTRABAY under it. `en`: CONTRABAY large (the stencil face brings its own bridges), 暗潮商戰 small unless `showZh` is false.
  * Colour comes from `currentColor`.
  */
-export function GameTitle({ lang = 'zh', className }: { readonly lang?: 'zh' | 'en'; readonly className?: string }) {
+export function GameTitle({ lang = 'zh', className, showZh = true }: { readonly lang?: 'zh' | 'en'; readonly className?: string; readonly showZh?: boolean }) {
   const id = useSvgId();
-  const label = lang === 'zh' ? '暗潮商戰 Contrabay' : 'Contrabay 暗潮商戰';
+  const zhSub = lang === 'en' && showZh;
+  const label = lang === 'zh' ? '暗潮商戰 Contrabay' : zhSub ? 'Contrabay 暗潮商戰' : 'Contrabay';
   return (
-    <svg className={`title-stencil ${lang} ${className ?? ''}`} viewBox={lang === 'zh' ? '0 0 300 106' : '0 0 300 92'} role="img" aria-label={label}>
+    <svg className={`title-stencil ${lang} ${className ?? ''}`} viewBox={lang === 'zh' ? '0 0 300 106' : zhSub ? '0 0 300 92' : '0 0 300 62'} role="img" aria-label={label}>
       <defs>
         <SprayFilter id={`${id}-spray`} />
         {lang === 'zh' && (
@@ -65,9 +66,11 @@ export function GameTitle({ lang = 'zh', className }: { readonly lang?: 'zh' | '
           <text className="title-en" x="150" y="36" textAnchor="middle" dominantBaseline="central" fontSize="46" letterSpacing="1">
             CONTRABAY
           </text>
-          <text className="title-zh" x="151" y="77" textAnchor="middle" dominantBaseline="central" fontSize="19" letterSpacing="14">
-            暗潮商戰
-          </text>
+          {zhSub && (
+            <text className="title-zh" x="151" y="77" textAnchor="middle" dominantBaseline="central" fontSize="19" letterSpacing="14">
+              暗潮商戰
+            </text>
+          )}
         </g>
       )}
     </svg>
