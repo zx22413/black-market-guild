@@ -1,4 +1,5 @@
 import type { EventName, EventValue } from '../../analytics/events';
+import { randomId } from '../randomId';
 
 // The browser half of the anonymous play statistics (docs/online/public-launch-plan.md §4.3):
 // events wait in a queue and go to /api/events every 30 seconds and when the page is left. Nothing
@@ -54,7 +55,7 @@ let memoryId: string | null = null;
 function clientId(): string {
   const stored = storageGet(ID_KEY);
   if (stored) return stored;
-  memoryId ??= crypto.randomUUID();
+  memoryId ??= randomId();
   storageSet(ID_KEY, memoryId);
   return memoryId;
 }

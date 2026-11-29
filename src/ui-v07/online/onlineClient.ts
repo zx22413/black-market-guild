@@ -1,6 +1,7 @@
 import type { Action, DecisionPhase, PlayerId } from '../../v07/game';
 import { PROTOCOL_VERSION, type ClientMessage, type OnlineRequest, type RoomSnapshot, type SeatClock, type ServerMessage } from '../../v07/online';
 import type { GameSession, SessionSnapshot } from '../session/gameSession';
+import { randomId } from '../randomId';
 
 /** The Worker's room API; in development Vite forwards it to `npm run server:dev` (vite.config.ts). */
 export const API_BASE = '/api';
@@ -86,7 +87,7 @@ let memoryToken: string | null = null;
 export function playerToken(): string {
   const stored = storageGet('bmg7.token');
   if (stored) return stored;
-  memoryToken ??= crypto.randomUUID();
+  memoryToken ??= randomId();
   storageSet('bmg7.token', memoryToken);
   return memoryToken;
 }
