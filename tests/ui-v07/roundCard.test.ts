@@ -44,7 +44,7 @@ describe('round cards (V0.8 prototype, not rules)', () => {
     const events: MatchEvent[] = [candidates, { type: 'voyage-event-revealed', round: 6, event: 'sea-fog' }, { type: 'boss-event', round: 6, event: 'sea-fog', demand }];
     // The first boss side of a match is turned over from the event's plain side, which it carries for the show.
     expect(roundCards(events, 6, rules)).toEqual([
-      { kind: 'voyage', event: 'sea-fog', boss: true, title: '海盜伏擊', lines: [`每名海盜 −${-rules.v08.events.bossPirate}。`], flipFrom: { title: '海霧', lines: ['被海盜鎖定的船 +1。'] } },
+      { kind: 'voyage', event: 'sea-fog', boss: true, title: '海盜伏擊', lines: ['每名海盜 −2（海盜灣的海盜 −3）。'], flipFrom: { title: '海霧', lines: ['被海盜鎖定的船 +1。'] } },
     ]);
   });
 

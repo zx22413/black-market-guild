@@ -68,6 +68,12 @@ describe('V0.8 only the tide card flips (v08.events.flipOnlyTideCard)', () => {
     expect([fog.pirate, fog.event]).toEqual([V08.roles.pirate.modifier, V08.voyageEvents.seaFog]);
   });
 
+  it("stacks the pirate cove's own −1 on 海盜伏擊: its pirates are −3 (§9.1)", () => {
+    const plan = { loads: { p1: G(1) }, voyageEvent: 'sea-fog' as const, roles: { p2: ['pirate', 'p1'] as const } };
+    const cove = edit(at({ ...PHASE_TWO, tide: 'pirate' }), 'p2', { island: 'pirate-cove' });
+    expect(modifier(playRound(cove, plan).events).pirate).toBe(-3);
+  });
+
   it('keeps the moonless night a phase I card in phase II', () => {
     const plan = { loads: { p1: G(1) }, voyageEvent: 'moonless-night' as const, roles: { p1: ['guard', 'p1'] as const } };
     const m = modifier(playRound(at({ ...PHASE_TWO, tide: 'storm' }), plan).events);

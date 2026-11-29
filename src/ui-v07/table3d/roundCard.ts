@@ -34,7 +34,8 @@ export function bossText(rules: Rules, event: VoyageEventId): string {
     case 'tailwind':
       return `所有船 ${signed(e.bossTailwind)}。`;
     case 'sea-fog':
-      return `每名海盜 ${signed(e.bossPirate)}。`;
+      // The pirate cove's own −1 stacks on the ambush (§9.1): its pirates are −3.
+      return `每名海盜 ${signed(e.bossPirate)}（海盜灣的海盜 ${signed(e.bossPirate + rules.islands.traits['pirate-cove'].pirateModifier)}）。`;
     case 'moonless-night':
       return '護衛失效。';
     case 'black-market-rush':
