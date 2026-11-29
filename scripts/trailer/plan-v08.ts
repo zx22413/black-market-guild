@@ -109,7 +109,7 @@ export const CARDS_EN: readonly Card[] = [
   { card: 'caption', text: 'Load goods, ship them to the [Black Market]', shot: 'invest', at: 0.1, place: 'top' },
   { card: 'caption', text: 'The dice decide [how many] crates you lose', shot: 'rival-drop', at: 0.1 },
   { card: 'caption', text: 'Everyone ships the same goods, prices [crash]', shot: 'market', at: 0.1 },
-  { card: 'caption', text: 'Midway, the [Tide] turns', shot: 'tide', at: 0.3 },
+  { card: 'caption', text: 'Midway, the [Undertow] rises', shot: 'tide', at: 0.3 },
   { card: 'caption', text: 'Everyone sends a role in [secret]', shot: 'deploy', at: 0.1, place: 'top' },
   { card: 'caption', text: 'Warehouses lose [half] their goods', shot: 'sweep', at: 0.1 },
   { card: 'caption', text: 'Final round: roll [two dice], keep the higher', shot: 'final', at: 0.3 },
