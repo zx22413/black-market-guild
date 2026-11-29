@@ -1,4 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
+import { t } from '../../i18n';
 import { RULES_BUILDINGS, RULES_V08 } from '../../v07/game';
 import type { SeatConfig } from '../../v07/match';
 import { startGameSession } from '../session/gameSession';
@@ -12,10 +13,10 @@ import { Table3DScreen } from '../table3d/Table3DScreen';
 // &v08 plays the V0.8 prototype (RULES_V08; an experiment, not rules).
 
 const SEATS: SeatConfig[] = [
-  { kind: 'local-human', name: '你' },
-  { kind: 'bot', name: '黑潮會', strategy: 'aggressive' },
-  { kind: 'bot', name: '金錨公會', strategy: 'balanced' },
-  { kind: 'bot', name: '霧港商團', strategy: 'builder' },
+  { kind: 'local-human', name: t('scenarios.seat.you') },
+  { kind: 'bot', name: t('menu.setup.bot2'), strategy: 'aggressive' },
+  { kind: 'bot', name: t('menu.setup.bot3'), strategy: 'balanced' },
+  { kind: 'bot', name: t('menu.setup.bot4'), strategy: 'builder' },
 ];
 
 export function Round3DPreview() {

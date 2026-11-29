@@ -1,11 +1,13 @@
 import { launch } from '../trailer/cdp';
+import { catalogs } from '../../src/i18n/catalogs';
+import { createI18n } from '../../src/i18n/core';
 import { args, bytes, fs, proc } from '../trailer/node';
 
 // Stills for the V0.8 announcement (docs/game-design.md §8.1, §8.2, §10, §12), taken from the dev previews, the real
 // main menu and a real match (you against three bots, V0.8 rules); no game state is faked. Needs the dev server (npm run dev):
 //
 //   node --experimental-websocket --import tsx scripts/promo/v08-shots.ts --out promo-out/v08 [--base http://localhost:5173]
-//     [--seed 18] [--only ships,menu,covers,covers-en,match,cover] [--burst <dir>]
+//     [--seed 18] [--lang en] [--only ships,menu,covers,covers-en,match,cover] [--burst <dir>]
 //
 // --only runs some of the stages (the composed cover only reads the JPGs the other stages saved); --burst also saves a
 // frame every few seconds of the match to <dir>, to look for moments the named shots missed.
@@ -14,6 +16,10 @@ const opts = args();
 const out = opts.get('out')?.[0];
 if (!out) throw new Error('--out is required');
 const base = opts.get('base')?.[0] ?? 'http://localhost:5173';
+/** --lang en: every page opens in English (&lang=en) and the buttons the script presses are looked up in the English catalog. */
+const en = opts.get('lang')?.[0] === 'en';
+const i18n = createI18n({ catalogs, locale: en ? 'en' : 'zh-Hant' });
+const L = (key: Parameters<typeof i18n.t>[0]): string => i18n.t(key);
 const seed = Number(opts.get('seed')?.[0] ?? 18);
 const only = opts.get('only')?.[0]?.split(',') ?? ['ships', 'menu', 'covers', 'match', 'cover'];
 const burst = opts.get('burst')?.[0] ?? null;
@@ -33,7 +39,7 @@ const evaluate = async <T>(expression: string): Promise<T> =>
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const open = async (path: string, settle: number): Promise<void> => {
   const loaded = page.once('Page.loadEventFired');
-  await page.send('Page.navigate', { url: path.startsWith('file:') ? path : `${base}${path}` });
+  await page.send('Page.navigate', { url: path.startsWith('file:') ? path : `${base}${en ? `${path}${path.includes('?') ? '&' : '?'}lang=en` : path}` });
   await loaded;
   await sleep(settle);
 };
@@ -74,10 +80,10 @@ if (only.includes('menu')) {
   await evaluate(`document.querySelector('.start-gate')?.click()`);
   await sleep(4000);
   // A fresh browser profile is asked 「第一次遊玩嗎？」 first.
-  await press(byText('我會玩了'));
+  await press(byText(L('menu.welcome.skip')));
   await sleep(2500);
   await save('menu-table');
-  await press(byText('開發日誌', false));
+  await press(byText(L('menu.devlog'), false));
   await sleep(2500);
   await save('devlog-popup');
 }
@@ -124,11 +130,11 @@ async function playMatch(): Promise<void> {
   await sleep(1500);
   await press(`document.querySelectorAll('.isle-slot')[1]`);
   await sleep(800);
-  await waitFor(`${byText('選定')}`);
-  await press(byText('選定'));
-  await waitFor(`${byText('開始')}`);
+  await waitFor(`${byText(L('invest.draft.confirm'))}`);
+  await press(byText(L('invest.draft.confirm')));
+  await waitFor(`${byText(L('invest.reveal.start'))}`);
   await sleep(3000);
-  await press(byText('開始'));
+  await press(byText(L('invest.reveal.start')));
   // The table from above as round 1 begins, the two candidate tides in the corner (§12.2).
   await sleep(2600);
   await save('game-tide-candidates');
@@ -177,14 +183,14 @@ async function playMatch(): Promise<void> {
       sign: string;
     }>(`(() => {
       const q = (s) => document.querySelector(s);
-      const round = Number(/第\\s*(\\d+)\\s*回合/.exec(q('.hud-round, body')?.innerText ?? '')?.[1] ?? 0);
+      const round = Number(${en ? '/Round\\s*(\\d+)/' : '/第\\s*(\\d+)\\s*回合/'}.exec(q('.hud-round, body')?.innerText ?? '')?.[1] ?? 0);
       return {
         round,
         ships: document.querySelectorAll('.ship-card').length,
         cargo: document.querySelectorAll('.cargo-card').length,
         roles: !!q('.dep-card.none') && !q('.ship-card') && !!q('.seal-submit'),
-        sail: !![...document.querySelectorAll('button')].find((b) => b.textContent.includes('開始航程')),
-        next: !q('.ship-card') && !![...document.querySelectorAll('button.primary')].find((b) => b.textContent.trim() === '繼續'),
+        sail: !![...document.querySelectorAll('button')].find((b) => b.textContent.includes(${JSON.stringify(L('resolve.startVoyage'))})),
+        next: !q('.ship-card') && !![...document.querySelectorAll('button.primary')].find((b) => b.textContent.trim() === ${JSON.stringify(L('invest.invest.continue'))}),
         rising: !!q('.round-veil-rising'),
         final: !!q('.round-veil-final'),
         flip: !!q('.round-veil-flip'),
@@ -194,7 +200,7 @@ async function playMatch(): Promise<void> {
         drop: !!q('.drop-word'),
         lostArrived: !!q('.beat-stamp.up') && !!q('.beat-crate.lost'),
         receipt: !!q('.receipt-lines'),
-        receiptInspection: [...document.querySelectorAll('.receipt-note')].some((n) => n.textContent.includes('查')),
+        receiptInspection: [...document.querySelectorAll('.receipt-note')].some((n) => n.textContent.includes(${JSON.stringify(en ? 'Inspect' : '查')})),
         sunk: !!q('.beat-stamp.down'),
         stamp: !!q('.mk-stamp'),
         sweep: !!q('.tide-sweep-label'),
@@ -276,11 +282,11 @@ async function playMatch(): Promise<void> {
     } else if (s.next) {
       // The market card waits for 繼續 when it has something to show (the 查緝 stamp).
       await sleep(1500);
-      await press(`[...document.querySelectorAll('button.primary')].find((b) => b.textContent.trim() === '繼續')`);
+      await press(`[...document.querySelectorAll('button.primary')].find((b) => b.textContent.trim() === ${JSON.stringify(L('invest.invest.continue'))})`);
       await sleep(800);
     } else if (s.sail) {
       await sleep(1200);
-      await press(byText('開始航程', false));
+      await press(byText(L('resolve.startVoyage'), false));
     } else {
       acted = false;
     }
@@ -316,12 +322,12 @@ async function pickShip(round: number, once: (name: string) => Promise<void>): P
   } else {
     await press(`document.querySelectorAll('.ship-card')[0]`);
     await sleep(1500);
-    if (await has(`document.querySelector('.ship-skill-open')?.textContent.trim().startsWith('開啟')`)) {
+    if (await has(`document.querySelector('.ship-skill-open')?.textContent.trim().startsWith(${JSON.stringify(L('invest.skill.open'))})`)) {
       await press(`document.querySelector('.ship-skill-open')`);
       await sleep(4500);
     }
   }
-  await press(byText('裝貨'));
+  await press(byText(L('invest.invest.toCargo')));
 }
 
 /** Round 1 builds 修船廠 (§10) and looks at it; every round loads arms first, then whatever is left, up to the hold. */
@@ -337,7 +343,7 @@ async function loadCargo(round: number, once: (name: string) => Promise<void>): 
     await press(`document.querySelector('.mat-head')`);
     await sleep(1500);
     await once('game-building');
-    await press(byText('回到船'));
+    await press(byText(L('invest.invest.backToShip')));
     await sleep(2500);
   }
   for (let i = 0; i < 6; i++) {
@@ -354,18 +360,25 @@ async function loadCargo(round: number, once: (name: string) => Promise<void>): 
   await press(`document.querySelector('.seal-submit')`);
   // 「材料夠了」 but no material action this round: the game asks once more.
   await sleep(1200);
-  await press(byText('仍要提交'));
+  await press(byText(L('shared.reminder.submit')));
 }
 
 // The cover: the version title over four panels of the update, laid out as a page of its own.
 if (only.includes('cover')) {
   // [file, title, caption, the part of the 1920×1080 frame shown (object-view-box)]
-  const PANELS = [
-    ['ship-skill-breaker', '船技能', '付 2 鐵礦開技能，船換上升級的樣子', 'inset(0 770px 0 150px)'],
-    ['game-building', '建築', '2 木材、1 鐵礦蓋一棟，島上看得到', 'inset(150px 560px 80px 560px)'],
-    ['game-voyage-crates-3', '件數制', '依最終值沉沒或掉幾箱，先掉最便宜的', 'inset(150px 470px 280px 850px)'],
-    ['game-tide-incoming', '暗潮將至', '倉庫每種貨各損失一半，下一回合起暗潮來襲', 'inset(300px 700px 220px 700px)'],
-  ] as const;
+  const PANELS = en
+    ? ([
+        ['ship-skill-breaker', 'Ship Skills', 'Spend 2 iron to open a skill: the ship changes its look', 'inset(0 770px 0 150px)'],
+        ['game-building', 'Buildings', '2 wood and 1 iron build one, and it shows on your island', 'inset(150px 560px 80px 560px)'],
+        ['game-voyage-crates-3', 'Crate Count', 'The final roll sinks the ship or drops crates, cheapest first', 'inset(150px 470px 280px 850px)'],
+        ['game-tide-incoming', 'Undertow Rising', 'Every warehouse loses half; the Undertow strikes each round after', 'inset(300px 700px 220px 700px)'],
+      ] as const)
+    : ([
+        ['ship-skill-breaker', '船技能', '付 2 鐵礦開技能，船換上升級的樣子', 'inset(0 770px 0 150px)'],
+        ['game-building', '建築', '2 木材、1 鐵礦蓋一棟，島上看得到', 'inset(150px 560px 80px 560px)'],
+        ['game-voyage-crates-3', '件數制', '依最終值沉沒或掉幾箱，先掉最便宜的', 'inset(150px 470px 280px 850px)'],
+        ['game-tide-incoming', '暗潮將至', '倉庫每種貨各損失一半，下一回合起暗潮來襲', 'inset(300px 700px 220px 700px)'],
+      ] as const);
   const cards = PANELS.map(
     ([file, name, note, box]) =>
       `<figure><img src="file://${proc.cwd()}/${out}/${file}.jpg" style="object-view-box:${box}"><figcaption><b>${name}</b><span>${note}</span></figcaption></figure>`,
@@ -378,11 +391,11 @@ main{display:flex;gap:22px;padding:0 90px}figure{margin:0;flex:1;border:4px soli
 img{display:block;width:100%;height:470px;object-fit:cover}
 figcaption{padding:16px 18px;display:flex;flex-direction:column;gap:6px}figcaption b{font-size:40px;color:#d9b25a}figcaption span{font-size:27px}
 footer{position:absolute;left:90px;bottom:22px;font-size:34px;color:#d9b25a}
-</style><header><h1>暗潮商戰<small>V0.8 暗潮來襲</small></h1><p>掉貨看得見、材料能變強、每局中途暗潮來襲</p></header><main>${cards}</main><footer>contrabay.lbdog.uk</footer>`;
+</style><header>${en ? '<h1>CONTRABAY<small>V0.8 Undertow Rising</small></h1><p>Crates you can see, materials that upgrade, an Undertow that strikes mid-game</p>' : '<h1>暗潮商戰<small>V0.8 暗潮來襲</small></h1><p>掉貨看得見、材料能變強、每局中途暗潮來襲</p>'}</header><main>${cards}</main><footer>contrabay.lbdog.uk</footer>`;
   fs.writeFileSync(`${out}/cover.html`, html);
   await viewport(1920, 1080, 1);
   await open(`file://${proc.cwd()}/${out}/cover.html`, 1500);
-  await save('cover-v08-1920x1080');
+  await save(en ? 'cover-v08-1920x1080-en' : 'cover-v08-1920x1080');
   fs.rmSync(`${out}/cover.html`, { recursive: false, force: true });
 }
 page.close();
