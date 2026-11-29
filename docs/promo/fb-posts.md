@@ -150,7 +150,7 @@ V0.8 部署後貼在自己貼文的留言裡，標記同上。數字部署前依
 
 前一波已在這個社團發過介紹，這則是更新貼文。
 
-**素材**（`promo-out/fb-indie-v08/`，不進版本控制）：貼文本體用 `trailer-v08.mp4`（45 MB，橫式，FB 原生上傳）；發出後自己留言補 `game-voyage-crates.jpg`、`game-material-skill.jpg`、`game-tide-incoming.jpg`；影片上傳失敗時改發 `cover-v08-1920x1080.jpg`。
+**素材**（`promo-out/fb-indie-v08/`，不進版本控制）：貼文本體放影片 `trailer-v08.mp4`（45 MB，橫式，FB 原生上傳）加三張圖 `game-voyage-crates.jpg`、`game-material-skill.jpg`、`game-tide-incoming.jpg`（影片與圖片可以放在同一則貼文）；影片上傳失敗時改發 `cover-v08-1920x1080.jpg`。
 
 ```
 【自製遊戲】《暗潮商戰》V0.8 改版：骰完就知道掉幾箱貨，材料能變強，中途暗潮來襲
@@ -182,12 +182,8 @@ V0.8 部署後貼在自己貼文的留言裡，標記同上。數字部署前依
 試玩：https://contrabay.lbdog.uk/?src=fb-indie
 ```
 
-然後再留言補圖（配三張圖）：
-
-```
-補幾張畫面：骰完掉箱貨、用材料開技能、暗潮將至翻牌。
-```
+**不要留言補圖**：FB 留言一次只能附一張圖，而且實測附圖留言送不出去；圖一律放貼文本體（發文時一起傳，或發出後用「編輯貼文」加進去）。
 
 提醒：連結沿用 `?src=fb-indie`，`/stats` 會和上一波合併；要單獨看這次成效改成 `fb-indie-v08`。先看社團規則（多數限制自我宣傳），晚上 8～10 點發，發完守 1～2 小時回留言。
 
-**2026-11-29 已發在「台灣遊戲獨立(Indie)開發者Group」（groups/226369804087843）：** 影片用 `trailer-v08-small.mp4`（`trailer-v08.mp4` 壓成 1280 寬、8.5 MB；Chrome 擴充功能的 `file_upload` 單次上限 10 MB，45 MB 原檔傳不進去）。用 `type` 輸入內文才會保留換行（`execCommand` 會把換行吃掉）。第一則留言是試玩連結；三張補圖還沒留。
+**2026-11-29 已發在「台灣遊戲獨立(Indie)開發者Group」（groups/226369804087843）：** 影片用 `trailer-v08-small.mp4`（`trailer-v08.mp4` 壓成 1280 寬、8.5 MB；Chrome 擴充功能的 `file_upload` 單次上限 10 MB，45 MB 原檔傳不進去）。用 `type` 輸入內文才會保留換行（`execCommand` 會把換行吃掉）。第一則留言是試玩連結；三張圖用「編輯貼文」加進貼文本體（file input 一次傳三張，影片保留）。
