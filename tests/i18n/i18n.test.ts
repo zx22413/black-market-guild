@@ -113,3 +113,29 @@ describe('the shipped catalogs', () => {
     for (const key of ones) expect(en[key.replace(/_one$/, '_other')]).toBeDefined();
   });
 });
+
+describe('the area files', () => {
+  const areas = import.meta.glob('../../src/i18n/zh/*.ts', { eager: true }) as Record<string, Record<string, Record<string, string>>>;
+
+  it('keep every key under their own area prefix, so two areas cannot collide', () => {
+    const wrong: string[] = [];
+    for (const [path, mod] of Object.entries(areas)) {
+      const area = /\/([^/]+)\.ts$/.exec(path)?.[1] ?? '';
+      if (area === 'labels') continue;
+      for (const key of Object.keys(Object.values(mod)[0] ?? {})) if (!key.startsWith(`${area}.`)) wrong.push(`${area}: ${key}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('never define the same key twice across areas', () => {
+    const seen = new Map<string, string>();
+    const duplicates: string[] = [];
+    for (const [path, mod] of Object.entries(areas)) {
+      for (const key of Object.keys(Object.values(mod)[0] ?? {})) {
+        if (seen.has(key)) duplicates.push(`${key} in ${seen.get(key)} and ${path}`);
+        seen.set(key, path);
+      }
+    }
+    expect(duplicates).toEqual([]);
+  });
+});
