@@ -141,6 +141,16 @@ describe('ship cards (ship-bay experiment)', () => {
     expect(card(lighthouse, 'gambler').effectRolls).toEqual([[1], [2], [], [3, 4], [5], [6]]);
   });
 
+  it('lists the lighthouse +1 only when it lands on a roll: a tailwind already lifts every roll past it', () => {
+    const calm = shipEffect(scenario({}, null, 'lighthouse', RULES_V08));
+    expect(calm.parts.map((p) => p.label)).toEqual(['燈塔島']);
+    const tailwind = scenario({}, 'tailwind', 'lighthouse', RULES_V08);
+    expect(shipEffect(tailwind)).toMatchObject({ total: 1, events: 1, limit: '燈塔島：+1 最多補到 4' });
+    expect(shipEffect(tailwind).parts.map((p) => p.label)).toEqual(['順風']);
+    // Every roll is just the tailwind's +1: 1→2, 2→3, 3→4, 4→5, 5 and 6→6.
+    expect(card(tailwind, 'gambler').effectRolls).toEqual([[], [1], [2], [3], [4], [5, 6]]);
+  });
+
   it('says only in a line that sea fog and a moonless night move the ships a role targets (nothing is added)', () => {
     for (const event of ['sea-fog', 'moonless-night'] as const) {
       const effect = shipEffect(scenario({}, event));
