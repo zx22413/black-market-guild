@@ -118,10 +118,10 @@ function FrozenShip({ angle, t, type, color, night }: { readonly angle: number; 
 const COPY: readonly { readonly hook: readonly string[]; readonly line: string }[] = [
   // Chosen 2026-10-29 for the cover.
   { hook: ['誰在護航？誰在打劫？', '你能平安到港嗎？'], line: '各懷鬼胎，讓骰子決定命運' },
-  { hook: ['所有人同時秘密下注', '同一批骰子的航海商戰'], line: '免費線上玩・單人一局約 10 分鐘' },
+  { hook: ['所有人同時秘密下注', '同一批骰子的航海商戰'], line: '免費線上玩・可單人對電腦' },
   { hook: ['誰在護航？誰在打劫？', '揭曉前，沒人知道。'], line: '秘密下注的航海商戰・免費線上玩' },
   { hook: ['你押它沉，', '他押它平安到港。'], line: '同一批骰子，各懷鬼胎・免費線上玩' },
-  { hook: ['別人的船沉了，', '你可能賺最多。'], line: '秘密下注的航海商戰・一局 10 分鐘' },
+  { hook: ['別人的船沉了，', '你可能賺最多。'], line: '秘密下注的航海商戰・免費線上玩' },
 ];
 
 export function OgCardPreview() {

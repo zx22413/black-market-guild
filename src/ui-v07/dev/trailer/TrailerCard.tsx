@@ -12,7 +12,7 @@ import qrUrl from './qr-video.svg';
 export const END_LINES = { hook: '誰在護航？誰在打劫？', facts: '單人對電腦約 10 分鐘・免註冊・瀏覽器免費玩', scan: '掃描立即玩' } as const;
 
 /** The V0.8 trailer's end card: a V0.8 match has no fixed length, so it names no minutes. */
-export const END_LINES_V08 = { hook: '你押的那種暗潮，會來嗎？', facts: '有新手教學・免註冊・瀏覽器免費玩', scan: '掃描立即玩' } as const;
+export const END_LINES_V08 = { hook: '兩種暗潮，只會來一種', facts: '有新手教學・免註冊・瀏覽器免費玩', scan: '掃描立即玩' } as const;
 
 type EndLines = typeof END_LINES | typeof END_LINES_V08;
 

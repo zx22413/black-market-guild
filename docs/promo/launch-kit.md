@@ -14,7 +14,7 @@
 
 1. **同時秘密下注，一起揭曉。** 沒有「後手看了再決定」，揭曉那一刻全桌一起倒抽一口氣。
 2. **別人的選擇決定你的收入。** 你的船沉不沉、貨賣多少，看的是其他人押了什麼、運了什麼。
-3. **打開就能玩。** 瀏覽器、手機都能玩，免費、免註冊；單人對電腦一局約 10 分鐘，也能開房間找朋友，空位由電腦補上。
+3. **打開就能玩。** 瀏覽器、手機都能玩，免費、免註冊；可以單人對電腦，也能開房間找朋友，空位由電腦補上。
 
 **可以引用的數字：** 4 人、6～10 回合（平均約 8 回合）、5 種角色、8 座各有特色的島、4 種貨品、5 種船、5 種船技能、3 種建築、4 種暗潮；單人一局的時間要等 V0.8 部署後用 `/stats` 重新量（V0.7.1 的 6 回合約 10 分鐘，V0.8 會更長，量到之前文案只寫回合數）；線上每個決定預設限時 2 分鐘，斷線或掛機由電腦託管。
 
@@ -55,9 +55,9 @@
 >
 > 《暗潮商戰》是 4 人的航海商戰。每人經營一座島，島上生產木材、鐵礦、香料和軍火。每回合你要決定：選哪一艘船（穩穩賺、賭一把，還是不會沉但慢一回合）、裝什麼貨運去巴扎港的黑市賣錢？骰子一擲，船沉了、掉了幾箱貨，還是全部到港，一眼就看得出來。
 >
-> 材料除了賣錢，也能拿來開船的技能、蓋一棟建築。對局中途會翻出「暗潮將至」：倉庫裡的貨少一半，之後每回合多一種危險，開局就公開的兩種候選暗潮，你押對了嗎？
+> 材料除了賣錢，也能拿來開船的技能、蓋一棟建築。對局中途會翻出「暗潮將至」：倉庫裡的貨少一半，之後每回合多一種危險。開局就公開兩種候選暗潮，要不要提早準備由你決定。
 >
-> 船的航行骰是秘密的。所有人同時、秘密地派出角色——護衛守自己的船、海盜攔別人的船、走私商人在別人船上夾帶私貨、海關指名查貨、外交官猜誰要針對你——然後一起揭曉。大家搶同一種貨，價格就崩。6～10 回合後，最有錢的商會獲勝。
+> 船的航行骰是秘密的。所有人同時、秘密地派出角色：護衛守自己的船、海盜攔別人的船、走私商人在別人船上夾帶私貨、海關指名查貨、外交官猜誰要針對你。然後一起揭曉。大家搶同一種貨，價格就崩。6～10 回合後，最有錢的商會獲勝。
 >
 > - 單人對電腦
 > - 開房間傳連結給朋友，空位由電腦補上
@@ -70,11 +70,11 @@
 
 > Who's escorting? Who's raiding? Will your ship make it to port?
 >
-> Contrabay is a trading-and-bluffing game for 4 players. Each of you runs an island that produces wood, iron, spice and arms. Every round you pick one of five ships — a safe cog, an all-or-nothing gambler, a whale that can't sink — load her, and sail for the black market. One roll tells you whether she sank, lost a few crates or made port with everything.
+> Contrabay is a trading-and-bluffing game for 4 players. Each of you runs an island that produces wood, iron, spice and arms. Every round you pick one of five ships, load her and sail for the black market. Some play safe, the Gambler is all or nothing, the Whale can't sink. One roll tells you whether she sank, lost a few crates or made port with everything.
 >
-> Materials can be sold, or spent on a ship's skill or a building. Halfway through, the "Undertow Rising" card turns up: every warehouse loses half its goods and one danger hits every round from then on. Two possible undertows are shown from the start. Did you prepare for the right one?
+> Materials can be sold, or spent on a ship's skill or a building. Halfway through, the "Undertow Rising" card turns up: every warehouse loses half its goods and one danger hits every round from then on. Two possible undertows are shown from the start. You can prepare for one, but you won't know which until it comes.
 >
-> Every ship's sailing die is secret. Everyone secretly sends out one role at the same time — a guard protecting your own ship, a pirate raiding someone else's, a smuggler hiding cargo on a rival's ship, customs naming a good to seize, a diplomat guessing who will target them — then all are revealed at once. Ship what everyone else ships and the price crashes. After 6 to 10 rounds, the richest guild wins.
+> Every ship's sailing die is secret. Everyone secretly sends out one role at the same time: a guard protecting your own ship, a pirate raiding someone else's, a smuggler hiding cargo on a rival's ship, customs naming a good to seize, a diplomat guessing who will target them. Then all are revealed at once. Ship what everyone else ships and the price crashes. After 6 to 10 rounds, the richest guild wins.
 >
 > - Solo vs. bots
 > - Open a room and send friends the link; bots fill empty seats
@@ -103,9 +103,9 @@
 材料可以賣，也可以拿來開船的技能、蓋建築；對局中途暗潮來襲，倉庫少一半。
 
 最核心的機制是「同時秘密下注」：
-船的航行骰是秘密的，所有人同時派出角色——
+船的航行骰是秘密的，所有人同時派出角色：
 護衛守自己的船、海盜攔別人的船、走私商人在別人船上夾帶私貨、
-海關指名查貨、外交官猜誰要針對你——然後一起揭曉。
+海關指名查貨、外交官猜誰要針對你。然後一起揭曉。
 大家搶同一種貨，價格就崩。
 
 ‧ 可以單人對電腦
@@ -176,7 +176,7 @@ https://contrabay.lbdog.uk/?src=threads
 
 **r/WebGames：**
 
-- 標題：`Contrabay — a secret-bidding trading game: who's escorting, who's raiding? (browser, free, Traditional Chinese UI)`
+- 標題：`Contrabay: a secret-bidding trading game. who's escorting, who's raiding? (browser, free, Traditional Chinese UI)`
 - 內文：用第 3 節英文介紹，連結 `?src=reddit`。
 
 **r/playmygame：**

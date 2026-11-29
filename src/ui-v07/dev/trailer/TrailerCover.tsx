@@ -22,7 +22,7 @@ export function TrailerCover() {
             <CinnabarChop className="menu-title-chop" />
           </span>
           <p className="menu-pitch">各懷鬼胎，讓骰子決定命運</p>
-          <p>單人對電腦一局約 10 分鐘・免註冊・瀏覽器免費玩</p>
+          <p>有新手教學・免註冊・瀏覽器免費玩</p>
         </header>
       </main>
     </>

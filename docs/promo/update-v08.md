@@ -43,15 +43,15 @@ V0.8 就是照這三件事改的。
 一局改成 6～10 回合。開局就公開兩種可能的暗潮，第 3～5 回合會翻出「暗潮將至」：
 這時才揭曉是哪一種，大家倉庫裡的貨都少一半。
 之後每回合都受暗潮影響：風暴潮多掉貨、海盜潮到港也會被搶、查緝潮連軍火都會被扣、崩盤潮跌價加倍。
-修船廠擋得住風暴潮、商行擋得住崩盤潮，所以早點蓋可能押對，也可能押錯。
+修船廠擋得住風暴潮、商行擋得住崩盤潮，建築一局只能蓋一棟，要不要先蓋就看你猜哪一種。
 最後一回合是「最後的大市集」：每種貨需求 +1、不跌價、每艘船擲兩顆骰取高的。
 
-另外，軍火運太多會被查扣；燈塔島、自由港、走私港的特色也調過了。
+還有，軍火運太多會被查扣，燈塔島、自由港、走私港的特色也調過了。
 新手教學、規則書都照新規則重寫，大廳的「開發日誌」有完整的改版內容。
 
 數字都還是第一輪，等更多人玩過再調。想請大家玩一兩局告訴我：
 1. 骰完之後，一眼看得出這趟賺還是賠嗎？
-2. 你會把材料拿去開技能、蓋建築，還是照樣賣掉？為什麼？
+2. 你會把材料拿去開技能、蓋建築，還是直接賣掉？為什麼？
 3. 暗潮揭曉那一刻，你押對了嗎？
 
 試玩：https://contrabay.lbdog.uk/?src=bahamut-indie
@@ -75,9 +75,9 @@ V0.8 就是照這三件事改的。
 
 二、材料可以賣，也可以投資
 每回合最多做一件材料的事：開一種船的技能（2 鐵礦），或蓋一棟建築（2 木材 1 鐵礦，一局一棟）。
-技能是「你冒險的方式」，例如孤注號加注：只有骰 6 才到港，到了賣 4 倍。
-建築是「你為這局準備的防禦」，修船廠、軍械庫、商行各擋一種倒楣事。
-賣掉換現金和留著變強，變成每回合都要想的取捨。
+技能會改變船的玩法，例如孤注號加注：只有骰 6 才到港，到了賣 4 倍。
+建築是防倒楣事的，修船廠、軍械庫、商行各擋一種。
+材料賣掉就有現金，留著才能做這些，我想看大家會怎麼選。
 
 三、中途換環境：暗潮
 一局改成 6～10 回合，第 3～5 回合翻出「暗潮將至」，倉庫裡的貨少一半，之後每回合都多一種固定的危險（多掉貨、到港被搶、軍火被扣、跌價加倍）。
@@ -109,8 +109,7 @@ V0.8 部署後，舊宣傳片（`trailer-v7.mp4`，V0.7.1）就過時了。新�
 
 ```
 《暗潮商戰》V0.8 改版
-骰子直接告訴你掉幾箱貨；材料可以開技能、蓋建築；第 3～5 回合暗潮來襲，倉庫少一半。
-你押的那種暗潮會來嗎？
+骰子直接告訴你掉幾箱貨，材料可以開技能、蓋建築。第 3～5 回合暗潮來襲，倉庫少一半。
 瀏覽器免費玩，有新手教學 → https://contrabay.lbdog.uk/?src=yt
 ```
 
@@ -119,8 +118,8 @@ V0.8 部署後，舊宣傳片（`trailer-v7.mp4`，V0.7.1）就過時了。新�
 兩邊用同一個連結（`?src=ig`）。配 `cover-tall-1080x1920.jpg` 或 `game-tide-incoming.jpg`。
 
 ```
-V0.8 改版上線 ⚓
-暗潮將至：倉庫少一半，你準備好了嗎？
+V0.8 上線了。
+第 3～5 回合會翻出暗潮將至，大家的倉庫少一半。
 ```
 
 連結貼紙：`https://contrabay.lbdog.uk/?src=ig`。
@@ -134,7 +133,7 @@ V0.8 改版上線 ⚓
 標題：`V0.8：暗潮來襲`。中文用第一節的內容，英文版如下，中文在前、英文在後。
 
 ```
-V0.8 is out: you can see what the dice did, materials make you stronger, and every match turns halfway.
+V0.8 is out. It came from your feedback: the dice were hard to read, matches were too short to plan in, and materials were only good for selling.
 
 LOST CRATES INSTEAD OF PERCENTAGES
 Every good on a ship is a crate. The die now tells you straight away: she sank, lost two crates, lost one, or all of them made port. The cheapest crates go overboard first, and crates lost at sea don't count towards what reached the market.

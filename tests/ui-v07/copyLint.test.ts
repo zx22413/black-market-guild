@@ -32,6 +32,7 @@ const BANNED: readonly { readonly word: string; readonly why: string }[] = [
   { word: '有掩護的船也', why: '嚴查 no longer takes crates off covered ships (2026-11-29)' },
   { word: '最終值最大 5', why: 'the lighthouse caps only its +1, at 4 (2026-11-29)' },
   { word: '最高只到 5', why: 'the lighthouse caps only its +1, at 4 (2026-11-29)' },
+  { word: '10 分鐘', why: 'V0.7.1 match length; a V0.8 match runs 6–10 rounds, not yet measured (2026-11-29)' },
   { word: '不再掩護', why: '月黑風高 never flips in V0.8; the own smuggler always covers (2026-11-29)' },
 ];
 
@@ -141,6 +142,13 @@ describe('player-facing copy (docs/ui/copy-style.md)', () => {
 
   it('uses no old or in-house words in the rules book, the hints or the latest dev log', () => {
     const problems = [...referenceTexts(), ...latestDevLog()].flatMap(([where, text]) => banned(text).map((b) => `${where}: ${b}`));
+    expect(problems).toEqual([]);
+  });
+
+  it('uses no old words on the front door: the main menu, the page description and the store cover', () => {
+    const files = import.meta.glob<string>(['/index.html', '/src/ui-v07/menu/MainMenu.tsx', '/src/ui-v07/dev/trailer/TrailerCover.tsx'], { query: '?raw', import: 'default', eager: true });
+    expect(Object.keys(files)).toHaveLength(3);
+    const problems = Object.entries(files).flatMap(([file, text]) => banned(text).map((b) => `${file}: ${b}`));
     expect(problems).toEqual([]);
   });
 

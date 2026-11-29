@@ -89,15 +89,15 @@ export const ORDER: readonly string[] = [
 export const CARDS: readonly Card[] = [
   { card: 'genre', shot: 'open', at: 2.1 },
   { card: 'caption', text: '材料賣掉，或讓船[變強]', shot: 'ship', at: 0.1, place: 'top' },
-  { card: 'caption', text: '生產貨物，裝船出航', shot: 'invest', at: 0.1, place: 'top' },
+  { card: 'caption', text: '島上產的貨，裝船運去[黑市]', shot: 'invest', at: 0.1, place: 'top' },
   { card: 'caption', text: '骰子決定掉[幾箱]貨', shot: 'rival-drop', at: 0.1 },
   { card: 'caption', text: '大家運同一種貨，價格就[崩]', shot: 'market', at: 0.1 },
   { card: 'caption', text: '每局中途，[暗潮]來襲', shot: 'tide', at: 0.3 },
   { card: 'caption', text: '所有人[秘密]派出角色', shot: 'deploy', at: 0.1, place: 'top' },
   { card: 'caption', text: '倉庫的貨，少[一半]', shot: 'sweep', at: 0.1 },
-  { card: 'caption', text: '最後一回合，[全押]', shot: 'final', at: 0.3 },
+  { card: 'caption', text: '最後一回合，擲[兩顆骰]取高的', shot: 'final', at: 0.3 },
   { card: 'caption', text: '加注：骰到 6，賣 [4 倍]', shot: 'raise', at: 0.1, place: 'top' },
-  { card: 'caption', text: '骰到 [1]，船就沉了', shot: 'rival-dice', at: 0.1 },
+  { card: 'caption', text: '骰到 [1] 船就沉了', shot: 'rival-dice', at: 0.1 },
   { card: 'caption', text: '你能平安[到港]嗎？', shot: 'yours-dice', at: 0.1 },
   { card: 'end', shot: 'end', at: 0.3, lines: 'v08' },
 ];
