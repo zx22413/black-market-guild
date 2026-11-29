@@ -320,3 +320,5 @@ V0.8 已部署（協定版本 9）。獨立遊戲板（bsn=60603、snA=584）與
 - 1 樓（樓主，sn=931）：內文改成 V0.8 的說法（6～10 回合、件數制、材料、暗潮；刪掉「一局約 10 分鐘」），圖換成 `cover-v08`（縮圖）、`ship-skill-gambler`、`game-tide-incoming`，結尾新增「改版日記」（V0.8／V0.7.1／V0.7／V0.6 以前，各寫起因與重點）。標題沒動。
 - Google 問卷第 6 題加了三個選項，見 [`survey.md`](survey.md)。
 - 用 Claude in Chrome 操作時，圖片可以直接用 `file_upload` 傳進「插入圖片」視窗的 `input[type=file][multiple]`，上傳完會自動插入編輯器（比內建瀏覽器的做法簡單）。
+
+**2026-11-29 Threads（@caodewei_0321）：** 兩則串文。主貼文是短文案加 `trailer-v08-small.mp4`（8.5 MB 壓縮版），第二則是試玩連結（`?src=threads`）加三張圖（`game-voyage-crates`、`game-material-skill`、`game-tide-incoming`）；連結放第二則不放主貼文。素材整理在 `promo-out/threads-v08/`。用 Chrome 擴充功能操作：開新串文後用 `type` 輸入文字，再用 `file_upload` 傳到各則的 file input；影片會「發佈中」一陣子，期間不要離開頁面。
