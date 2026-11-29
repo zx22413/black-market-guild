@@ -85,7 +85,7 @@ export const lessonsZh = {
 
   // ── tide ──
   'lessons.tide.title': '暗潮：押注與最後的大市集',
-  'lessons.tide.summary': '3 回合：暗潮候選、暗潮將至、用建築擋暗潮、最後的大市集。',
+  'lessons.tide.summary': '4 回合：暗潮候選、暗潮將至、用建築擋暗潮、最後的大市集。',
   'lessons.tide.candidates.title': '暗潮候選',
   'lessons.tide.candidates.l1': '每局第 {from}～{to} 回合會翻出「暗潮將至」，從這兩種暗潮揭曉一種，生效到最後。',
   'lessons.tide.candidates.l2': '這局是風暴潮或崩盤潮，點晶片看效果。教學縮成 {rounds} 回合，所以來得早。',
