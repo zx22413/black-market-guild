@@ -1,6 +1,6 @@
 # 暗潮商戰 → Contrabay｜英文翻譯術語表與做法（提案，2026-11-30）
 
-**狀態：** 提案，等使用者確認後才動程式。**不是規則來源**：規則以 [`../game-design.md`](../game-design.md) 為準，這份只決定「同一個東西在英文怎麼稱呼」。已有的英文用法來自 [`../promo/update-v08.md`](../promo/update-v08.md) 的 itch.io 英文稿（Dock Works、Armoury、Trading House、Undertow Rising、Grand Bazaar），盡量沿用，避免同一個遊戲在不同平台有兩套名字。
+**狀態：** 提案，等使用者確認後才動程式。**不是規則來源**：規則以 [`../game-design.md`](../game-design.md) 為準，這份只決定「同一個東西在英文怎麼稱呼」。已有的英文用法來自 [`../promo/update-v08.md`](../promo/update-v08.md) 的 itch.io 英文稿（Drydock、Armory、Trading House、Undertow Rising、Grand Bazaar；2026-11-30 起 Dock Works 改 Drydock、Armoury 改 Armory），盡量沿用，避免同一個遊戲在不同平台有兩套名字。
 
 ## 1. 翻譯原則
 
@@ -60,7 +60,7 @@
 | 信天翁號 | Albatross | 好兆頭 | Good Omen（沉船時重擲一次） |
 | 孤注號 | Gambler | 加注 | Raise（只有 6 才到港，賣 ×4） |
 | 巨鯨號 | Leviathan | 拾荒 | Salvage（從別人沉船撈貨） |
-| 幽靈號 | Phantom | 自帶掩護 | Built-in Cover |
+| 幽靈號 | Phantom | 自帶掩護 | Cover |
 | 海嘯號 | Tsunami | 巨浪 | Surge（擲出 6 再加骰） |
 
 船名待確認：信天翁、孤注、巨鯨、幽靈、海嘯有沒有你偏好的英文名；itch 稿只用了 Gambler。
@@ -69,7 +69,7 @@
 
 | 中文 | 英文 | 效果 |
 | --- | --- | --- |
-| 修船廠 | Dock Works | 掉貨少 1 箱；擋風暴潮 |
+| 修船廠 | Drydock | 掉貨少 1 箱；擋風暴潮（原本是 Dock Works，2026-11-30 為了短而改） |
 | 軍械庫 | Armory | 船上有軍火 +1；擋海盜潮 |
 | 商行 | Trading House | 收購剩貨 70 G；擋崩盤潮 |
 
@@ -162,3 +162,13 @@ V0.7.1 舊建築（造船廠、航運保險、打撈公司、貿易交易所）�
 | Undertow／Tide | 「暗潮」的「暗中的潮流」語感在英文是 undertow，成立 | 保留 | 高 |
 
 格式：名稱與按鈕用 Title Case；說明句用 sentence case；數字符號（+1、−1、×4、G）原樣。
+
+### 2026-11-30 決定：術語盡量短
+
+使用者要求英文用語盡量短（介面空間有限，英文又比中文長）。採用：
+
+- **保留短的**：角色 Customs（不改 Customs Officer）、商品 Arms（不改 Weapons）。
+- **改短**：Dock Works → **Drydock**；Deployment fee → **Role fee**；Built-in Cover → **Cover**；「Shields against the Storm Tide」→ **Blocks Storm Tide**；帳單原因的長標籤縮短（例如 Diplomat hit (from rival)、Armory repelled Pirate、Trading House buyout）。
+- **選單用標準短標籤**：Single Player、Online Room、Tutorial、Rules、Play Again、Room Code。
+- **不採用**：Customs Officer、Weapons、Behemoth、Patch Notes 以外的長說法；Leviathan 保留（9 個字母，和 Albatross 一樣長）。
+- 動詞 deploy 暫時不動；介面出現時再看 Assign（一樣 6 個字母）是否更自然。

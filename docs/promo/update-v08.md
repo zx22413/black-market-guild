@@ -142,7 +142,7 @@ The Gambler only makes port on a 5 or 6 (sold at x1.5 and x2.5) and now costs 50
 MATERIALS: SELL THEM OR GROW
 Once a round, while investing, you may spend 2 iron to unlock a ship's skill (two ship types at most), or 2 wood and 1 iron to build one building (one per match).
 Skills change how you take risks: the Gambler can go all in (only a 6 makes port, sold at x4). Unlocked ships get a new look.
-Buildings guard against one kind of bad luck each: the Dock Works loses fewer crates, the Armoury gives +1 to a ship carrying arms, the Trading House buys a leftover crate.
+Buildings guard against one kind of bad luck each: the Drydock loses fewer crates, the Armory gives +1 to a ship carrying arms, the Trading House buys a leftover crate.
 
 THE UNDERTOW
 A match now lasts 6 to 10 rounds. Two possible undertows are shown at the start. Somewhere in rounds 3-5 the "Undertow Rising" card turns up: it reveals which one it is and every warehouse loses half its goods. From then on it hits every round: storms sink more crates, pirates rob ships that make port, customs seize arms, or prices crash twice as hard. The last round is the Grand Bazaar: demand +1, no price drops, every ship rolls two dice and keeps the higher.

@@ -72,7 +72,7 @@ describe('labels in English', () => {
     expect(GOOD_LABELS.arms).toBe('Arms');
     expect(ROLE_LABELS.customs).toBe('Customs');
     expect(SHIP_TYPE_LABELS.freighter).toBe('Leviathan');
-    expect(FACILITY_LABELS.repairyard).toBe('Dock Works');
+    expect(FACILITY_LABELS.repairyard).toBe('Drydock');
     expect(ISLAND_LABELS.lumber).toBe('Shipyard Isle');
     expect(VOYAGE_EVENT_LABELS['moonless-night']).toBe('Moonless Night');
     expect(marketIslandLabel()).toBe('Bazaar Port');
