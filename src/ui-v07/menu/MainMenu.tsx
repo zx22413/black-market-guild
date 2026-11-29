@@ -1,5 +1,6 @@
 import { Suspense, lazy, useState } from 'react';
 import { SoundToggle } from '../audio/SoundToggle';
+import { LanguageToggle } from '../i18n/LanguageToggle';
 import { CinnabarChop, GameTitle } from '../skin/titleMark';
 import { isLessonDone } from '../tutorial/progress';
 import { markTutorialAsked, shouldAskTutorial } from '../tutorial/welcome';
@@ -71,6 +72,7 @@ export function MainMenu({ lastRoom, onRejoin, onLocal, onOnline, onTutorial }: 
       </nav>
       <footer className="menu-corner">
         <SoundToggle className="menu-icon" />
+        <LanguageToggle className="menu-icon" />
         <button type="button" className="menu-icon" onClick={() => setRules(true)}>
           規則書
         </button>

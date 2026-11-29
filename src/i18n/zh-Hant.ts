@@ -8,6 +8,10 @@ export const zhHant = {
   'list.separator': '、',
   'list.clauses': '；',
 
+  // The page and the language switch.
+  'app.title': '暗潮商戰',
+  'menu.language': '語言',
+
   // Goods (§6.1) and roles (§9.4).
   'good.wood': '木材',
   'good.iron': '鐵礦',

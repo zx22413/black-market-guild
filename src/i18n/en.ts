@@ -9,6 +9,9 @@ export const en: Catalog<MessageKey> = {
   'list.separator': ', ',
   'list.clauses': '; ',
 
+  'app.title': 'Contrabay',
+  'menu.language': 'Language',
+
   'good.wood': 'Wood',
   'good.iron': 'Iron',
   'good.spice': 'Spice',

@@ -139,3 +139,26 @@ V0.7.1 舊建築（造船廠、航運保險、打撈公司、貿易交易所）�
 2. Armory 或 Armoury。
 3. 不新增套件，自寫查表層，可以嗎？
 4. 圖片要不要和遊戲本體一起做，還是先只做遊戲？
+
+## 11. 英文慣用語檢討（2026-11-30，待使用者選）
+
+查了 Port Royal、Merchants & Marauders、Sid Meier's Pirates 的規則與說明：**網路搜尋沒有找到可直接套用的遊戲術語表**，下面多數是依一般英文遊戲與桌遊的用法所做的判斷，不是查到的定論。查得到的只有：Merchants & Marauders 用 **Bounty** 表示通緝、**Contraband** 是一種貨物（Seas of Glory 擴充）、錢用 **Gold**；Port Royal 的流程用 Discover／Trade & Hire，且以 **hire** 表示雇人。
+
+| 現在的譯法 | 問題 | 建議 | 把握 |
+| --- | --- | --- | --- |
+| Customs（角色） | 其他角色都是人（Guard、Pirate…），只有它是機關 | **Customs Officer** | 高 |
+| Arms（軍火） | 在木材、鐵礦、香料旁邊，英文讀者可能先想到「手臂」 | **Weapons**（或 Munitions） | 中 |
+| Deploy／Deployment fee | deploy 偏軍事單位；角色是被雇用的 | **Assign**、**Role fee**（或 Hire／Hire cost） | 中 |
+| Final value | 玩家更熟悉擲骰遊戲的 roll | **Final roll**（原始骰 Raw roll 不變） | 中 |
+| Cooldown | 電玩用語，數位遊戲裡通用 | 保留 | 高 |
+| Dock Works | 不是常見英文；itch 稿用過 | **Drydock**（修船的船塢）或保留 | 中 |
+| Leviathan | 是海怪，不是「載很多的船」 | 可換 **Behemoth**，或保留 | 低 |
+| G（貨幣） | JRPG 玩家看得懂，其他人未必 | 教學第一次寫 "G (gold)"，其後用 G | 中 |
+| Dev Log（開發日誌） | 玩家說的是 patch notes | **Patch Notes** 或 **What's New** | 中 |
+| 選單：單機對局、線上房間、新手教學、規則書 | | **Single Player**、**Online Room**、**Tutorial**、**Rules** | 高 |
+| 再來一局、房號 | | **Play Again**、**Room Code** | 高 |
+| Seized／Inspection | | 保留（海關沒收 seize，查緝 inspection） | 高 |
+| Wanted | | 保留；賞金寫 **bounty** | 高 |
+| Undertow／Tide | 「暗潮」的「暗中的潮流」語感在英文是 undertow，成立 | 保留 | 高 |
+
+格式：名稱與按鈕用 Title Case；說明句用 sentence case；數字符號（+1、−1、×4、G）原樣。
