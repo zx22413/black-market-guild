@@ -9,13 +9,15 @@ import { markReady } from './director';
 
 export function TrailerCover() {
   // &lang=en: the English cover (CONTRABAY without Chinese, the English chop and lines).
-  const en = new URLSearchParams(location.search).get('lang') === 'en';
+  const q = new URLSearchParams(location.search);
+  const en = q.get('lang') === 'en';
+  const tall = q.get('format') === 'tall';
   return (
     <>
       <div className="menu-backdrop ready" aria-hidden="true">
         <MenuScene view={{ stage: 'title' }} onReady={markReady} />
       </div>
-      <main className="menu-panel menu-title trailer-cover-panel" style={en ? { width: 340 } : undefined}>
+      <main className="menu-panel menu-title trailer-cover-panel" style={en ? { width: tall ? 390 : 340 } : undefined}>
         <header className="menu-logo">
           <span className="menu-title-mark">
             <h1>

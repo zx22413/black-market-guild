@@ -99,7 +99,7 @@ if (only.includes('covers')) {
   await viewport(1920, 1080, 1);
 }
 
-// The English store covers (&lang=en: CONTRABAY without Chinese, the English chop and lines), the wide and itch sizes (the tall cut is not done: its card clips the English chop).
+// The English store covers (&lang=en: CONTRABAY without Chinese, the English chop and lines), three sizes.
 if (only.includes('covers-en')) {
   await viewport(1280, 720, 1.5);
   await open('/v07.html?dev=trailer&part=cover&lang=en', 7000);
@@ -107,6 +107,9 @@ if (only.includes('covers-en')) {
   await viewport(630, 500, 2);
   await open('/v07.html?dev=trailer&part=cover&lang=en', 7000);
   await save('cover-itch-1260x1000-en');
+  await viewport(540, 960, 2);
+  await open('/v07.html?dev=trailer&part=cover&format=tall&lang=en', 7000);
+  await save('cover-tall-1080x1920-en');
   await viewport(1920, 1080, 1);
 }
 

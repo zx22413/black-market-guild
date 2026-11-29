@@ -210,7 +210,7 @@ https://contrabay.lbdog.uk/?src=threads
 | `cover-itch-1260x1000.jpg` | itch.io 封面（630×500 的 2 倍） | itch.io 封面圖 |
 | `cover-wide-1920x1080.jpg` | 橫幅 | 開發日誌、YouTube 縮圖、社群貼文配圖 |
 | `cover-tall-1080x1920.jpg` | 直立（`part=cover&format=tall`，島嶼在上、標題卡在下） | YouTube Shorts 縮圖（只能用手機 App 上傳）、限動 |
-| `en/cover-itch-1260x1000-en.jpg`、`en/cover-wide-1920x1080-en.jpg` | 英文版封面（`part=cover&lang=en`：CONTRABAY 無中文、英文朱印與英文文案；直立版還沒做，標題卡會切掉英文朱印）；重拍：`node --experimental-websocket --import tsx scripts/promo/v08-shots.ts --out promo-out/en --only covers-en` | 英文 itch.io 頁、Reddit |
+| `en/cover-itch-1260x1000-en.jpg`、`en/cover-wide-1920x1080-en.jpg`、`en/cover-tall-1080x1920-en.jpg` | 英文版封面（`part=cover&lang=en`：CONTRABAY 無中文、英文朱印與英文文案；標題卡寬度在 `TrailerCover.tsx` 依橫／直版設定，太窄會切掉英文朱印）；重拍：`node --experimental-websocket --import tsx scripts/promo/v08-shots.ts --out promo-out/en --only covers-en` | 英文 itch.io 頁、Reddit |
 | `en/trailer-v08-en.mp4`、`en/trailer-v08-en-tall.mp4` | 英文版預告片（49.2 秒，1920×1080／1080×1920）：和中文版同一個分鏡，遊戲畫面、字幕、開場卡與結尾卡都是英文，音樂音效不變；結尾 QR 還是 `?src=video`（依瀏覽器語言）。重拍：`node --experimental-websocket --import tsx scripts/trailer/make.ts --plan v08 --lang en [--format tall] --work <暫存資料夾> --out promo-out/en/<檔名>.mp4`。拍攝時不要同時開著同一個遊戲頁面（瀏覽器窗格、別的分頁都會），會搶運算讓拍攝停住 | 英文 itch.io 頁、Reddit、YouTube |
 | `screenshots/01～07` | 1920×1080 | itch.io 截圖（依序：黑市崩價、部署角色、角色揭曉、護航、雷擊、結果畫面、無介面的雷擊） |
 
