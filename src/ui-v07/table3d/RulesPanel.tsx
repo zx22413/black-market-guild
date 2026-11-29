@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { GOODS, RULES_CURRENT, SHIP_TYPE_IDS, TIDE_CARD, TIDE_KINDS, V08_BUILDING_IDS, eventsOn, type Goods, type IslandId, type RoleId, type Rules, type VoyageEventId } from '../../v07/game';
-import { GOOD_LABELS, ISLAND_LABELS, ROLE_LABELS, SHIP_TYPE_LABELS, VOYAGE_EVENT_LABELS, VOYAGE_EVENT_TEXT, WEALTH_RULE_TEXT, islandText } from '../labels';
+import { GOOD_LABELS, ISLAND_LABELS, ROLE_LABELS, SHIP_TYPE_LABELS, VOYAGE_EVENT_LABELS, VOYAGE_EVENT_TEXT, islandText, wealthRuleText } from '../labels';
 import { soundEngine } from '../audio/soundEngine';
 import { useSoundOnce } from '../audio/useUiSounds';
 import { BrassCorner } from '../skin/ornaments';
@@ -193,7 +193,7 @@ export function RulesEntries({ tab }: { readonly tab: RulesTab }) {
       return (
         <li>
           <b>總財富</b>
-          <p>{WEALTH_RULE_TEXT}</p>
+          <p>{wealthRuleText()}</p>
         </li>
       );
     case 'online':

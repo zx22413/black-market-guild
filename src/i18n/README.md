@@ -11,4 +11,6 @@
 
 測試在 `tests/i18n`：除了查表本身，還檢查英文每個鍵都有、英文沒有多出來的鍵、兩種語言的 `{placeholder}` 一致。
 
-**進度：** 只有查表層與商品、角色、`unit.crate` 的種子訊息；介面與教學的字串還沒搬過來，語言切換按鈕也還沒做。模組層級的常數（如 `src/ui-v07/labels.ts` 的 `GOOD_LABELS`）改成函式後才能跟著語言變。
+**`labels(prefix, ids, suffix?)`：** 把 `GOOD_LABELS[good]` 這種常數換成「讀取時才查表」的物件（用 getter），呼叫處不用改，語言切換後（建議存下語言再重新整理頁面）讀到的就是新語言。需要代入數字的句子改成函式（`wantedText(n)`、`islandText(rules, island)`、`facilityText(rules, building)`），用 `t(key, params)`；單一字串常數（如巴扎港）改成函式。
+
+**進度（2026-11-30）：** 已搬 `src/ui-v07/labels.ts`（商品、角色、建築、島嶼、事件、船、帳單原因）與 `table/v08Text.ts`（V0.8 建築與船技能）。還沒搬：`shipText`、`goodText`、`roleText`、`tideModel`、`investChoice`、選單、結算、線上房間、規則書、新手教學、開發日誌；語言切換按鈕與記住語言也還沒做。

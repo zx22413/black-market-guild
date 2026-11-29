@@ -27,6 +27,11 @@
 | 冷卻 | Cooldown | 角色用過要休息 |
 | 部署（費） | Deploy (fee) | 角色動詞用 deploy／assign，待定 |
 | 揭曉 | Reveal | |
+| 最終值 | Final value | 骰值加上所有修正後的數字 |
+| 原始骰 | Raw roll | 修正前的骰值 |
+| 私貨 | Contraband | |
+| 船費／出航成本 | Sailing cost | |
+| 港口稅 | Port tax | |
 
 ## 3. 商品
 
@@ -68,7 +73,7 @@
 | 軍械庫 | Armory | 船上有軍火 +1；擋海盜潮 |
 | 商行 | Trading House | 收購剩貨 70 G；擋崩盤潮 |
 
-V0.7.1 舊建築（造船廠、航運保險、打撈公司、貿易交易所）只在比較用的規則版本出現，介面不會顯示，先不翻。
+V0.7.1 舊建築（造船廠、航運保險、打撈公司、貿易交易所）只在比較用的規則版本出現，介面不會顯示；已先翻成 Shipyard、Shipping Insurance、Salvage Co.、Trade Exchange，以免漏鍵。
 
 ## 7. 島嶼
 

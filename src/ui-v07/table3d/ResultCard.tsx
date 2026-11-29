@@ -5,7 +5,7 @@ import type React from 'react';
 import { soundEngine } from '../audio/soundEngine';
 import { useSoundOnce } from '../audio/useUiSounds';
 import type { PlayerId } from '../../v07/game';
-import { BUILDING_LABELS, WEALTH_RULE_TEXT } from '../labels';
+import { BUILDING_LABELS, wealthRuleText } from '../labels';
 import type { ResultRow } from './resultModel';
 
 // The end of the match (§3, §13) as a full-screen card over the dimmed table. Places are revealed
@@ -201,7 +201,7 @@ export function ResultCard({ rows, nameOf, colorOf, viewer, rounds, onRestart, r
           <span>第 {rounds} 回合結束</span>
           <strong>{done ? `${winners.join('、')} 獲勝` : '最終結算'}</strong>
         </header>
-        <p className="result-rule">{WEALTH_RULE_TEXT}</p>
+        <p className="result-rule">{wealthRuleText()}</p>
         <ol className="result-rows">
           {rows.map((row, i) => (
             <Row

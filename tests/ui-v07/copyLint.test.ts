@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GOODS, ISLAND_IDS, ROLE_IDS, RULES_CURRENT, SHIP_TYPE_IDS, TIDE_KINDS, V08_BUILDING_IDS } from '../../src/v07/game';
 import { TUTORIALS, type CoachStep } from '../../src/v07/tutorial';
-import { MARKET_ISLAND_TEXT, ROLE_TEXT, SHIP_TYPE_TEXT, VOYAGE_EVENT_TEXT, WEALTH_RULE_TEXT, islandText, wantedText } from '../../src/ui-v07/labels';
+import { ROLE_TEXT, SHIP_TYPE_TEXT, VOYAGE_EVENT_TEXT, islandText, marketIslandText, wantedText, wealthRuleText } from '../../src/ui-v07/labels';
 import { roleDetail } from '../../src/ui-v07/table/roleText';
 import { shipDetail, shipRuleIntro } from '../../src/ui-v07/table/shipText';
 import { goodDetail, marketRule } from '../../src/ui-v07/table/goodText';
@@ -61,7 +61,7 @@ function referenceTexts(): readonly (readonly [string, string])[] {
     ...TIDE_KINDS.map((t) => [`tideText(${t})`, `${tideText(R, t)} ${tideShield(R, t)}`] as const),
     ...ISLAND_IDS.map((i) => [`islandText(${i})`, `${islandText(R, i).pro} ${islandText(R, i).con}`] as const),
     ...Object.entries(VOYAGE_EVENT_TEXT).map(([e, t]) => [`VOYAGE_EVENT_TEXT.${e}`, t] as const),
-    ['WEALTH_RULE_TEXT', WEALTH_RULE_TEXT],
+    ['wealthRuleText', wealthRuleText()],
     ...onlineRules().map((r) => [`onlineRules(${r.title})`, r.text] as const),
     ...hintTexts(),
     ...shortTexts(),
@@ -72,7 +72,7 @@ function referenceTexts(): readonly (readonly [string, string])[] {
 function hintTexts(): readonly (readonly [string, string])[] {
   return [
     ...ROLE_IDS.map((r) => [`ROLE_TEXT.${r}`, ROLE_TEXT[r]] as const),
-    ['MARKET_ISLAND_TEXT', MARKET_ISLAND_TEXT],
+    ['marketIslandText', marketIslandText()],
     ['wantedText', wantedText(R.wanted.lootBonus)],
   ];
 }

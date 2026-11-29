@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GOODS, type BuildingId, type PlayerId, type Rules, type V08BuildingId } from '../../v07/game';
 import { FACILITY_LABELS, facilityShield, facilityText } from '../table/v08Text';
-import { BUILDING_LABELS, BUILDING_TEXT, ISLAND_LABELS, WEALTH_RULE_TEXT, islandText } from '../labels';
+import { BUILDING_LABELS, BUILDING_TEXT, ISLAND_LABELS, islandText, wealthRuleText } from '../labels';
 import type { BeatSeat } from '../scene/beatStage';
 import type { Board } from '../session/board';
 import { GoodCount } from './GoodIcon';
@@ -148,7 +148,7 @@ export function RankRail({ seats, board, rules, cashOf, status, rankStep, forceO
     <aside data-focus="rank" className="rank-rail" aria-label="玩家排行">
       <header>
         <b>排行</b>
-        <LockHint icon={<InfoIcon />} text={WEALTH_RULE_TEXT} placement="down" />
+        <LockHint icon={<InfoIcon />} text={wealthRuleText()} placement="down" />
         <button type="button" onClick={() => setOpen(false)} aria-label="收起排行">
           <CloseIcon />
         </button>

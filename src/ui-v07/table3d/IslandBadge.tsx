@@ -4,7 +4,7 @@ import { PLAYER_ISLAND_RADIUS, seatPosition } from '../../ui/scene/layout';
 import { MARKET_GROUND } from '../../ui/scene/marketDocks';
 import { MARKET_TOP } from '../../ui/scene/buildings/islands/market';
 import type { Vec3 } from '../../ui/scene/buildings/polyhedra';
-import { ISLAND_LABELS, islandText, MARKET_ISLAND_LABEL, MARKET_ISLAND_TEXT } from '../labels';
+import { ISLAND_LABELS, islandText, marketIslandLabel, marketIslandText } from '../labels';
 import { useRules } from './rulesContext';
 import type { TablePin } from '../scene/TableCanvas';
 import { IslandGlance } from './IslandGlance';
@@ -106,11 +106,11 @@ export function IslandBadge({ island }: { readonly island: IslandId }) {
 export function MarketBadge() {
   return (
     <TableBadge
-      name={MARKET_ISLAND_LABEL}
+      name={marketIslandLabel()}
       tip={
         <>
-          <b>{MARKET_ISLAND_LABEL}</b>
-          <span>{MARKET_ISLAND_TEXT}</span>
+          <b>{marketIslandLabel()}</b>
+          <span>{marketIslandText()}</span>
         </>
       }
     />
