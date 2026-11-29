@@ -13,7 +13,7 @@ export { tutorialStage } from './stage';
 export { BASICS } from './basics';
 export { GROWTH } from './growth';
 export { TIDE } from './tideLesson';
-export { TRAILER } from './trailer';
+export { TRAILER, TRAILER_V08 } from './trailer';
 export { ISLANDS } from './islandsLesson';
 export { COVER, CUSTOMS, DIPLOMAT, GUARD, PIRATE, ROLE_SCENARIOS, SMUGGLER } from './roleScenarios';
 export * from './types';

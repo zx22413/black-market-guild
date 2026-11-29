@@ -13,7 +13,9 @@ import { args, bytes, fs } from './node';
 // ready, window.__trailer.ready) to <out>/<name>/frame-00000.jpg…, filmed `slow` times slower (2:
 // slow motion at half speed, 0.5: twice as fast). Between clips the page plays on unsaved. Without
 // clips, --from/--to (default 0–20000) is one clip named "all". --every N keeps every Nth frame
-// (a quick contact sheet). Writes <out>/marks.json: the moments and sounds the page noted.
+// (a quick contact sheet). A clip can also be timed from a moment the page marks:
+// --clip name:@mark+a-b[:slow] films the page's ms mark+a..mark+b (a ≥ 0, so the moment comes first); such clips keep
+// the order they are given in. Writes <out>/marks.json: the moments and sounds the page noted.
 
 const opts = args();
 const opt = (name: string, fallback: string): string => opts.get(name)?.[0] ?? fallback;
@@ -33,17 +35,20 @@ interface Clip {
   readonly from: number;
   readonly to: number;
   readonly slow: number;
+  /** Timed from this mark: from/to count from it. */
+  readonly anchor?: string;
 }
-const clips: readonly Clip[] = (opts.get('clip') ?? [`all:${opt('from', '0')}-${opt('to', '20000')}`])
-  .map((spec) => {
-    const [name = '', range = '', slow = '1'] = spec.split(':');
-    const [from = 0, to = 0] = range.split('-').map(Number);
-    return { name, from, to, slow: Number(slow) };
-  })
-  .sort((a, b) => a.from - b.from);
+const clips: readonly Clip[] = (opts.get('clip') ?? [`all:${opt('from', '0')}-${opt('to', '20000')}`]).map((spec) => {
+  const [name = '', range = '', slow = '1'] = spec.split(':');
+  const anchored = /^@([\w-]+)\+(\d+)-(\d+)$/.exec(range);
+  if (anchored) return { name, anchor: anchored[1]!, from: Number(anchored[2]), to: Number(anchored[3]), slow: Number(slow) };
+  const [from = 0, to = 0] = range.split('-').map(Number);
+  return { name, from, to, slow: Number(slow) };
+});
+if (!clips.some((c) => c.anchor)) (clips as Clip[]).sort((a, b) => a.from - b.from);
 clips.forEach((c, i) => {
   if (!c.name || !(c.to > c.from) || !(c.slow > 0)) throw new Error(`bad --clip ${c.name}`);
-  if (i > 0 && c.from < clips[i - 1]!.to) throw new Error(`--clip ${c.name} overlaps ${clips[i - 1]!.name}`);
+  if (i > 0 && !c.anchor && !clips[i - 1]!.anchor && c.from < clips[i - 1]!.to) throw new Error(`--clip ${c.name} overlaps ${clips[i - 1]!.name}`);
 });
 const frameMs = 1000 / fps;
 
@@ -75,7 +80,22 @@ console.log(`ready after ${((Date.now() - started) / 1000).toFixed(1)} s`);
 let t = (await evaluate<number>('__vt.now')) - zero;
 const filmStart = Date.now();
 let total = 0;
-for (const clip of clips) {
+const markAt = (name: string): Promise<number | null> => evaluate<number | null>(`window.__trailer.marks.find((m) => m.name === ${JSON.stringify(name)})?.at ?? null`);
+/** Plays on, unsaved, until the page has marked `name`; its time. */
+async function untilMark(name: string): Promise<number> {
+  for (let at = await markAt(name); ; at = await markAt(name)) {
+    if (at !== null) return at;
+    if (t > 900_000) throw new Error(`the page never marked ${name}`);
+    await evaluate(`__vt.step(${frameMs})`);
+    t += frameMs;
+  }
+}
+const filmed: Clip[] = [];
+for (const spec of clips) {
+  const base = spec.anchor ? await untilMark(spec.anchor) : 0;
+  const clip = { ...spec, from: base + spec.from, to: base + spec.to };
+  if (clip.from < t) throw new Error(`--clip ${clip.name} starts at ${clip.from} ms, already past (${Math.round(t)} ms)`);
+  filmed.push(clip);
   const dir = `${out}/${clip.name}`;
   fs.mkdirSync(dir, { recursive: true });
   // Play on, unsaved, up to the clip.
@@ -107,6 +127,6 @@ for (const clip of clips) {
 
 const marks = await evaluate<unknown>('window.__trailer.marks');
 const cues = await evaluate<unknown>('window.__trailer.cues');
-fs.writeFileSync(`${out}/marks.json`, JSON.stringify({ fps, every, clips, marks, cues }, null, 2));
+fs.writeFileSync(`${out}/marks.json`, JSON.stringify({ fps, every, clips: filmed, marks, cues }, null, 2));
 console.log(`saved ${total} frames to ${out}`);
 page.close();

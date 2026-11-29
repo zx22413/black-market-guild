@@ -160,7 +160,7 @@ Play: https://contrabay.lbdog.uk/?src=itch
 
 ## 七、宣傳片
 
-V0.8 的新宣傳片分鏡稿在 [`trailer-v08-plan.md`](trailer-v08-plan.md)，確認後才拍。
+V0.8 的新宣傳片：`promo-out/v08/trailer-v08.mp4`（橫式）、`trailer-v08-tall.mp4`（直式），分鏡與重拍方式在 [`trailer-v08-plan.md`](trailer-v08-plan.md)。上傳後換掉 YouTube 置頂留言裡「影片拍的是 V0.7.1」那句。
 
 ## 素材清單
 

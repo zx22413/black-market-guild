@@ -43,6 +43,8 @@ export interface Shot {
   readonly to: number;
   /** Frames per page frame: 2 is half-speed slow motion, 0.5 twice as fast. */
   readonly slow: number;
+  /** Timed from this mark of the take (from/to count from it, from ≥ 0): the V0.8 match's moments shift between runs. */
+  readonly anchor?: string;
   /** Ms later on the phone layout (its camera moves take a little longer, so its moments come later). */
   readonly tall?: number;
 }
@@ -93,6 +95,8 @@ export interface Card {
   readonly until?: number;
   /** A caption at the top of the frame, clear of what is being clicked at the foot. */
   readonly place?: 'top';
+  /** The end card's lines (TrailerCard's END_LINES_V08 for 'v08'). */
+  readonly lines?: 'v08';
 }
 
 export const CARDS: readonly Card[] = [

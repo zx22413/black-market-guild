@@ -12,6 +12,8 @@ export interface ClickStep {
   readonly mark?: string;
   /** The decision's last click: the cursor fades out after it. */
   readonly last?: boolean;
+  /** Skipped when the element is not up within this many ms (a reminder that only shows some of the time). */
+  readonly optional?: number;
 }
 
 /** How long the cursor takes to reach an element, and to press it once there. */
@@ -38,8 +40,8 @@ function usable(el: Element | null): el is HTMLElement {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function waitFor(selector: string, stopped: () => boolean): Promise<HTMLElement | null> {
-  while (!stopped()) {
+async function waitFor(selector: string, stopped: () => boolean, within = Infinity): Promise<HTMLElement | null> {
+  for (let waited = 0; !stopped() && waited <= within; waited += POLL) {
     const el = document.querySelector(selector);
     if (usable(el)) return el;
     await sleep(POLL);
@@ -53,8 +55,11 @@ export function autoClick(steps: readonly ClickStep[], cursor: (move: CursorMove
   const isStopped = () => stopped;
   void (async () => {
     for (const step of steps) {
-      const first = await waitFor(step.selector, isStopped);
-      if (!first) return;
+      const first = await waitFor(step.selector, isStopped, step.optional);
+      if (!first) {
+        if (step.optional !== undefined && !stopped) continue;
+        return;
+      }
       await sleep(step.wait);
       const el = await waitFor(step.selector, isStopped);
       if (!el) return;

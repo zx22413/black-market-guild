@@ -1,13 +1,17 @@
 import { SFX_GAIN, SOUND_FILES, type SfxId } from '../../src/ui-v07/audio/soundPlan';
 import { args, childProcess, fs } from './node';
-import { BEDS, CARDS, CARRY_ON, HITS, ORDER, SHOTS, SKIP_SOUNDS, TAKE_IDS, shotIn, takeOf, type CutTime, type Format, type Shot } from './plan';
+import type { CutTime, Format, Shot } from './plan';
 
 // Makes the trailer from plan.ts: films the takes (capture.ts), saves the overlays (still.ts),
 // then cuts, captions and scores it with ffmpeg. Needs the dev server (npm run dev):
 //
 //   node --experimental-websocket --import tsx scripts/trailer/make.ts --work <dir> --out trailer.mp4 [--format tall] [--skip-film] [--skip-cards]
 //
+// --plan v08 cuts the V0.8 trailer (plan-v08.ts, docs/promo/trailer-v08-plan.md) instead of the V0.7.1 one (plan.ts).
+//
 // --format tall makes the portrait cut (1080×1920, phone layout) for IG stories and Threads.
+//
+// --base http://localhost:5175/v07.html films from a dev server on another port.
 //
 // --skip-film / --skip-cards reuse what an earlier run left in <work> (to retime the edit only).
 
@@ -19,12 +23,17 @@ const SFX_LEVEL = 0.8;
 const DUCK_RAMP = 0.6;
 
 const opts = args();
+const plan = (opts.get('plan')?.[0] === 'v08' ? await import('./plan-v08') : await import('./plan')) as typeof import('./plan');
+const { BEDS, CARDS, CARRY_ON, HITS, ORDER, SHOTS, SKIP_SOUNDS, TAKE_IDS, shotIn, takeOf } = plan;
 const work = opts.get('work')?.[0];
 const out = opts.get('out')?.[0];
 if (!work || !out) throw new Error('--work and --out are required');
 const format: Format = opts.get('format')?.[0] === 'tall' ? 'tall' : 'wide';
 const run = (file: string, list: readonly string[]): void => void childProcess.execFileSync(file, list, { stdio: 'inherit' });
-const tsx = (script: string, list: readonly string[]): void => run('node', ['--experimental-websocket', '--import', 'tsx', `scripts/trailer/${script}`, ...list]);
+/** --base: the dev server's page, when it is not on the default port. */
+const base = opts.get('base')?.[0];
+const tsx = (script: string, list: readonly string[]): void =>
+  run('node', ['--experimental-websocket', '--import', 'tsx', `scripts/trailer/${script}`, ...list, ...(base ? ['--base', base] : [])]);
 
 const shot = (name: string): Shot => {
   const s = SHOTS.find((x) => x.name === name);
@@ -37,7 +46,7 @@ if (!opts.has('skip-film')) {
   for (const take of TAKE_IDS) {
     const dir = `${work}/takes/${take}`;
     fs.rmSync(dir, { recursive: true, force: true });
-    const clips = SHOTS.filter((s) => s.take === take).map((s) => shotIn(s, format)).flatMap((s) => ['--clip', `${s.name}:${s.from}-${s.to}:${s.slow}`]);
+    const clips = SHOTS.filter((s) => s.take === take).map((s) => shotIn(s, format)).flatMap((s) => ['--clip', `${s.name}:${s.anchor ? `@${s.anchor}+` : ''}${s.from}-${s.to}:${s.slow}`]);
     const { page, size, scale } = takeOf(take, format);
     tsx('capture.ts', ['--page', page, '--out', dir, '--fps', String(FPS), '--size', size, '--scale', String(scale), ...clips]);
   }
@@ -48,7 +57,7 @@ const cardFile = (i: number): string => `${work}/cards/card-${i}.png`;
 if (!opts.has('skip-cards')) {
   fs.mkdirSync(`${work}/cards`, { recursive: true });
   CARDS.forEach((c, i) => {
-    const query = `dev=trailer&part=card${format === 'tall' ? '&format=tall' : ''}&card=${c.card}${c.text ? `&text=${encodeURIComponent(c.text)}` : ''}${c.place ? `&place=${c.place}` : ''}`;
+    const query = `dev=trailer&part=card${format === 'tall' ? '&format=tall' : ''}&card=${c.card}${c.text ? `&text=${encodeURIComponent(c.text)}` : ''}${c.place ? `&place=${c.place}` : ''}${c.lines ? `&lines=${c.lines}` : ''}`;
     const { size, scale } = takeOf('open', format);
     tsx('still.ts', ['--page', query, '--out', cardFile(i), '--size', size, '--scale', String(scale)]);
   });
@@ -97,7 +106,17 @@ interface Cue {
   readonly sound: string;
   readonly at: number;
 }
-const cuesOf = (take: Shot['take']): readonly Cue[] => (JSON.parse(fs.readFileSync(`${work}/takes/${take}/marks.json`, 'utf8')) as { cues: Cue[] }).cues;
+interface Filmed {
+  readonly cues: readonly Cue[];
+  readonly clips: readonly { readonly name: string; readonly from: number; readonly to: number }[];
+}
+const filmedOf = (take: Shot['take']): Filmed => JSON.parse(fs.readFileSync(`${work}/takes/${take}/marks.json`, 'utf8')) as Filmed;
+const cuesOf = (take: Shot['take']): readonly Cue[] => filmedOf(take).cues;
+/** The page ms a shot was filmed at (an anchored shot's times are only known once filmed). */
+const filmedShot = (s: Shot): Shot => {
+  const clip = filmedOf(s.take).clips.find((c) => c.name === s.name);
+  return clip ? { ...s, from: clip.from, to: clip.to } : s;
+};
 const fileOf = (sound: string): string | null => {
   const entry = SOUND_FILES[sound as SfxId] as string | { licensed: string; fallback: string | null } | undefined;
   // The licensed cuts stay out of the trailer (their licence covers the game); their generated stand-ins go in.
@@ -126,7 +145,7 @@ for (const bed of BEDS) {
   delayed(k, from, `atrim=0:${length.toFixed(3)},afade=t=in:d=${bed.fadeIn},afade=t=out:st=${(length - bed.fadeOut).toFixed(3)}:d=${bed.fadeOut},${duck}volume=${bed.gain},`);
 }
 for (const name of ORDER) {
-  const s = shot(name);
+  const s = filmedShot(shot(name));
   for (const c of cuesOf(s.take)) {
     if (c.at < s.from || c.at >= s.to || c.sound.startsWith('bed:') || SKIP_SOUNDS.has(c.sound)) continue;
     const file = fileOf(c.sound);

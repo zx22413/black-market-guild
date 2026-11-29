@@ -6,10 +6,15 @@ import qrUrl from './qr-video.svg';
 // scripts/trailer/still.ts and laid over the footage by the edit:
 //   card=caption&text=…   one line at the foot of the frame (&place=top: at the top); [brackets] mark the gold words
 //   card=genre            what kind of game this is, over the opening's crane
-//   card=end              the title, how to play and the QR code (to ?src=video)
+//   card=end              the title, how to play and the QR code (to ?src=video); &lines=v08: the V0.8 trailer's lines
 
 /** The lines and QR code, as the edit lays them (scripts/trailer/edit.ts asks for the same ones). */
 export const END_LINES = { hook: '誰在護航？誰在打劫？', facts: '單人對電腦約 10 分鐘・免註冊・瀏覽器免費玩', scan: '掃描立即玩' } as const;
+
+/** The V0.8 trailer's end card: a V0.8 match has no fixed length, so it names no minutes. */
+export const END_LINES_V08 = { hook: '你押的那種暗潮，會來嗎？', facts: '有新手教學・免註冊・瀏覽器免費玩', scan: '掃描立即玩' } as const;
+
+type EndLines = typeof END_LINES | typeof END_LINES_V08;
 
 /** "a[b]c" → text with the bracketed part in gold. */
 function gold(text: string) {
@@ -47,7 +52,7 @@ function Genre() {
   );
 }
 
-function End() {
+function End({ lines: END_LINES }: { readonly lines: EndLines }) {
   useReady();
   return (
     <div className="trailer-card end">
@@ -75,7 +80,7 @@ function End() {
 export function TrailerCard() {
   const q = new URLSearchParams(location.search);
   const card = q.get('card');
-  if (card === 'end') return <End />;
+  if (card === 'end') return <End lines={q.get('lines') === 'v08' ? END_LINES_V08 : END_LINES} />;
   if (card === 'genre') return <Genre />;
   return <Caption text={q.get('text') ?? ''} top={q.get('place') === 'top'} />;
 }
