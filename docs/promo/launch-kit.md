@@ -172,6 +172,8 @@ https://contrabay.lbdog.uk/?src=threads
 
 ### Reddit（英文）
 
+> **2026-11-30：英文貼文改看 [`en-posts.md`](en-posts.md)**（Reddit 兩版、itch.io 介紹與開發日誌）。下面這段與第 3 節的舊英文介紹寫「介面只有中文」「Whale」，已過時。
+
 先確認各版規：多數版要求自己作品要標註、限制發文頻率，`r/WebGames` 對標題格式有規定。
 
 **r/WebGames：**
