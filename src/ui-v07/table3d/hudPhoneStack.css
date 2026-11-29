@@ -1,0 +1,290 @@
+/*
+ * A phone's HUD as two stacks that never share a spot (Table3DScreen.tsx; loaded after hudPhone.css).
+ *
+ * Top, from the screen's edge down: the event chips level with the menu, the market strip, the dark tide as one
+ * line, the rivals' plates (ship pick and loading), then the warehouse and the buildings on one line (ship pick) or
+ * the building panel (loading). Each row hangs from the measured edge above it (--market-bottom from Table3DScreen,
+ * --hud-top from useHudSafe, which counts the tide's line on a phone), so a third market line or a missing row moves
+ * the rows under it instead of covering them.
+ *
+ * Bottom: the hand stands on the bar's top edge (--bar-rise), however many rows the bar's chips take.
+ */
+@media (max-width: 640px) {
+  /* Row 1: the chips' row starts where the menu does (the chip no longer adds its own offset inside the row). */
+  :root:root:root .hud-events {
+    top: max(8px, env(safe-area-inset-top));
+    left: 8px;
+    gap: 4px;
+  }
+  :root:root:root .hud-events > .event-chip {
+    top: 0;
+    left: 0;
+  }
+
+  /* Row 3: the dark tide, one line under the market (it used to lie hidden behind the strip). */
+  :root:root:root .tide-chip {
+    top: calc(var(--market-bottom, 121px) + 6px);
+    left: 8px;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: 28px;
+    padding: 2px 6px 2px 8px;
+  }
+  :root:root:root .tide-chip small {
+    white-space: nowrap;
+  }
+  :root:root:root .tide-pill {
+    position: static;
+    padding: 1px 8px 1px 5px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  :root:root:root .tide-pill svg {
+    width: 14px;
+    height: 14px;
+  }
+  /* A tide's line opens under the whole chip, as wide as the screen allows (beside it there is no room). */
+  :root:root:root .tide-tip {
+    top: calc(100% + 6px);
+    left: 0;
+    max-width: calc(100vw - 36px);
+  }
+
+  /* Row 4: the rivals, under the tide's line when there is one. */
+  :root:root:root .rival-row {
+    top: calc(var(--market-bottom, 121px) + 6px);
+  }
+  :root:root:root:has(.tide-chip) .rival-row {
+    top: calc(var(--market-bottom, 121px) + 40px);
+  }
+
+  /*
+   * Row 5 while the ship is picked: the warehouse is one line of counts, and the buildings fold to a small button
+   * beside it. Both wrap when a count carries its "−2" or the tide's mark.
+   */
+  :root:root:root .side-stack {
+    top: calc(var(--hud-top, 200px) + 6px);
+    right: 8px;
+    left: 8px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 6px;
+    height: auto;
+    max-height: none;
+  }
+  :root:root:root .side-stack > .stock-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    box-sizing: border-box;
+    min-height: 32px;
+    padding: 3px 8px;
+  }
+  :root:root:root .side-stack > .stock-panel ul {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+  }
+  :root:root:root .side-stack > .stock-panel li {
+    gap: 3px;
+  }
+  :root:root:root .side-stack > .stock-panel li span {
+    margin-left: 0;
+  }
+  :root:root:root .side-stack > .stock-panel .tide-swept {
+    min-width: 0;
+    margin-left: 0;
+  }
+  :root:root:root .side-stack > .stock-panel .tide-swept.off {
+    display: none;
+  }
+  :root:root:root .side-stack > .stock-panel .stock-tide {
+    flex-basis: 100%;
+    max-width: none;
+    margin: 0;
+    padding-top: 2px;
+  }
+
+  /* The building panel, folded: a small button, not a bar across the screen. */
+  :root:root:root .mat-panel {
+    top: calc(var(--hud-top, 200px) + 6px);
+    padding: 6px 8px;
+  }
+  :root:root:root .mat-panel.shut {
+    right: auto;
+    box-sizing: border-box;
+    min-height: 32px;
+    padding: 3px 6px 3px 10px;
+  }
+  :root:root:root .mat-panel.shut .mat-head {
+    gap: 6px;
+  }
+  :root:root:root .mat-panel.shut .mat-head b {
+    font-size: var(--fs-body);
+  }
+  /* 「裝貨時蓋」「一局 1 棟」 are on the opened list; folded, the button is only its name. */
+  :root:root:root .mat-panel.shut .mat-head small {
+    display: none;
+  }
+  :root:root:root .mat-panel.shut .mat-fold {
+    width: 22px;
+    height: 22px;
+  }
+  :root:root:root .mat-panel.shut .mat-call {
+    width: 22px;
+    height: 22px;
+  }
+  :root:root:root .mat-panel.shut .mat-call svg {
+    width: 14px;
+    height: 14px;
+  }
+  /* The building that stands: a compact card across the row. */
+  :root:root:root .side-stack > .mat-panel:has(.mat-own) {
+    flex: 1 1 100%;
+  }
+  :root:root:root .mat-own {
+    gap: 3px;
+  }
+  :root:root:root .mat-card.own {
+    grid-template-columns: 36px 1fr;
+    padding: 4px 6px;
+  }
+  :root:root:root .mat-card.own .mat-art {
+    width: 36px;
+    height: 36px;
+  }
+  /*
+   * The list of buildings, opened: a sheet from under the market to the bar, over the hand, so all three are read
+   * without the hand lying across the last one. Its × closes it.
+   */
+  :root:root:root .mat-panel.listing {
+    position: fixed;
+    top: calc(var(--market-bottom, 121px) + 6px);
+    right: 8px;
+    left: 8px;
+    z-index: 23;
+    align-content: start;
+    width: auto;
+    max-height: calc(100dvh - var(--market-bottom, 121px) - var(--bar-rise, 98px) - 12px);
+    padding: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* The stack holds the sheet, so the stack itself rises over the hand and the tide's line while the list is open. */
+  :root:root:root .side-stack:has(> .mat-panel.listing) {
+    z-index: 23;
+  }
+
+  /* The hand stands on the bar (a bar whose chips wrap is two rows tall, and used to lie over the hand's plates). */
+  :root:root:root:root .dep-dock,
+  :root:root:root:root .dep-dock:has(.ship-hand),
+  :root:root:root:root .dep-dock:has(.cargo-hand) {
+    bottom: calc(var(--bar-rise, 98px) + 6px);
+  }
+  /*
+   * The bar's chips wrap among themselves at the left and the seal keeps its place at the right, so three chips make
+   * the bar two chip rows tall, not three rows with the seal alone on the last (and never wider than the screen).
+   */
+  :root:root:root:root .inv-bar {
+    box-sizing: border-box;
+    max-width: calc(100vw - 16px);
+  }
+  :root:root:root:root .inv-bar:has(> .bar-chips) {
+    flex-wrap: nowrap;
+  }
+  :root:root:root:root .inv-bar > .bar-chips {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  :root:root:root:root .inv-bar > .bar-chips ~ :is(button, .seal-submit) {
+    flex: none;
+  }
+
+  /*
+   * Loading: the building panel stands at the right, clear of the ship's note at the left. With a building picked
+   * it is one line (its name, the fold and 「看建築」), the tradehouse's choices on lines of their own under it.
+   */
+  :root:root:root :not(.side-stack) > .mat-panel:not(.listing) {
+    right: 8px;
+    left: auto;
+    max-width: calc(100vw - 16px);
+  }
+  :root:root:root .mat-panel:not(.listing):has(> .mat-cap-row.pick) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  :root:root:root .mat-panel:not(.listing):has(> .mat-cap-row.pick) > :not(.mat-head, .mat-cap-row) {
+    flex-basis: 100%;
+  }
+  :root:root:root .mat-panel:not(.listing) .mat-head b {
+    font-size: var(--fs-body);
+  }
+  :root:root:root .mat-panel:not(.listing) .mat-head small {
+    display: none;
+  }
+  :root:root:root .mat-panel:not(.listing) .mat-fold {
+    width: 22px;
+    height: 22px;
+  }
+  /* In a building's close-up the ship is out of view: its note does not wait at the screen's edge. */
+  :root:root:root:has(.lot-focus.on) .beat3d-pin > .inv-note {
+    visibility: hidden;
+  }
+
+  /* The way back from a building's close-up stands on the bar too: hung under the building it lay behind the bar. */
+  :root:root:root .beat3d-pin:has(> .lot-back) {
+    position: fixed;
+    top: auto;
+    bottom: calc(var(--bar-rise, 98px) + 12px);
+    left: 50%;
+    transform: none !important;
+  }
+  :root:root:root .beat3d-pin > .lot-back {
+    padding: 5px 16px 6px 10px;
+    font-size: var(--fs-body);
+    transform: translateX(-50%);
+  }
+}
+
+/*
+ * The whole table on a phone is five islands across 390px, each with a name badge, a player's plate and a ship's tag:
+ * the badges lay over the plates and the 「＋」 of the ships. A player's island badge is its landmark alone there (the
+ * plate under it says whose it is; a tap opens the island's name and rules as before); 巴扎港 has no landmark icon and
+ * keeps its name.
+ */
+@media (max-width: 640px) {
+  :root:root:root .island-badge > button:has(> .isle-icon) {
+    gap: 0;
+    padding: 2px;
+    border-radius: 50%;
+    font-size: 0;
+  }
+  :root:root:root .island-badge > button > .isle-icon {
+    --size: 24px;
+  }
+}
+
+/*
+ * A short phone (under a browser's toolbars): the reveal's four cards shrink with the window's height (hudPhone.css),
+ * which cut the last rule row off. The picture gives its height to the rows instead.
+ */
+@media (max-width: 640px) and (max-height: 720px) {
+  :root:root:root .isle-card.small .isle-art {
+    height: 30%;
+  }
+  :root:root:root .isle-card.small:has(.glance-row:nth-child(3)) .isle-art {
+    height: 24%;
+  }
+  :root:root:root .isle-card.small .isle-body {
+    margin-bottom: 5%;
+    padding: 12px 5px 4px;
+  }
+}

@@ -52,6 +52,8 @@ import type { StageEnv } from './stage';
 import { useDeployStep } from './useDeployStep';
 import { useHudSafe } from './useHudSafe';
 import './hudPhone.css';
+import './hudPhoneStack.css';
+import { usePhone } from './usePhone';
 import { useInvestStep } from './useInvestStep';
 import { useIslandMoments } from './useIslandMoments';
 import { useTideSweep } from './useTideSweep';
@@ -486,12 +488,19 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
   const dockRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const rivalRef = useRef<HTMLDivElement>(null);
-  const topHud = useMemo(() => [marketRef, rivalRef], []);
-  // The rivals' row hangs from the market strip's bottom edge (--hud-top also counts the row itself).
+  const tideRef = useRef<HTMLDivElement>(null);
+  // On a phone the dark tide's chip is a row of its own under the market strip (hudPhone.css), so it counts as HUD there.
+  const phone = usePhone();
+  const topHud = useMemo(() => (phone ? [marketRef, tideRef, rivalRef] : [marketRef, rivalRef]), [phone]);
+  // The rivals' row hangs from the market strip's bottom edge (--hud-top also counts the row itself), and a phone's
+  // hand stands on the bar's top edge, however many rows the bar's chips take (--bar-rise).
   useEffect(() => {
     const update = () => {
       const bottom = marketRef.current?.getBoundingClientRect().bottom;
       if (bottom !== undefined) document.documentElement.style.setProperty('--market-bottom', `${Math.round(bottom)}px`);
+      const bar = barRef.current;
+      // Its laid-out box, not its rectangle on screen: the bar slides in when a step arrives.
+      if (bar) document.documentElement.style.setProperty('--bar-rise', `${Math.round(bar.offsetHeight + (Number.parseFloat(getComputedStyle(bar).bottom) || 0))}px`);
     };
     update();
     const timer = setInterval(update, 300);
@@ -688,7 +697,7 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
       {cardUp && !holdCards && <RoundCardShow key={board.round} cards={startCards} auto={watching} onDone={() => setCardRound(board.round)} />}
       {ready && !finished && tideSeason && <div className="tide-season" aria-hidden="true" />}
       {/* V0.8 prototype: the dark tide (its two candidates, then the one picked) stays in view the whole match. */}
-      {ready && !finished && board.round > 0 && tide.candidates.length > 0 && <TideChip status={tide} round={board.round} />}
+      {ready && !finished && board.round > 0 && tide.candidates.length > 0 && <TideChip ref={tideRef} status={tide} round={board.round} />}
       {ready && drafting && <IslandDraft key={drafting.id} context={drafting.context} onSubmit={(a) => session.submit(drafting.id, a)} />}
       {ready && showIslands && chosen?.type === 'islands-chosen' && <IslandReveal islands={chosen.islands} seats={seats} onClose={() => setIslandsSeen(true)} {...(watching ? { watchingLeft: islandsLeft } : {})} />}
       {resultUp && (

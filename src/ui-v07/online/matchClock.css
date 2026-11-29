@@ -136,3 +136,30 @@
     animation: none;
   }
 }
+
+/*
+ * A phone: right under the top HUD stands the warehouse's line (ship pick) or the building panel (loading), about
+ * 38px tall (table3d/hudPhoneStack.css), so the notices and the others' clocks start under that line. They make way
+ * while the list of buildings is open over the table.
+ */
+@media (max-width: 640px) {
+  .mc-takeover,
+  .mc-others {
+    top: calc(var(--hud-top, 56px) + 46px);
+  }
+  .mc-waits {
+    top: calc(var(--hud-top, 56px) + 46px);
+  }
+  .mc-others ~ .mc-waits {
+    top: calc(var(--hud-top, 56px) + 74px);
+  }
+  .mc-takeover + .mc-others {
+    top: calc(var(--hud-top, 56px) + 98px);
+  }
+  .mc-takeover ~ .mc-waits {
+    top: calc(var(--hud-top, 56px) + 126px);
+  }
+  :root:has(.mat-panel.listing) :is(.mc-others, .mc-waits) {
+    visibility: hidden;
+  }
+}
