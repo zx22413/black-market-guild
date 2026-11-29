@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { t } from '../../i18n';
 import { track } from '../analytics/track';
 import { CloseIcon } from '../table3d/icons';
 import { DEV_LOG, LATEST_VERSION } from './entries';
@@ -25,8 +26,8 @@ export function DevLogPanel({ onClose }: DevLogPanelProps) {
     <div className="devlog-backdrop" role="dialog" aria-modal="true" aria-labelledby="devlog-title" onClick={onClose}>
       <div className="menu-panel devlog-card" onClick={(e) => e.stopPropagation()}>
         <header className="devlog-head">
-          <h2 id="devlog-title">開發日誌</h2>
-          <button type="button" className="devlog-close" aria-label="關閉" title="關閉" onClick={onClose}>
+          <h2 id="devlog-title">{t('devlog.title')}</h2>
+          <button type="button" className="devlog-close" aria-label={t('devlog.close')} title={t('devlog.close')} onClick={onClose}>
             <CloseIcon />
           </button>
         </header>
@@ -35,7 +36,7 @@ export function DevLogPanel({ onClose }: DevLogPanelProps) {
             <article key={entry.version} className="devlog-entry">
               <h3>
                 <span className="devlog-version">{entry.version}</span>
-                {index === 0 && <span className="menu-tag">最新</span>}
+                {index === 0 && <span className="menu-tag">{t('devlog.latest')}</span>}
                 <time>{entry.date}</time>
               </h3>
               <p className="devlog-title">{entry.title}</p>
