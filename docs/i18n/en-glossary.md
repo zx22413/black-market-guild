@@ -208,3 +208,9 @@ Auto-play（託管）、Spectators（觀眾席）、Remove（移出）、Stay in
 - 教學的暗潮課簡介寫「3 回合」，實際是 4 回合（已改）。
 - V0.8 開發日誌日期寫 2026-11-23，實際部署是 2026-11-29。
 - 結果畫面「End」（終）印章可能超出圓圈，沒有實際看過。
+
+### 2026-11-30 結果
+
+已採用 A 區的 7 項（Perk／Drawback、Receipt、Looted、Raw roll、Resume、Spectate、Join）與 C 區的 chip → button，語言檔與相關句子（教學的「tap Resume」、「tap Join」、鎖房訊息等）一併改了；C 區其餘三項保留（Deploy、Final value、Dev Log）。
+
+「黑市大開（Open Market）」不用改：它是 V0.8 原型的「晚期牌」，現行規則 `lateCards: 0`、設計文件也沒有這張牌，玩家不會看到；程式裡保留該效果與英文名，之後若啟用再檢查。

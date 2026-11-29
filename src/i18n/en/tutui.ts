@@ -26,7 +26,7 @@ export const tutuiEn: Catalog<keyof typeof tutuiZh> = {
   'tutui.end.next': 'Next: {title}',
   'tutui.screen.loading': 'Preparing the harbor…',
   'tutui.die.aria': 'Final value {successMin} to {dieMax} arrives, 1 to {sinkMax} sinks',
-  'tutui.die.start': 'Start die',
+  'tutui.die.start': 'Raw roll',
   'tutui.die.event': 'Event',
   'tutui.die.role': 'Role',
   'tutui.die.equals': '=',

@@ -98,7 +98,7 @@ export const lessonsEn: Catalog<keyof typeof lessonsZh> = {
   'lessons.tide.summary': '4 rounds: Undertow candidates, Undertow Rising, blocking the tide with a building, the Grand Bazaar.',
   'lessons.tide.candidates.title': 'Undertow Candidates',
   'lessons.tide.candidates.l1': 'In rounds {from}–{to} of every match, Undertow Rising is flipped and one of these two tides is revealed. It stays in effect until the end.',
-  'lessons.tide.candidates.l2': 'This match it’s the Storm Tide or the Crash Tide; click a chip to see its effect. The tutorial is shortened to {rounds} rounds, so it comes early.',
+  'lessons.tide.candidates.l2': 'This match it’s the Storm Tide or the Crash Tide; click a button to see its effect. The tutorial is shortened to {rounds} rounds, so it comes early.',
   'lessons.tide.bet.title': 'Bet: Build Early',
   'lessons.tide.bet.l1': 'A Drydock blocks the Storm Tide and a Trading House blocks the Crash Tide. Building now is a bet; if you guess wrong, the building still has its usual effect.',
   'lessons.tide.bet.l2': 'This lesson, bet on the Storm Tide and build a Drydock.',
