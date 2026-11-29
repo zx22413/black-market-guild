@@ -393,3 +393,58 @@
     height: 30px;
   }
 }
+
+/*
+ * The market strip is one row on a phone: four price tags, each the good's icon, its price and its demand. The
+ * good's name and the strip's own 「黑市」 label make way (the icon says which good; a tap on it names it), which
+ * gives the table a row's height back. 「通緝中」 takes a slim line of its own under the tags when it stands.
+ */
+@media (max-width: 640px) {
+  :root:root:root:root .inv-market:not(.betting) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 5px 6px;
+  }
+  :root:root:root:root .inv-market:not(.betting) > b,
+  :root:root:root:root .inv-market:not(.betting) .inv-name {
+    display: none;
+  }
+  /* A tag is about 88px wide: tighter padding, a smaller icon, and no room spent on the spaces between its parts. */
+  :root:root:root:root .inv-market:not(.betting) .inv-chip:not(.wanted) {
+    padding-right: 4px;
+    padding-left: 15px;
+  }
+  :root:root:root:root .inv-market:not(.betting) .inv-line {
+    gap: 2px;
+    justify-content: space-between;
+    font-size: 0;
+  }
+  :root:root:root:root .inv-market:not(.betting) .inv-line > b {
+    font-size: 14px;
+  }
+  :root:root:root:root .inv-market:not(.betting) .inv-line .good-ic {
+    width: 17px;
+    height: 17px;
+  }
+  :root:root:root:root .inv-market:not(.betting) .inv-line .need {
+    margin-right: 0;
+    margin-left: 0;
+    font-size: 11px;
+  }
+  :root:root:root:root .inv-market:not(.betting) .inv-chip.wanted {
+    grid-column: 1 / -1;
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 1.4;
+  }
+}
+/* The narrowest phones (a tag is about 80px): the price a size smaller, the hole's side a little tighter. */
+@media (max-width: 380px) {
+  :root:root:root:root .inv-market:not(.betting) .inv-chip:not(.wanted) {
+    padding-right: 3px;
+    padding-left: 13px;
+  }
+  :root:root:root:root .inv-market:not(.betting) .inv-line > b {
+    font-size: 13px;
+  }
+}
