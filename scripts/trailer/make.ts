@@ -9,6 +9,8 @@ import type { CutTime, Format, Shot } from './plan';
 //
 // --plan v08 cuts the V0.8 trailer (plan-v08.ts, docs/promo/trailer-v08-plan.md) instead of the V0.7.1 one (plan.ts).
 //
+// --lang en films the pages in English and uses the English captions (plan-v08.ts CARDS_EN).
+//
 // --format tall makes the portrait cut (1080×1920, phone layout) for IG stories and Threads.
 //
 // --base http://localhost:5175/v07.html films from a dev server on another port.
@@ -24,7 +26,11 @@ const DUCK_RAMP = 0.6;
 
 const opts = args();
 const plan = (opts.get('plan')?.[0] === 'v08' ? await import('./plan-v08') : await import('./plan')) as typeof import('./plan');
-const { BEDS, CARDS, CARRY_ON, HITS, ORDER, SHOTS, SKIP_SOUNDS, TAKE_IDS, shotIn, takeOf } = plan;
+const { BEDS, CARRY_ON, HITS, ORDER, SHOTS, SKIP_SOUNDS, TAKE_IDS, shotIn, takeOf } = plan;
+/** --lang en: the English cut (the pages read &lang=en, the captions come from CARDS_EN). */
+const lang = opts.get('lang')?.[0] === 'en' ? 'en' : 'zh';
+const langQuery = lang === 'en' ? '&lang=en' : '';
+const CARDS = lang === 'en' ? ((plan as { CARDS_EN?: typeof plan.CARDS }).CARDS_EN ?? plan.CARDS) : plan.CARDS;
 const work = opts.get('work')?.[0];
 const out = opts.get('out')?.[0];
 if (!work || !out) throw new Error('--work and --out are required');
@@ -48,7 +54,7 @@ if (!opts.has('skip-film')) {
     fs.rmSync(dir, { recursive: true, force: true });
     const clips = SHOTS.filter((s) => s.take === take).map((s) => shotIn(s, format)).flatMap((s) => ['--clip', `${s.name}:${s.anchor ? `@${s.anchor}+` : ''}${s.from}-${s.to}:${s.slow}`]);
     const { page, size, scale } = takeOf(take, format);
-    tsx('capture.ts', ['--page', page, '--out', dir, '--fps', String(FPS), '--size', size, '--scale', String(scale), ...clips]);
+    tsx('capture.ts', ['--page', page + langQuery, '--out', dir, '--fps', String(FPS), '--size', size, '--scale', String(scale), ...clips]);
   }
 }
 
@@ -57,7 +63,7 @@ const cardFile = (i: number): string => `${work}/cards/card-${i}.png`;
 if (!opts.has('skip-cards')) {
   fs.mkdirSync(`${work}/cards`, { recursive: true });
   CARDS.forEach((c, i) => {
-    const query = `dev=trailer&part=card${format === 'tall' ? '&format=tall' : ''}&card=${c.card}${c.text ? `&text=${encodeURIComponent(c.text)}` : ''}${c.place ? `&place=${c.place}` : ''}${c.lines ? `&lines=${c.lines}` : ''}`;
+    const query = `dev=trailer&part=card${langQuery}${format === 'tall' ? '&format=tall' : ''}&card=${c.card}${c.text ? `&text=${encodeURIComponent(c.text)}` : ''}${c.place ? `&place=${c.place}` : ''}${c.lines ? `&lines=${c.lines}` : ''}`;
     const { size, scale } = takeOf('open', format);
     tsx('still.ts', ['--page', query, '--out', cardFile(i), '--size', size, '--scale', String(scale)]);
   });

@@ -102,6 +102,23 @@ export const CARDS: readonly Card[] = [
   { card: 'end', shot: 'end', at: 0.3, lines: 'v08' },
 ];
 
+/** The English trailer's cards (make.ts --lang en): the same cuts, English captions; the end card reads &lang=en itself. */
+export const CARDS_EN: readonly Card[] = [
+  { card: 'genre', shot: 'open', at: 2.1 },
+  { card: 'caption', text: 'Sell materials, or make your ship [stronger]', shot: 'ship', at: 0.1, place: 'top' },
+  { card: 'caption', text: 'Load goods, ship them to the [Black Market]', shot: 'invest', at: 0.1, place: 'top' },
+  { card: 'caption', text: 'The dice decide [how many] crates you lose', shot: 'rival-drop', at: 0.1 },
+  { card: 'caption', text: 'Everyone ships the same goods, prices [crash]', shot: 'market', at: 0.1 },
+  { card: 'caption', text: 'Midway, the [Tide] turns', shot: 'tide', at: 0.3 },
+  { card: 'caption', text: 'Everyone sends a role in [secret]', shot: 'deploy', at: 0.1, place: 'top' },
+  { card: 'caption', text: 'Warehouses lose [half] their goods', shot: 'sweep', at: 0.1 },
+  { card: 'caption', text: 'Final round: roll [two dice], keep the higher', shot: 'final', at: 0.3 },
+  { card: 'caption', text: 'Raise: roll a 6, sell for [4×]', shot: 'raise', at: 0.1, place: 'top' },
+  { card: 'caption', text: 'Roll a [1] and the ship sinks', shot: 'rival-dice', at: 0.1 },
+  { card: 'caption', text: 'Will you make [port]?', shot: 'yours-dice', at: 0.1 },
+  { card: 'end', shot: 'end', at: 0.3, lines: 'v08' },
+];
+
 /** Cards that run on into later shots. */
 export const CARRY_ON: Readonly<Record<string, string>> = { deploy: 'reveal', 'rival-dice': 'rival-sink', 'yours-dice': 'yours-arrive' };
 
