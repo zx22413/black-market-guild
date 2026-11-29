@@ -2,8 +2,8 @@
  * A phone's HUD as two stacks that never share a spot (Table3DScreen.tsx; loaded after hudPhone.css).
  *
  * Top, from the screen's edge down: the event chips level with the menu, the market strip, the dark tide as one
- * line, the rivals' plates (ship pick and loading), then the warehouse and the buildings on one line (ship pick) or
- * the building panel (loading). Each row hangs from the measured edge above it (--market-bottom from Table3DScreen,
+ * line, then the warehouse and the buildings on one line (ship pick) or the building panel (loading). The other
+ * players' cash, goods and status are in the standings (排行), not on a row of plates here. Each row hangs from the measured edge above it (--market-bottom from Table3DScreen,
  * --hud-top from useHudSafe, which counts the tide's line on a phone), so a third market line or a missing row moves
  * the rows under it instead of covering them.
  *
@@ -52,16 +52,8 @@
     max-width: calc(100vw - 36px);
   }
 
-  /* Row 4: the rivals, under the tide's line when there is one. */
-  :root:root:root .rival-row {
-    top: calc(var(--market-bottom, 121px) + 6px);
-  }
-  :root:root:root:has(.tide-chip) .rival-row {
-    top: calc(var(--market-bottom, 121px) + 40px);
-  }
-
   /*
-   * Row 5 while the ship is picked: the warehouse is one line of counts, and the buildings fold to a small button
+   * Row 4 while the ship is picked: the warehouse is one line of counts, and the buildings fold to a small button
    * beside it. Both wrap when a count carries its "−2" or the tide's mark.
    */
   :root:root:root .side-stack {
@@ -331,5 +323,73 @@
     grid-row: 1 / span 3;
     padding: 4px 10px;
     white-space: nowrap;
+  }
+}
+
+/*
+ * A building picked on a phone: the camera goes to its close-up while the list is still open, and the full list lay
+ * over the very building it showed. The list folds to what the choice needs: the picked building's card with its
+ * line across the top, the other two as small cards side by side (picture, name, crates) to switch to, so the
+ * close-up shows between the list and the bar.
+ */
+@media (max-width: 640px) {
+  :root:root:root:has(.lot-focus.on) .mat-panel.listing {
+    gap: 4px;
+    padding: 6px;
+  }
+  :root:root:root:has(.lot-focus.on) .mat-panel.listing .mat-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  :root:root:root:has(.lot-focus.on) .mat-panel.listing .mat-card {
+    grid-template-columns: 32px 1fr;
+    gap: 6px;
+    padding: 3px 5px;
+  }
+  :root:root:root:has(.lot-focus.on) .mat-panel.listing .mat-card .mat-art {
+    width: 32px;
+    height: 32px;
+    border-radius: 5px;
+  }
+  :root:root:root:has(.lot-focus.on) .mat-panel.listing .mat-card:not(.sel) :is(.mat-text, .mat-shield) {
+    display: none;
+  }
+  :root:root:root:has(.lot-focus.on) .mat-panel.listing .mat-card:not(.sel) .mat-body {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 2px 6px;
+  }
+  :root:root:root:has(.lot-focus.on) .mat-panel.listing .mat-card.sel {
+    grid-column: 1 / -1;
+    grid-template-columns: 44px 1fr;
+    order: -1;
+  }
+  :root:root:root:has(.lot-focus.on) .mat-panel.listing .mat-card.sel .mat-art {
+    width: 44px;
+    height: 44px;
+  }
+  /* The picked card: name, what it stops and its crates on one line, its rule line under them. */
+  :root:root:root:has(.lot-focus.on) .mat-panel.listing .mat-card.sel .mat-body {
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: 1px 6px;
+  }
+  :root:root:root:has(.lot-focus.on) .mat-panel.listing .mat-card.sel .mat-text {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  :root:root:root:has(.lot-focus.on) .mat-panel.listing .mat-card.sel .mat-cost {
+    justify-self: end;
+  }
+  /* The tradehouse's choice is one line: its caption, then the buttons. */
+  :root:root:root:has(.lot-focus.on) .mat-panel.listing .mat-protect {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 6px;
+  }
+  :root:root:root:has(.lot-focus.on) .mat-panel.listing .mat-protect button {
+    height: 30px;
   }
 }

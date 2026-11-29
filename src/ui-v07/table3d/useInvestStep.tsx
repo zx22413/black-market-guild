@@ -721,7 +721,7 @@ export function useInvestStep(env: StageEnv | null): StageParts | null {
     ...(shipPhase ? { bareShot: true } : {}),
     ...(sideView ? { sideShot: true } : {}),
     ...(sideView ? { cameraRig: (safe: SafeArea) => <ShipSideCamera angle={home} shot="ship" lot={lotLook} lotLeft={phone ? 0 : MATERIAL_PANEL_ROOM} {...(shownShip ? { ship: shownShip } : {})} safe={phone ? safe : { ...safe, right: Math.max(safe.right, shipPhase ? SHIP_INFO_ROOM : RANK_RAIL_ROOM) }} /> } : {}),
-    ...(phone ? { rivalRow: true } : { closeShot: true }),
+    ...(phone ? { rivalsFolded: true } : { closeShot: true }),
     scene: (
       <>
         {typed ? (

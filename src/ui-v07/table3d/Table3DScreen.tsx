@@ -41,7 +41,7 @@ import { PLAYER_ISLAND_RADIUS, seatPosition } from '../../ui/scene/layout';
 import type { FitPoint } from '../../ui/scene/CameraRig';
 import { around } from '../scene/focusMath';
 import { OWN_BADGE_LIFT, OWN_PLATE_REACH } from './stage';
-import { rivalPlates, seatPlates } from './seatPlates';
+import { seatPlates } from './seatPlates';
 import { seaTagPins } from './seaTags';
 import { FACILITY_LABELS, SKILL_LABELS, facilityShield, facilityText, skillText } from '../table/v08Text';
 import { SHIP_TYPE_LABELS, SHIP_TYPE_TEXT } from '../labels';
@@ -410,9 +410,10 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
   const badgesNow = resolution.stage === 'wanted' ? islandBadges.map((pin) => ({ ...pin, hidden: true })) : islandBadges;
   // A shot too close for the other islands to be on screen: the standings carry their cash, goods and status.
   const closeShot = step?.closeShot === true;
-  const rivalRow = step?.rivalRow === true;
+  // A phone's close shot: the others' plates step aside too, but the standings stay folded (排行 opens them).
+  const rivalsFolded = step?.rivalsFolded === true;
   const viewerId = seats.find((s) => s.isViewer)?.id;
-  const closeUp = closeShot || rivalRow;
+  const closeUp = closeShot || rivalsFolded;
   // In a close shot the island's front rim is under the decision bar: the player's own plate sits on the island, below the build button.
   const [ownX, , ownZ] = viewerId ? seatPosition(angles[laneOf(viewerId)]!) : [0, 0, 0];
   const stepAside = (pin: TablePin): TablePin => {
@@ -487,13 +488,12 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
   const marketRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const rivalRef = useRef<HTMLDivElement>(null);
   const tideRef = useRef<HTMLDivElement>(null);
   // On a phone the dark tide's chip is a row of its own under the market strip (hudPhone.css), so it counts as HUD there.
   const phone = usePhone();
-  const topHud = useMemo(() => (phone ? [marketRef, tideRef, rivalRef] : [marketRef, rivalRef]), [phone]);
-  // The rivals' row hangs from the market strip's bottom edge (--hud-top also counts the row itself), and a phone's
-  // hand stands on the bar's top edge, however many rows the bar's chips take (--bar-rise).
+  const topHud = useMemo(() => (phone ? [marketRef, tideRef] : [marketRef]), [phone]);
+  // A phone's rows hang from the market strip's bottom edge (--market-bottom), and its hand stands on the bar's top
+  // edge, however many rows the bar's chips take (--bar-rise).
   useEffect(() => {
     const update = () => {
       const bottom = marketRef.current?.getBoundingClientRect().bottom;
@@ -629,16 +629,6 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
       </TableCanvas>
 
       <MarketStrip ref={marketRef} board={board} prices={resolution.marketPrices} changed={resolution.changedGoods} />
-      {ready && rivalRow && (
-        <div ref={rivalRef} className="rival-row" data-focus="rivals">
-          {rivalPlates(
-            seats,
-            board,
-            (id) => (deciding ? (waiting.has(id) ? '思考中' : '已決定') : ''),
-            (id) => (board.players[id]?.cash ?? 0) + (resolution.cashBonus[id] ?? 0),
-          )}
-        </div>
-      )}
       {looked && <IslandPeek seat={seats.find((s) => s.id === looked)!} board={board} rules={rules} cash={(board.players[looked]?.cash ?? 0) + (resolution.cashBonus[looked] ?? 0)} onClose={() => setLookedAt(null)} />}
       <div className="t3-menu">
         <span data-focus="round" className="t3-round">{roundLabel(board.round, rounds, tide, eventsOn(rules))}</span>

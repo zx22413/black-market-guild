@@ -3609,26 +3609,6 @@ button .info-tip-anchor {
   color: inherit;
 }
 
-/* The other players' plates in one row under the market strip (a phone's loading step). */
-.rival-row {
-  position: absolute;
-  top: calc(var(--market-bottom, 56px) + 10px);
-  left: 50%;
-  z-index: 3;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 10px;
-  width: calc(100vw - 16px);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-.rival-row > span {
-  flex: 1 1 0;
-  min-width: 0;
-  pointer-events: auto;
-}
-
 /*
  * The loading step's stack labels stand on top of their crates (hung under them they would hide the chosen building's
  * preview): one line, the good's icon and the count, with the restock clock above. The warehouse note is one line under

@@ -68,10 +68,10 @@ export interface StageParts {
    */
   readonly closeShot?: boolean;
   /**
-   * The other players' plates as one row under the market strip instead of on their islands (a phone,
-   * where the plates beside each island would cut up the harbor).
+   * A phone's close shot: the other players' plates and badges give way as in `closeShot`, but the standings stay
+   * folded (the phone has no room to keep them open, nor for a row of plates); 排行 opens them.
    */
-  readonly rivalRow?: boolean;
+  readonly rivalsFolded?: boolean;
 }
 
 /** "你的船" / "黑潮會的船"; with `typed` (the ship bays) the ship's own name: "黑潮會的巨鯨號". */

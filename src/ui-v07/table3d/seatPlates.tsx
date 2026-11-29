@@ -58,11 +58,3 @@ export function seatPlates(
     };
   });
 }
-
-/**
- * The other players' plates for one row under the market strip: on a phone their islands are too far apart
- * for plates beside each, and the plates would cut the harbor and its lanes to pieces.
- */
-export function rivalPlates(seats: readonly BeatSeat[], board: Board, status: (id: PlayerId) => string, cashOf: (id: PlayerId) => number): ReactNode[] {
-  return seats.filter((s) => !s.isViewer).map((s) => <span key={s.id}>{plateOf(s, false, board, status(s.id), false, cashOf)}</span>);
-}

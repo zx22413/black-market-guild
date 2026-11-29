@@ -685,37 +685,6 @@
   }
 }
 
-/* The rivals' plates share one row: name, cash and status on a line, their goods under it, all a little smaller (the colour ribbon keeps its room on the left). */
-@media (max-width: 640px) {
-  :root:root:root .rival-row .beat3d-plate {
-    display: block;
-    padding: 2px 3px 2px 13px;
-    font-size: 10px;
-  }
-  :root:root:root .rival-row .plate-head {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 0 2px;
-    white-space: nowrap;
-  }
-  :root:root:root .rival-row .inv-plate .plate-cash {
-    margin-left: 0;
-  }
-  :root:root:root .rival-row .status-mark svg {
-    width: 12px;
-    height: 12px;
-  }
-  :root:root:root .rival-row .inv-stock {
-    gap: 2px;
-    font-size: 10.5px;
-  }
-  :root:root:root .rival-row .inv-stock .good-ic {
-    width: 12px;
-    height: 12px;
-  }
-}
-
 /*
  * The decision bar's ⓘ sits inside the bar's top right, in the parchment colour (dark on the wooden bar it looked
  * misplaced, half over the frame); the bar keeps a little more room above its chips and seal for it.
