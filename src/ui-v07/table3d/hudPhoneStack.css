@@ -288,3 +288,48 @@
     padding: 12px 5px 4px;
   }
 }
+
+/*
+ * The picked ship's info card stands over the hand on a phone, where it lay over most of the ship. The skill is a
+ * slim box: its name and line at the left, the button that opens it at the right (not a row of its own), and the
+ * 「骰值表」 fold mark belongs to the card's own header only, not to the skill's.
+ */
+@media (max-width: 640px) {
+  :root:root:root:root .ship-strip .ship-skill header::after {
+    content: none;
+  }
+  :root:root:root .ship-strip:not(.idle) {
+    min-height: 0;
+    padding: 5px 10px 6px;
+  }
+  :root:root:root .ship-strip .ship-skill {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 1px 8px;
+    margin-top: 4px;
+    padding: 4px 6px 4px 8px;
+  }
+  :root:root:root .ship-strip .ship-skill > header,
+  :root:root:root .ship-strip .ship-skill > p,
+  :root:root:root .ship-strip .ship-skill > .ship-skill-why {
+    grid-column: 1;
+  }
+  :root:root:root .ship-strip .ship-skill > header {
+    gap: 5px;
+  }
+  :root:root:root .ship-strip .ship-skill > header b {
+    font-size: var(--fs-body);
+  }
+  :root:root:root .ship-strip .ship-skill-state {
+    margin-left: 0;
+  }
+  :root:root:root .ship-strip .ship-skill > p {
+    line-height: 1.3;
+  }
+  :root:root:root .ship-strip .ship-skill-open {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+}
