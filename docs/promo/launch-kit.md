@@ -347,3 +347,5 @@ V0.8 已部署（協定版本 9）。獨立遊戲板（bsn=60603、snA=584）與
 - 語言檔進了 `labels` 這個 chunk（約 234 kB，gzip 74 kB），兩種語言一起載入；之後想省可以依語言拆分。
 
 **2026-11-30 已部署**（Worker 版本 `c870b146`，`contrabay.lbdog.uk`）：語言切換、英文介面與教學與開發日誌、`?lang=en`、英文問卷、補位電腦英文名、新 icon。部署後用 `curl` 確認首頁送出的主程式檔和建置的一致、`favicon-32.png` 與 `og-card-en.jpg` 都是 200；用瀏覽器開正式站 `?lang=en` 看選單是英文、主控台沒有錯誤，按「繁體中文」後重新載入成中文、網址的 `?lang=` 被清掉。沒有測線上房間（要 Turnstile）。接下來：連結預覽接英文卡、分析記語言（見上一段「已知缺口」）。
+
+**2026-11-30 第二次部署**（Worker 版本 `040afc45`）：英文連結預覽（`server/preview.ts`）。用 `curl` 以 Discordbot 的身分抓 `https://contrabay.lbdog.uk/?lang=en&src=reddit`：`og:title`、`og:description`、`og:image`（`og-card-en.jpg`）、`og:locale`、`og:url`、`<title>`、`<html lang>` 都是英文；`/` 與 `/?lang=zh` 仍是中文；`og-card-en.jpg`、`og-card.jpg`、`favicon-32.png`、`/v07.html` 都 200，`/api/nope` 404，舊的 workers.dev 網址也 200。瀏覽器開正式站 `?lang=en` 選單是英文、主控台沒有錯誤。**沒有用 Facebook／Discord 的除錯工具看實際縮圖**：Facebook 有快取，貼新連結前可到 <https://developers.facebook.com/tools/debug/> 重新抓取。
