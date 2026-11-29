@@ -448,3 +448,52 @@
     font-size: 13px;
   }
 }
+
+/*
+ * A ship card on a phone is about 58px wide, so the skill's mark hung on its top edge (「可開啟」, or the skill's name)
+ * spans the whole card and lay over the rest clock in the picture's top corner. The clock sits in the picture's
+ * bottom corner there (the picture is 54px tall, 34px on a short screen; the card's padding is 3px).
+ */
+@media (max-width: 640px) {
+  :root:root:root:root .ship-hand .ship-rest {
+    top: calc(3px + 54px - 18px);
+    left: 5px;
+  }
+}
+@media (max-width: 640px) and (max-height: 700px) {
+  :root:root:root:root .ship-hand .ship-rest {
+    top: calc(3px + 34px - 18px);
+  }
+}
+
+/* The ship's note is 150px wide on a phone, and the raise's six dice faces ran past its right edge: it is as wide as they are (about 200px), no wider. */
+@media (max-width: 640px) {
+  :root:root:root:root .inv-note:has(.raise-dice) {
+    max-width: 232px;
+  }
+}
+
+/*
+ * The last round on a phone: the voyage event's chip, the last round's chip and a round label that reads
+ * 「第 N 回合・最後一回合」 are wider together than the screen, and the label lay over the chips. There the label is only
+ * 「第 N 回合」 (the red flag chip beside it says it is the last) and both chips are their icons alone; a tap on a chip
+ * still opens its name and lines.
+ */
+@media (max-width: 640px) {
+  :root:root:root .t3-menu .t3-round .round-tail {
+    display: none;
+  }
+  :root:root:root .hud-events:has(.event-chip.final) .event-chip > b {
+    display: none;
+  }
+  :root:root:root .hud-events .event-chip.final {
+    padding: 3px 8px;
+  }
+}
+
+/* The advance cards' pips hang under the round label (advancePips.css): on a phone the market strip starts a little lower to leave them their line. */
+@media (max-width: 640px) {
+  :root:root:root:root:has(.advance-pips) .inv-market {
+    top: calc(max(8px, env(safe-area-inset-top)) + 58px);
+  }
+}

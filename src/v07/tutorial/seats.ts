@@ -64,5 +64,6 @@ export const F = {
   skill: (ship: ShipTypeId): FocusTarget => ({ kind: 'skill', ship }),
   raise: { kind: 'raise' },
   tide: { kind: 'tide' },
+  pips: { kind: 'pips' },
   stock: { kind: 'stock' },
 } as const satisfies Record<string, FocusTarget | ((...args: never[]) => FocusTarget)>;

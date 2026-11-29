@@ -3,22 +3,33 @@
 .tide-icon-wave { opacity: 0.55; }
 
 .round-card { width: min(380px, 100%); }
+/*
+ * A card's lines (暗潮將至, the last round) are read, not glanced at: left-aligned, one block a sentence, with the
+ * 「本回合結束」「預告」 mark on a line of its own above its sentence. Centred, with the mark inside the sentence, the
+ * lines broke at different places and ran together.
+ */
 .round-card ul {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-self: stretch;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
   font-size: var(--fs-body);
   line-height: 1.5;
+  text-align: left;
+}
+.round-card li {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
 }
 .round-card li.after-pick { opacity: 0; transition: opacity 500ms 200ms; }
 .round-card ul.picked li.after-pick { opacity: 1; }
 /* 暗潮將至: when each line happens (this round's end, or a forecast of the rounds after). */
 .round-card-when {
   display: inline-block;
-  margin-right: 6px;
   padding: 0 6px;
   border-radius: 4px;
   font-style: normal;
@@ -795,4 +806,93 @@
   .round-veil-held.event-hold .round-card-rising,
   .round-veil-held.event-hold[data-fx='bazaar'] .round-card-final { animation: event-card-in 600ms linear both; }
   [data-fx='flip'].turned .round-flip-inner { animation: none; }
+}
+
+/*
+ * A phone. The cards that wait for a tap (暗潮將至, the last round) carry lines to read, so they keep their width:
+ * the voyage event card's phone size (hudPhone.css, 260px or 220px, made for the tutorial's host card) squeezed
+ * them until the picked tide's tile stuck out past the card's edge and the lines broke every few characters. The
+ * tide tiles are a little smaller and grow less when picked, so the pair stays inside the card. The lines are
+ * a size smaller.
+ */
+@media (max-width: 640px) {
+  :root:root:root:root .round-veil-held .event-card.round-card {
+    width: min(340px, 100%);
+  }
+  .round-card-tides {
+    gap: 10px;
+    justify-content: center;
+    max-width: 100%;
+  }
+  .round-card-tide {
+    width: 96px;
+    padding: 8px 6px 6px;
+  }
+  .round-card-tide svg {
+    width: 40px;
+    height: 40px;
+  }
+  .round-card-tides.picked .round-card-tide.is {
+    transform: scale(1.08);
+  }
+  .round-card li {
+    font-size: 14px;
+  }
+}
+
+/*
+ * What the tide took, on a phone: four islands each carried a row of up to five title-sized chips, far wider than
+ * the screen, so the rows ran off both edges and over one another. There a label is a small block about 150px wide:
+ * 「暗潮捲走」 on its first line, the goods' counts wrapped under it two across, all at the note's size. The table's
+ * pins keep a label of that width on screen (TableCanvas clamps by the label's own box).
+ */
+@media (max-width: 640px) {
+  .tide-sweep-label {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+    width: max-content;
+    max-width: 150px;
+  }
+  :root:root:root:root .isle-chip.tide-sweep-chip {
+    gap: 3px;
+    padding: 1px 8px 1px 3px;
+    border-width: 1px;
+    font-size: 13px;
+    line-height: 1.4;
+    box-shadow: 0 1px 0 #06171d, 0 0 8px rgb(88 199 192 / 0.6);
+  }
+  :root:root:root:root .tide-sweep-chip:first-child {
+    flex-basis: 100%;
+    justify-content: center;
+    padding-left: 6px;
+  }
+  .tide-sweep-chip svg {
+    width: 14px;
+    height: 14px;
+    margin-left: 0;
+  }
+  .tide-sweep-chip .good-ic {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/*
+ * The card that turns to its dark side, on a phone: the phone's event card size (hudPhone.css) narrowed each face
+ * inside the 380px turning frame, so a face stood at the frame's left, and once turned (mirrored about the frame's
+ * middle) at its right, off the screen's centre. The frame itself takes the phone's size and the faces fill it.
+ */
+@media (max-width: 640px) {
+  .round-flip {
+    width: min(260px, 100%);
+  }
+  :root:root:root:root .round-flip .round-flip-face {
+    width: 100%;
+  }
+}
+@media (max-width: 640px) and (max-height: 700px) {
+  .round-flip {
+    width: min(220px, 100%);
+  }
 }

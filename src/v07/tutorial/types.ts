@@ -131,6 +131,8 @@ export type FocusTarget =
   | { readonly kind: 'raise' }
   /** V0.8: the dark tide chip under the voyage event (the candidates, then the tide). */
   | { readonly kind: 'tide' }
+  /** V0.8: the two advance cards' pips under the round label. */
+  | { readonly kind: 'pips' }
   /** The warehouse panel beside the ship pick. */
   | { readonly kind: 'stock' }
   /** A question the table asks before going on (「還沒做完」, submit anyway?). */

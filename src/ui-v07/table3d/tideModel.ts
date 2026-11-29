@@ -68,3 +68,37 @@ export function roundLabel(round: number, totalRounds: number, status: TideStatu
   if (!openEnded) return `第 ${round}／${totalRounds} 回合`;
   return status.finalRound === round ? `第 ${round} 回合・最後一回合` : `第 ${round} 回合`;
 }
+
+/** One of the event deck's two advance cards (game-design.md §12.1), as the pips under the round label show it. */
+export interface AdvanceCard {
+  readonly id: 'rising' | 'final';
+  readonly title: string;
+  /** Turned up already. */
+  readonly drawn: boolean;
+  /** The round it came up in, or the rounds it can still come up in. */
+  readonly line: string;
+}
+
+const window = (from: number, to: number): string => (from === to ? `第 ${from} 回合翻出` : `第 ${from}～${to} 回合翻出`);
+
+/**
+ * The deck's two advance cards in order, 暗潮將至 then 最後的大市集: which have come up (from public events only), and
+ * for one still in the deck the rounds the rules allow it (public: the windows are in the rulebook, the card's place is not).
+ */
+export function advanceCards(rules: Rules, status: TideStatus): readonly [AdvanceCard, AdvanceCard] {
+  const e = rules.v08.events;
+  return [
+    {
+      id: 'rising',
+      title: '暗潮將至',
+      drawn: status.risingRound !== null,
+      line: status.risingRound !== null ? `第 ${status.risingRound} 回合翻出了` : window(e.firstAdvanceFrom, e.firstAdvanceTo),
+    },
+    {
+      id: 'final',
+      title: '最後的大市集',
+      drawn: status.finalRound !== null,
+      line: status.finalRound !== null ? `第 ${status.finalRound} 回合翻出了，這是最後一回合` : window(e.secondAdvanceFrom, e.secondAdvanceTo),
+    },
+  ];
+}

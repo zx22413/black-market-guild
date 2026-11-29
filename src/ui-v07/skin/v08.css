@@ -160,8 +160,9 @@
   height: 2px;
   background: var(--c-gold-dark);
 }
-/* The way to the building's close-up: a small parchment key (the way back is the brass one under the building, .lot-back). */
-:root:not(.skin-classic) .mat-look {
+/* The way to the building's close-up: a small parchment key (the way back is the brass one under the building, .lot-back).
+   「換船」 on the ship's note is the same key, so it does not read as one of the note's status pills. */
+:root:not(.skin-classic) :is(.mat-look, .inv-swap) {
   padding: 2px 10px 3px;
   border: 0;
   border-radius: 4px;
@@ -170,7 +171,7 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75), 0 0 0 1px #6f5a36, 0 3px 0 #4f3a20;
   transition: transform 90ms, box-shadow 90ms;
 }
-:root:not(.skin-classic) .mat-look:active {
+:root:not(.skin-classic) :is(.mat-look, .inv-swap):active {
   transform: translateY(2px);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75), 0 0 0 1px #6f5a36, 0 1px 0 #4f3a20;
 }
@@ -179,7 +180,7 @@
   background: var(--c-grain), linear-gradient(180deg, #ffe08a, #edb93f 45%, #c98a1c);
   background-size: 160px 160px, auto;
 }
-:root:not(.skin-classic) .mat-look:focus-visible {
+:root:not(.skin-classic) :is(.mat-look, .inv-swap):focus-visible {
   outline: 2px solid var(--c-gold);
   outline-offset: 2px;
 }
@@ -304,10 +305,10 @@
   color: #9a2a22;
 }
 /*
- * 「開啟」, and 「回到船」 under a building's close-up (.lot-back): the chamfered key of layers.css (::before the edge and its lip, ::after the face with a sheen;
+ * 「開啟」, 「加注」 on the ship's note (.inv-raise), and 「回到船」 under a building's close-up (.lot-back): the chamfered key of layers.css (::before the edge and its lip, ::after the face with a sheen;
  * pressing drops the face onto the lip). Brass to open; taking it back (pressed) is parchment.
  */
-:root:not(.skin-classic) :is(.ship-skill-open, .lot-back) {
+:root:not(.skin-classic) :is(.ship-skill-open, .lot-back, .inv-raise) {
   --key-cut: 7px;
   --key-edge: linear-gradient(180deg, #b38a22, #6b4c10);
   --key-face: linear-gradient(180deg, #ffe08a, #edb93f 40%, #c98a1c);
@@ -323,8 +324,8 @@
   font-weight: 700;
   text-shadow: 0 1px 0 rgb(255 240 190 / 0.7);
 }
-:root:not(.skin-classic) :is(.ship-skill-open, .lot-back)::before,
-:root:not(.skin-classic) :is(.ship-skill-open, .lot-back)::after {
+:root:not(.skin-classic) :is(.ship-skill-open, .lot-back, .inv-raise)::before,
+:root:not(.skin-classic) :is(.ship-skill-open, .lot-back, .inv-raise)::after {
   --cut: var(--key-cut);
   content: '';
   position: absolute;
@@ -332,41 +333,41 @@
   clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
   pointer-events: none;
 }
-:root:not(.skin-classic) :is(.ship-skill-open, .lot-back)::before {
+:root:not(.skin-classic) :is(.ship-skill-open, .lot-back, .inv-raise)::before {
   inset: 0;
   background: var(--key-edge);
 }
-:root:not(.skin-classic) :is(.ship-skill-open, .lot-back)::after {
+:root:not(.skin-classic) :is(.ship-skill-open, .lot-back, .inv-raise)::after {
   --cut: calc(var(--key-cut) - 1px);
   inset: 1px 1px 4px;
   background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 50%), var(--key-face);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75), inset 0 -6px 10px -6px rgb(110 75 20 / 0.4);
   transition: inset 90ms, filter 120ms;
 }
-:root:not(.skin-classic) :is(.ship-skill-open, .lot-back)[aria-pressed='true'] {
+:root:not(.skin-classic) :is(.ship-skill-open, .lot-back, .inv-raise)[aria-pressed='true'] {
   --key-edge: linear-gradient(180deg, #8f7546, #4f3a20);
   --key-face: var(--c-grain), linear-gradient(180deg, #fff7e2, #ecdcb5 55%, #dcc596);
   background: none;
   font-weight: 400;
   text-shadow: none;
 }
-:root:not(.skin-classic) :is(.ship-skill-open, .lot-back):not(:disabled):hover::after {
+:root:not(.skin-classic) :is(.ship-skill-open, .lot-back, .inv-raise):not(:disabled):hover::after {
   filter: brightness(1.07) saturate(1.1);
 }
-:root:not(.skin-classic) :is(.ship-skill-open, .lot-back):not(:disabled):active {
+:root:not(.skin-classic) :is(.ship-skill-open, .lot-back, .inv-raise):not(:disabled):active {
   padding-top: 8px;
   padding-bottom: 5px;
 }
-:root:not(.skin-classic) :is(.ship-skill-open, .lot-back):not(:disabled):active::after {
+:root:not(.skin-classic) :is(.ship-skill-open, .lot-back, .inv-raise):not(:disabled):active::after {
   inset: 3px 1px 1px;
   box-shadow: inset 0 2px 4px rgb(80 50 10 / 0.45);
 }
-:root:not(.skin-classic) :is(.ship-skill-open, .lot-back):disabled {
+:root:not(.skin-classic) :is(.ship-skill-open, .lot-back, .inv-raise):disabled {
   filter: grayscale(0.75);
   opacity: 0.55;
   cursor: not-allowed;
 }
-:root:not(.skin-classic) :is(.ship-skill-open, .lot-back):focus-visible {
+:root:not(.skin-classic) :is(.ship-skill-open, .lot-back, .inv-raise):focus-visible {
   outline: 2px solid var(--c-gold);
   outline-offset: 2px;
 }
@@ -545,4 +546,18 @@
     inset 0 0 0 1px #b8fff8,
     0 3px 0 #06171d,
     0 0 22px rgb(88 199 192 / 0.9);
+}
+
+/* 「加注」 on the ship's note: the key at the note's size; raised (pressed), it is the dark seal that says the stake is on. */
+:root:not(.skin-classic) .inv-raise {
+  min-height: 30px;
+  margin-top: 0;
+  padding: 3px 14px 7px;
+  font-size: var(--fs-body);
+}
+:root:not(.skin-classic) .inv-raise[aria-pressed='true'] {
+  --key-edge: linear-gradient(180deg, #7a1f17, #3a0e09);
+  --key-face: linear-gradient(180deg, #8f2a1c, #5a1711);
+  color: #ffe08a;
+  font-weight: 700;
 }

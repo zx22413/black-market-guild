@@ -115,6 +115,10 @@ export const TIDE: TutorialScript = {
       '「暗潮將至」翻出來了，這局是風暴潮，你押對了。',
       `這回合結束時，每個倉庫每種貨少 ${e.warehouseLossPercent}%。能運的，趁現在運。`,
     ]),
+    step(invest(2), '推進牌', [F.pips], [
+      '回合下面這兩個點是兩張推進牌，翻出一張就亮一個。',
+      '「暗潮將至」是第一張。第二張「最後的大市集」翻出來，那回合就是最後一回合。',
+    ]),
     step(
       invest(2),
       '趁現在出貨',
@@ -146,8 +150,8 @@ export const TIDE: TutorialScript = {
     ]),
 
     // ── Round 4: 最後的大市集 ──
-    step(invest(4), '最後的大市集', [F.event, F.round], [
-      '「最後的大市集」翻出來，這就是最後一回合。',
+    step(invest(4), '最後的大市集', [F.event, F.round, F.pips], [
+      '「最後的大市集」翻出來，兩個點都亮了，這就是最後一回合。',
       `每種貨需求 +${e.openMarketDemand}、不會跌價，每艘船擲 ${e.lastGambleDice} 顆骰取高的。巨鯨號來不及到，不能選。`,
     ]),
     step(

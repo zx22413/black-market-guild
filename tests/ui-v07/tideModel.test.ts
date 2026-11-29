@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RULES_V08, type MatchEvent } from '../../src/v07/game';
-import { roundLabel, tideStatus, tideShield, tideText } from '../../src/ui-v07/table3d/tideModel';
+import { advanceCards, roundLabel, tideStatus, tideShield, tideText } from '../../src/ui-v07/table3d/tideModel';
 
 const events: MatchEvent[] = [
   { type: 'tide-candidates', candidates: ['storm', 'crash'] },
@@ -52,3 +52,32 @@ describe('round label', () => {
     expect(roundLabel(7, 10, { ...none, finalRound: 7 }, true)).toBe('第 7 回合・最後一回合');
   });
 });
+
+describe('the two advance cards under the round label', () => {
+  const none = { candidates: [], tide: null, risingRound: null, finalRound: null } as const;
+  const e = RULES_V08.v08.events;
+
+  it('are both face down at the start, each with the rounds it can come up in', () => {
+    const cards = advanceCards(RULES_V08, none);
+    expect(cards.map((c) => c.drawn)).toEqual([false, false]);
+    expect(cards[0]!.title).toBe('暗潮將至');
+    expect(cards[0]!.line).toBe(`第 ${e.firstAdvanceFrom}～${e.firstAdvanceTo} 回合翻出`);
+    expect(cards[1]!.title).toBe('最後的大市集');
+    expect(cards[1]!.line).toBe(`第 ${e.secondAdvanceFrom}～${e.secondAdvanceTo} 回合翻出`);
+  });
+
+  it('light one by one as they are drawn, and say the round', () => {
+    const rising = advanceCards(RULES_V08, { ...none, risingRound: 4 });
+    expect(rising.map((c) => c.drawn)).toEqual([true, false]);
+    expect(rising[0]!.line).toBe('第 4 回合翻出了');
+    const final = advanceCards(RULES_V08, { ...none, risingRound: 4, finalRound: 8 });
+    expect(final.map((c) => c.drawn)).toEqual([true, true]);
+    expect(final[1]!.line).toBe('第 8 回合翻出了，這是最後一回合');
+  });
+
+  it('says one round when a window is a single round (the tutorial)', () => {
+    const rules = { ...RULES_V08, v08: { ...RULES_V08.v08, events: { ...e, firstAdvanceFrom: 2, firstAdvanceTo: 2 } } };
+    expect(advanceCards(rules, none)[0]!.line).toBe('第 2 回合翻出');
+  });
+});
+

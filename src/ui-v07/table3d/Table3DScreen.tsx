@@ -30,6 +30,7 @@ import { SPECTATOR_CATCHUP_SECONDS, SPECTATOR_ISLANDS_SECONDS, SPECTATOR_REVEAL_
 import { resultRows } from './resultModel';
 import { RulesPanel } from './RulesPanel';
 import { RulesContext } from './rulesContext';
+import { AdvancePips } from './AdvancePips';
 import { TideChip } from './TideChip';
 import { roundCards } from './roundCard';
 import { launchWorks } from './facilityShow';
@@ -631,7 +632,16 @@ export function Table3DScreen({ session, onExit, rematch, autoplay = false, from
       <MarketStrip ref={marketRef} board={board} prices={resolution.marketPrices} changed={resolution.changedGoods} />
       {looked && <IslandPeek seat={seats.find((s) => s.id === looked)!} board={board} rules={rules} cash={(board.players[looked]?.cash ?? 0) + (resolution.cashBonus[looked] ?? 0)} onClose={() => setLookedAt(null)} />}
       <div className="t3-menu">
-        <span data-focus="round" className="t3-round">{roundLabel(board.round, rounds, tide, eventsOn(rules))}</span>
+        <span className="t3-round-wrap">
+        <span data-focus="round" className="t3-round">
+          {/* 「・最後一回合」 is a part of its own: a phone has no room for it beside the chips (hudPhoneStack.css). */}
+          {roundLabel(board.round, rounds, tide, eventsOn(rules))
+            .split(/(?=・)/)
+            .map((part, i) => (i === 0 ? part : <span key={part} className="round-tail">{part}</span>))}
+        </span>
+          {/* The event deck's two advance cards: how far the match has come (its length is not known in advance). */}
+          {ready && board.round > 0 && eventsOn(rules) && <AdvancePips status={tide} />}
+        </span>
         {ready && board.round > 0 && (
           <RankRail
             seats={seats}
