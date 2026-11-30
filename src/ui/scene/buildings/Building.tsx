@@ -1,46 +1,20 @@
 import type { ThreeElements } from '@react-three/fiber';
 import { useMemo } from 'react';
-import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
+import { BufferAttribute, BufferGeometry } from 'three';
 import type { AssetId } from '../../../game';
 import { goldGlowPatch, type GoldGlow } from '../goldGlow';
 import { BUILDING_DESIGNS } from './designs';
 import type { KitPart } from './kit';
-import { SWATCHES, type Mat } from './materials';
-import { partFaces, type Face } from './polyhedra';
+import { SWATCHES } from './materials';
+import { partArrays } from './partArrays';
 
-/**
- * One flat-shaded geometry for a whole model (a building, a prop). Vertex colors fade each solid from its
- * swatch's top color to its bottom color, the way Kenney's colormap gradients do.
- */
+/** One flat-shaded geometry for a whole model (a building, a prop): `partArrays`' triangles, ready to draw. */
 export function geometryFromParts(parts: readonly KitPart[]): BufferGeometry {
-  const positions: number[] = [];
-  const normals: number[] = [];
-  const colors: number[] = [];
-  const top = new Color();
-  const bottom = new Color();
-  const mixed = new Color();
-  const emit = (face: Face, p: readonly [number, number, number]): void => {
-    const [low, high] = face.span;
-    const t = high - low > 1e-6 ? (p[1] - low) / (high - low) : 1;
-    mixed.copy(bottom).lerp(top, t);
-    positions.push(...p);
-    normals.push(...face.normal);
-    colors.push(mixed.r, mixed.g, mixed.b);
-  };
-  for (const face of parts.flatMap(partFaces)) {
-    const swatch = SWATCHES[face.mat as Mat];
-    top.set(swatch.top);
-    bottom.set(swatch.bottom);
-    for (let i = 1; i < face.points.length - 1; i++) {
-      emit(face, face.points[0]!);
-      emit(face, face.points[i]!);
-      emit(face, face.points[i + 1]!);
-    }
-  }
+  const { positions, normals, colors } = partArrays(parts);
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('normal', new Float32BufferAttribute(normals, 3));
-  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new BufferAttribute(normals, 3));
+  geometry.setAttribute('color', new BufferAttribute(colors, 3));
   return geometry;
 }
 
