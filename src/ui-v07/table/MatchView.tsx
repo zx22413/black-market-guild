@@ -1,15 +1,14 @@
-import { Suspense, lazy } from 'react';
 import { useMatchAnalytics } from '../analytics/useMatchAnalytics';
 import { t } from '../../i18n';
 import type { GameSession } from '../session/gameSession';
+import { useOnDemand } from '../onDemand';
+import { table3DCode } from '../table3d/loadTable3D';
 import type { Rematch } from '../table3d/ResultCard';
 import { TableScreen } from './TableScreen';
 
 // The match screen: the 3D table (loaded on demand, it is the heavy part of the app), or the plain
 // panel version with ?ui=panel — kept as a fallback (phones, debugging) until the 3D table also
 // covers phone layouts.
-
-const Table3DScreen = lazy(() => import('../table3d/Table3DScreen').then((m) => ({ default: m.Table3DScreen })));
 
 const panelUi = (): boolean => new URLSearchParams(location.search).get('ui') === 'panel';
 
@@ -31,10 +30,8 @@ interface MatchViewProps {
 
 export function MatchView({ session, onExit, rematch, autoAdvanceSeconds, spectator = false, onReplaying, fromStart = false }: MatchViewProps) {
   const { onReady } = useMatchAnalytics(session, !spectator);
+  const Table3DScreen = useOnDemand(table3DCode);
   if (panelUi()) return <TableScreen session={session} onExit={onExit} />;
-  return (
-    <Suspense fallback={<div style={LOADING_STYLE}>{t('shared.match.loading')}</div>}>
-      <Table3DScreen session={session} onExit={onExit} rematch={rematch} onReady={onReady} spectator={spectator} fromStart={fromStart} {...(onReplaying === undefined ? {} : { onReplaying })} {...(autoAdvanceSeconds === undefined ? {} : { autoAdvanceSeconds })} />
-    </Suspense>
-  );
+  if (!Table3DScreen) return <div style={LOADING_STYLE}>{t('shared.match.loading')}</div>;
+  return <Table3DScreen session={session} onExit={onExit} rematch={rematch} onReady={onReady} spectator={spectator} fromStart={fromStart} {...(onReplaying === undefined ? {} : { onReplaying })} {...(autoAdvanceSeconds === undefined ? {} : { autoAdvanceSeconds })} />;
 }

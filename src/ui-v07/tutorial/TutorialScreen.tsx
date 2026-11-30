@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { t } from '../../i18n';
 import { lessonTitle } from './lessonText';
 import type { TutorialScript } from '../../v07/tutorial';
@@ -9,11 +9,11 @@ import { FocusMask } from './FocusMask';
 import { placeCard, type Hole } from './focus';
 import { markLessonDone } from './progress';
 import { track } from '../analytics/track';
+import { useOnDemand } from '../onDemand';
+import { table3DCode } from '../table3d/loadTable3D';
 import './tutorial.css';
 
 // One lesson on the ordinary 3D table, with the host's card beside it. Remounted (by key) to replay.
-
-const Table3DScreen = lazy(() => import('../table3d/Table3DScreen').then((m) => ({ default: m.Table3DScreen })));
 
 /** The card keeps clear of the screen edges, the menu bar on top and the decision bar below. */
 const CARD_MARGIN = { side: 16, top: 64, bottom: 110 };
@@ -41,6 +41,7 @@ export function TutorialScreen({ script, next, onReplay, onNext, onExit }: Tutor
   const coach = useSyncExternalStore(session.subscribe, session.getCoach);
   // The host waits for the table: nothing to point at while it loads.
   const [ready, setReady] = useState(false);
+  const Table3DScreen = useOnDemand(table3DCode);
   // While a step is read, only 「下一步」 can be pressed: the table (your decision, 「繼續」, …) is out
   // of reach, so nothing else lit invites a click. The last step ends the lesson: the table is free.
   const blocking = ready && coach.step !== null && coach.number < coach.total;
@@ -111,7 +112,8 @@ export function TutorialScreen({ script, next, onReplay, onNext, onExit }: Tutor
 
   return (
     <>
-      <Suspense fallback={<div style={LOADING_STYLE}>{t('tutui.screen.loading')}</div>}>
+      {!Table3DScreen && <div style={LOADING_STYLE}>{t('tutui.screen.loading')}</div>}
+      {Table3DScreen && (
         <Table3DScreen
           session={session}
           onExit={onExit}
@@ -137,7 +139,7 @@ export function TutorialScreen({ script, next, onReplay, onNext, onExit }: Tutor
           lockSkips
           hideEvent={coach.step?.diagram !== undefined}
         />
-      </Suspense>
+      )}
       {ready && (
         <>
           {blocking && <div className="coach-block" aria-hidden="true" onPointerDown={() => setNudge((n) => n + 1)} />}
