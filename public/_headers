@@ -1,10 +1,14 @@
 # Cache rules for the static files (Cloudflare Workers static assets).
-# Built code and styles carry a hash in their names, so a new build is a new address.
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
+#
+# No rule for /assets/*, on purpose. A path with no file is answered with the home page and
+# status 200 (wrangler.jsonc: single-page-application), and a rule here applies to that answer
+# too. While a deploy spreads, a browser can ask for a new hashed file a moment before it is
+# there: with a long cache on /assets/* it kept the home page under the script's name for a
+# year and showed a blank page from then on (2026-11-30). Without a rule the files are checked
+# with the server on every visit, which is one quick round trip each.
 
-# Models, art and sound keep their names between deploys: an hour, so a returning player
-# skips the round trips and an update still reaches everyone within the hour.
+# Models, art and sound keep their names between deploys, so they are always there: an hour,
+# so a returning player skips the round trips and an update still reaches everyone within the hour.
 /models/*
   Cache-Control: public, max-age=3600
 /art/*
