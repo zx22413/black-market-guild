@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PlayerId } from '../../v07/game';
 import { seatAngles, type Vec3 } from '../../ui/scene/layout';
 import { PLAYER_COLORS } from '../../ui/scene/tableModel';
@@ -7,6 +7,7 @@ import type { BeatSeat } from '../scene/beatStage';
 import { TableCanvas, platePosition, type TablePin } from '../scene/TableCanvas';
 import type { MarketShow } from '../../ui/scene/MarketIsland';
 import { cargoCrates } from '../scene/marketShow';
+import { preloadTableModels } from '../scene/preloadModels';
 import { GOOD_COLORS } from '../scene/CrateModel';
 import { GOODS } from '../../v07/game';
 import { prefersStill } from './launch';
@@ -131,6 +132,11 @@ export function MenuScene({ view, onReady }: MenuSceneProps) {
   // A bell stroke whenever someone sits down in the lobby.
   const shuttling = looks.map((l) => (l.ship === 'shuttle' ? '1' : '0')).join('');
   const market = useMenuMarket(angles, still, shuttling, String(looks.filter((l) => l.flag).length));
+  // The menu shows first; the models only a match needs follow behind it, a little at a time.
+  const ready = useCallback(() => {
+    onReady();
+    preloadTableModels('paced');
+  }, [onReady]);
   const launchStart = useMemo(() => (view.stage === 'launch' ? performance.now() / 1000 : 0), [view.stage]);
   return (
     <TableCanvas
@@ -141,7 +147,8 @@ export function MenuScene({ view, onReady }: MenuSceneProps) {
       cameraPoints={[]}
       safe={{ top: 0, bottom: 0, left: 0, right: 0 }}
       pins={view.stage === 'lobby' ? lobbyPins(looks, angles) : []}
-      onReady={onReady}
+      onReady={ready}
+      matchReady={false}
       market={market}
       {...(view.stage === 'tutorial' ? { litSeats: GUIDE_LIT } : {})}
     >

@@ -1,6 +1,6 @@
 import { memo, useCallback, useRef } from 'react';
 import type { BuildingId, IslandId } from '../../v07/game';
-import { EffectWarmup } from '../../ui/scene/EffectWarmup';
+import { EffectWarmup, TableReady } from '../../ui/scene/EffectWarmup';
 import { PlayerIsland, TargetIsland } from '../../ui/scene/Islands';
 import type { MarketShow } from '../../ui/scene/MarketIsland';
 import { islandLook } from './IslandLook';
@@ -46,12 +46,12 @@ export const MarketPiece = memo(
 );
 
 /** The shader warm-up (EffectWarmup with the ships, crates and buildings), drawn once per seat layout. */
-export function TableWarmup({ seatAngles, onDone }: { readonly seatAngles: readonly number[]; readonly onDone: () => void }) {
+export function TableWarmup({ seatAngles, onDone, full = true }: { readonly seatAngles: readonly number[]; readonly onDone: () => void; /** false: only the table as it stands (TableReady). */ readonly full?: boolean }) {
   // The caller's callback is a fresh function every render: hand the warm-up a steady one that calls the latest.
   const latest = useRef(onDone);
   latest.current = onDone;
   const done = useCallback(() => latest.current(), []);
-  return <StillWarmup seatAngles={seatAngles} onDone={done} />;
+  return full ? <StillWarmup seatAngles={seatAngles} onDone={done} /> : <TableReady onDone={done} />;
 }
 
 const StillWarmup = memo(function StillWarmup({ seatAngles, onDone }: { readonly seatAngles: readonly number[]; readonly onDone: () => void }) {

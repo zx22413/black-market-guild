@@ -1,4 +1,3 @@
-import { useGLTF } from '@react-three/drei';
 import type { ReactNode } from 'react';
 import type { IslandGround } from '../../ui/scene/IslandBase';
 import { IslandModel } from '../../ui/scene/IslandModel';
@@ -16,12 +15,12 @@ function baseUrls(model: string): { readonly body: string; readonly headland: st
   return { body: `${at}-body.glb`, headland: `${at}-headland.glb` };
 }
 
-for (const scenery of Object.values(ISLAND_SCENERY)) {
-  if (!scenery?.base) continue;
+/** Every island base's files, for loading ahead (preloadModels.ts); an island on the table loads its own when drawn. */
+export const ISLAND_MODEL_URLS: readonly string[] = Object.values(ISLAND_SCENERY).flatMap((scenery) => {
+  if (!scenery?.base) return [];
   const { body, headland } = baseUrls(scenery.base.model);
-  useGLTF.preload(body);
-  if (scenery.base.headland !== false) useGLTF.preload(headland);
-}
+  return scenery.base.headland !== false ? [body, headland] : [body];
+});
 
 /**
  * A chosen island's ground and scenery for `PlayerIsland`; empty (the default look) until it is

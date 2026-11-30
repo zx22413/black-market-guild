@@ -1,6 +1,6 @@
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { createPortal } from 'react-dom';
-import { Suspense, useCallback, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Vector3 } from 'three';
 import type { TideKind } from '../../v07/game';
 import { PLAIN_TIDE_WATER, TIDE_OMEN, TIDE_WATER, tideLook } from './tideLook';
@@ -26,6 +26,7 @@ import { SeaPassage } from './SeaPassage';
 import { ShipModel } from './ships/ShipModel';
 import { MarketPiece, SeatIsland, TableWarmup } from './StillParts';
 import { SkillWarmup } from './SkillWarmup';
+import { preloadTableModels } from './preloadModels';
 
 /** Where along its lane a ship rests (same as LANE_T in src/ui/scene/Ships.tsx). */
 const LANE_POINT: Readonly<Record<ShipState, number>> = { docked: 0, atSea: 0.3, sailing: 0.5, sunk: 0.5, arrived: 0.86 };
@@ -107,6 +108,12 @@ export interface TableCanvasProps {
   readonly children?: ReactNode;
   /** Called once models are loaded and shaders compiled. */
   readonly onReady: () => void;
+  /**
+   * A table a match is played on (the default) loads every model a match can show and compiles the effects, the
+   * weather, the ships and the buildings before it reports ready. false: only what this table shows (the main menu's,
+   * which would otherwise wait on all of that for nothing: a match gets a canvas of its own and compiles again).
+   */
+  readonly matchReady?: boolean;
   readonly onClick?: () => void;
   readonly onSelectShip?: (id: ShipId) => void;
   /** What a ship or building explains when the pointer rests on it (click keeps it open); null: nothing to say. */
@@ -267,7 +274,10 @@ function sailGale(weather: VoyageEventId | null): number {
   return weather === 'storm' ? 1 : weather === 'tailwind' ? 0.6 : 0;
 }
 
-export function TableCanvas({ seats, weather, ships, camera, cameraPoints, safe, ringed, wrapShip, pins, children, onReady, onClick, onSelectShip, modelTip, onSelectIsland, dim = false, tide = null, tideRising = false, works, pulses, market, litSeats, facilities, facilityPulses, skills, skillPulses, warmSkills = false }: TableCanvasProps) {
+export function TableCanvas({ seats, weather, ships, camera, cameraPoints, safe, ringed, wrapShip, pins, children, onReady, onClick, onSelectShip, modelTip, onSelectIsland, dim = false, tide = null, tideRising = false, works, pulses, market, litSeats, facilities, facilityPulses, skills, skillPulses, warmSkills = false, matchReady = true }: TableCanvasProps) {
+  useEffect(() => {
+    if (matchReady) preloadTableModels('now');
+  }, [matchReady]);
   // Buildings already standing when the table appears are simply there; one raised later comes down on screen.
   const [standing] = useState(() => new Set(Object.entries(facilities ?? {}).flatMap(([id, b]) => (b ? [id] : []))));
   // The runs of the dock works whose yard has changed its ship already (the ship swaps inside the dust).
@@ -453,7 +463,7 @@ export function TableCanvas({ seats, weather, ships, camera, cameraPoints, safe,
               );
             })}
             {children}
-            <TableWarmup seatAngles={angles} onDone={onReady} />
+            <TableWarmup seatAngles={angles} onDone={onReady} full={matchReady} />
             {/* Its own boundary: the skills' models load after the table is up and never hold it back. */}
             {warmSkills && (
               <Suspense fallback={null}>

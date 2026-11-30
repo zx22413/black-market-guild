@@ -61,4 +61,5 @@ export function Model({ name, ...props }: ModelProps) {
   );
 }
 
-MODEL_NAMES.forEach((name) => useGLTF.preload(`${base}${name}.glb`));
+/** Every kit model's file, for whoever wants them loaded ahead (ui-v07's preloadModels.ts); a `Model` loads its own when drawn. */
+export const KIT_MODEL_URLS: readonly string[] = MODEL_NAMES.map((name) => `${base}${name}.glb`);

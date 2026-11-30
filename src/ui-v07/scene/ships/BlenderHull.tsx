@@ -17,7 +17,8 @@ const BLENDER_HULLS: Partial<Record<ShipTypeId, string>> = {
   hidden: `${import.meta.env.BASE_URL}models/ships/hidden.glb`,
 };
 
-Object.values(BLENDER_HULLS).forEach((url) => useGLTF.preload(url));
+/** The five hulls' files, for loading ahead (preloadModels.ts); a ship on the table loads its own when drawn. */
+export const HULL_MODEL_URLS: readonly string[] = Object.values(BLENDER_HULLS);
 
 /** The ghost light at night: the glowing rags' colour (ShipModel's glow material). */
 const GLOW_NIGHT = '#7ff0d4';

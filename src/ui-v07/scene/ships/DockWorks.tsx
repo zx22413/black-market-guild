@@ -300,4 +300,3 @@ export function DockWorks({ angle, berth = 0, type, color, mode, rate = 1, onSwa
   );
 }
 
-useGLTF.preload(DOCK_WORKS_URL);

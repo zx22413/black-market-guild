@@ -75,6 +75,20 @@ export function EffectWarmup({ seatAngles, onDone, extra }: { readonly seatAngle
   );
 }
 
+const TABLE_ONLY: readonly (readonly Scene[])[] = [[]];
+
+/**
+ * The warm-up without the extras: compiles the table as it stands and reports. For a table that
+ * will never show the effects, the weather or the ships (the main menu's), where warming them
+ * would only delay it.
+ */
+export function TableReady({ onDone }: { readonly onDone: () => void }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  return <CompilePasses gl={gl} scene={scene} camera={camera} passes={TABLE_ONLY} onDone={onDone} />;
+}
+
 interface CompilePassesProps {
   readonly gl: WebGLRenderer;
   readonly scene: Scene;
