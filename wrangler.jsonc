@@ -17,7 +17,8 @@
     // The Worker answers the home page itself (server/preview.ts) so a link asking for English gets English preview tags.
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/"]
+    // It also answers the built files, to decide which answers a browser may keep (server/builtFiles.ts).
+    "run_worker_first": ["/api/*", "/", "/assets/*"]
   },
   "durable_objects": {
     "bindings": [

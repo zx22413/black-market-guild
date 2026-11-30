@@ -2,6 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { CONNECT_RULE, CREATE_RULE, MAX_ROOM_SOCKETS, MESSAGE_RULE, hit, originAllowed, type WindowRule } from './limits';
 import { recordEvents } from './analytics';
 import { serveStats } from './stats';
+import { askedForBuiltFile, serveBuiltFile } from './builtFiles';
 import { servePage } from './preview';
 
 // Shared Worker and Durable Object code for online rooms. Each rules version supplies its room
@@ -122,7 +123,9 @@ export function createWorker(online: OnlineModule): ExportedHandler<Env> {
     async fetch(request, env) {
       const url = new URL(request.url);
       if (!url.pathname.startsWith('/api/')) {
-        // Only the home page reaches the Worker (wrangler.jsonc run_worker_first): English for `?lang=en`, the static file otherwise.
+        // Only the home page and the built files reach the Worker (wrangler.jsonc run_worker_first).
+        if (askedForBuiltFile(url)) return serveBuiltFile(request, env.ASSETS);
+        // The home page: English for `?lang=en`, the static file otherwise.
         return (await servePage(request, env.ASSETS)) ?? env.ASSETS.fetch(request);
       }
       if (url.pathname === '/api/rooms' && request.method === 'POST') {

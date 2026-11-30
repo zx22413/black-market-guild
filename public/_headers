@@ -4,8 +4,8 @@
 # status 200 (wrangler.jsonc: single-page-application), and a rule here applies to that answer
 # too. While a deploy spreads, a browser can ask for a new hashed file a moment before it is
 # there: with a long cache on /assets/* it kept the home page under the script's name for a
-# year and showed a blank page from then on (2026-11-30). Without a rule the files are checked
-# with the server on every visit, which is one quick round trip each.
+# year and showed a blank page from then on (2026-11-30). The Worker answers /assets/* itself
+# instead and lets a browser keep only real files (server/builtFiles.ts).
 
 # Models, art and sound keep their names between deploys, so they are always there: an hour,
 # so a returning player skips the round trips and an update still reaches everyone within the hour.
