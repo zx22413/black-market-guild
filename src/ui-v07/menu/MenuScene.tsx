@@ -1,3 +1,4 @@
+import { useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PlayerId } from '../../v07/game';
@@ -8,6 +9,8 @@ import { TableCanvas, platePosition, type TablePin } from '../scene/TableCanvas'
 import type { MarketShow } from '../../ui/scene/MarketIsland';
 import { cargoCrates } from '../scene/marketShow';
 import { preloadTableModels } from '../scene/preloadModels';
+import { islandModelUrls } from '../scene/IslandLook';
+import { kitModelUrl } from '../../ui/scene/Model';
 import { GOOD_COLORS } from '../scene/CrateModel';
 import { GOODS } from '../../v07/game';
 import { prefersStill } from './launch';
@@ -30,6 +33,10 @@ const MENU_SEATS: readonly BeatSeat[] = [
   { id: 'menu-3' as PlayerId, name: '', color: PLAYER_COLORS[2], buildings: ['insurance', 'shipyard'], island: 'fortress', isViewer: false },
   { id: 'menu-4' as PlayerId, name: '', color: PLAYER_COLORS[3], buildings: ['exchange'], island: 'lighthouse', isViewer: false },
 ];
+// The models this table draws, asked for together as the menu's code arrives. Left to the table
+// they load one after another: each island waits for the one before it to finish.
+[...MENU_SEATS.flatMap((seat) => (seat.island ? islandModelUrls(seat.island) : [])), kitModelUrl('ship-medium')].forEach((url) => useGLTF.preload(url));
+
 const YOURS = 0;
 const GUIDE = MENU_SEATS.findIndex((s) => s.island === 'lighthouse');
 const GUIDE_LIT: ReadonlySet<PlayerId> = new Set([MENU_SEATS[GUIDE]!.id]);

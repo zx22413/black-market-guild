@@ -43,7 +43,7 @@ type ModelProps = ThreeElements['group'] & { readonly name: ModelName };
 
 /** One Kenney Pirate Kit model (CC0), cloned so it can appear many times. */
 export function Model({ name, ...props }: ModelProps) {
-  const { scene } = useGLTF(`${base}${name}.glb`);
+  const { scene } = useGLTF(kitModelUrl(name));
   const object = useMemo(() => {
     const clone: Object3D = scene.clone(true);
     clone.traverse((child) => {
@@ -61,5 +61,8 @@ export function Model({ name, ...props }: ModelProps) {
   );
 }
 
+/** One kit model's file. */
+export const kitModelUrl = (name: ModelName): string => `${base}${name}.glb`;
+
 /** Every kit model's file, for whoever wants them loaded ahead (ui-v07's preloadModels.ts); a `Model` loads its own when drawn. */
-export const KIT_MODEL_URLS: readonly string[] = MODEL_NAMES.map((name) => `${base}${name}.glb`);
+export const KIT_MODEL_URLS: readonly string[] = MODEL_NAMES.map(kitModelUrl);

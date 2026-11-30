@@ -16,11 +16,15 @@ function baseUrls(model: string): { readonly body: string; readonly headland: st
 }
 
 /** Every island base's files, for loading ahead (preloadModels.ts); an island on the table loads its own when drawn. */
-export const ISLAND_MODEL_URLS: readonly string[] = Object.values(ISLAND_SCENERY).flatMap((scenery) => {
-  if (!scenery?.base) return [];
-  const { body, headland } = baseUrls(scenery.base.model);
-  return scenery.base.headland !== false ? [body, headland] : [body];
-});
+export const ISLAND_MODEL_URLS: readonly string[] = (Object.keys(ISLAND_SCENERY) as IslandId[]).flatMap(islandModelUrls);
+
+/** One island's base files (none for an island without a Blender-built base). */
+export function islandModelUrls(island: IslandId): readonly string[] {
+  const base = ISLAND_SCENERY[island]?.base;
+  if (!base) return [];
+  const { body, headland } = baseUrls(base.model);
+  return base.headland !== false ? [body, headland] : [body];
+}
 
 /**
  * A chosen island's ground and scenery for `PlayerIsland`; empty (the default look) until it is
