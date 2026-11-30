@@ -75,18 +75,22 @@ export function EffectWarmup({ seatAngles, onDone, extra }: { readonly seatAngle
   );
 }
 
-const TABLE_ONLY: readonly (readonly Scene[])[] = [[]];
-
 /**
- * The warm-up without the extras: compiles the table as it stands and reports. For a table that
- * will never show the effects, the weather or the ships (the main menu's), where warming them
- * would only delay it.
+ * The warm-up without the extras: reports as soon as the table has been drawn once. For a table
+ * that will never show the effects, the weather or the ships (the main menu's), where warming them
+ * would only delay it. That first drawing compiles every shader the table uses, so a compile pass
+ * after it only made the table wait a few more frames for nothing.
  */
 export function TableReady({ onDone }: { readonly onDone: () => void }) {
-  const gl = useThree((s) => s.gl);
-  const scene = useThree((s) => s.scene);
-  const camera = useThree((s) => s.camera);
-  return <CompilePasses gl={gl} scene={scene} camera={camera} passes={TABLE_ONLY} onDone={onDone} />;
+  const frames = useRef(0);
+  const done = useRef(onDone);
+  done.current = onDone;
+  useFrame(() => {
+    frames.current += 1;
+    // This runs before each frame is drawn: on the second one the first is on screen.
+    if (frames.current === 2) done.current();
+  });
+  return null;
 }
 
 interface CompilePassesProps {
