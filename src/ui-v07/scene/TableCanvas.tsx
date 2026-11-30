@@ -26,6 +26,7 @@ import { SeaPassage } from './SeaPassage';
 import { ShipModel } from './ships/ShipModel';
 import { MarketPiece, SeatIsland, TableWarmup } from './StillParts';
 import { SkillWarmup } from './SkillWarmup';
+import { FacilityWarmup } from './FacilityWarmup';
 import { preloadTableModels } from './preloadModels';
 
 /** Where along its lane a ship rests (same as LANE_T in src/ui/scene/Ships.tsx). */
@@ -290,6 +291,8 @@ export function TableCanvas({ seats, weather, ships, camera, cameraPoints, safe,
   const look = useMemo(() => tideLook(WEATHER[weather ?? 'clear'], tide, tideRising ? TIDE_OMEN : 1), [weather, tide, tideRising]);
   const { angles, laneOf } = useTableLayout(seats);
   const islandKey = seats.map((s) => s.island ?? '').join('|');
+  /** Changes whenever the table's lights may have: the background warm-ups compile again under the new ones. */
+  const lightKey = `${weather ?? ''}|${islandKey}|${[...(litSeats ?? [])].join(',')}`;
   const shores = useMemo(
     () =>
       islandShorelines(
@@ -467,7 +470,13 @@ export function TableCanvas({ seats, weather, ships, camera, cameraPoints, safe,
             {/* Its own boundary: the skills' models load after the table is up and never hold it back. */}
             {warmSkills && (
               <Suspense fallback={null}>
-                <SkillWarmup lightKey={`${weather ?? ''}|${islandKey}|${[...(litSeats ?? [])].join(',')}`} />
+                <SkillWarmup lightKey={lightKey} />
+              </Suspense>
+            )}
+            {/* The same for the buildings a match can raise: no table shows one before someone has the materials. */}
+            {matchReady && (
+              <Suspense fallback={null}>
+                <FacilityWarmup lightKey={lightKey} />
               </Suspense>
             )}
           </Suspense>

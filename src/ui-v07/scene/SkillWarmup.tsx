@@ -1,10 +1,9 @@
 import { useGLTF } from '@react-three/drei';
-import { createPortal, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
-import { AdditiveBlending, DoubleSide, Scene, type BufferGeometry, type Mesh } from 'three';
+import { useMemo } from 'react';
+import { AdditiveBlending, DoubleSide, type BufferGeometry, type Mesh } from 'three';
 import { SHIP_TYPE_IDS } from '../../v07/game';
-import { OffstageContext } from '../../ui/scene/liveFrame';
 import { glowTexture } from '../../ui/scene/Night';
+import { BackgroundWarmup } from './BackgroundWarmup';
 import { blenderHullUrl } from './ships/BlenderHull';
 import { DOCK_WORKS_URL } from './ships/DockWorks';
 import { ShipModel } from './ships/ShipModel';
@@ -17,16 +16,10 @@ import { skillModelUrl } from './ships/skillRig';
 //
 // One ship of each type with its skill open, by day and on a moonless night (lanterns lit, the ghost ship's rags
 // glowing), and a stand-in for each material the dock works draw (DockWorks itself plays sounds and changes the ship
-// when it runs, so it is not mounted here). They stand in a scene that is never drawn and stay mounted: disposing their
-// materials would free the programs again. Every lit material needs its own program for each number of lights, and
-// the table's lights change with the islands and the weather (a moonless night hangs a lantern at every dock and
-// lights the landmarks' beacons), so they are compiled again under the table's own lights whenever those change
-// (`lightKey`): the weather is out before the ships are loaded, so a skill opened then finds its programs ready.
+// when it runs, so it is not mounted here). BackgroundWarmup keeps them off stage and compiles them under the table's
+// lights (`lightKey`): the weather is out before the ships are loaded, so a skill opened then finds its programs ready.
 
 const WARM_COLOR = '#fcf4e2';
-/** Frames to wait after loading before compiling, so the first frames of the table are not the ones that pay. */
-const SETTLE_FRAMES = 30;
-
 const modelUrls = (): string[] => [
   ...SHIP_TYPE_IDS.map((type) => skillModelUrl(type)),
   ...SHIP_TYPE_IDS.flatMap((type) => {
@@ -41,10 +34,6 @@ const modelUrls = (): string[] => [
  * changes whenever the table's lights may have (its weather, islands, lit islands).
  */
 export function SkillWarmup({ lightKey }: { readonly lightKey: string }) {
-  const gl = useThree((s) => s.gl);
-  const scene = useThree((s) => s.scene);
-  const camera = useThree((s) => s.camera);
-  const stage = useMemo(() => new Scene(), []);
   // Loading them here, at the top, means the ships' own inner boundaries find them ready and draw the upgraded build.
   const loaded = useGLTF(modelUrls());
   const works = loaded[loaded.length - 1]!;
@@ -55,21 +44,8 @@ export function SkillWarmup({ lightKey }: { readonly lightKey: string }) {
     });
     return found as BufferGeometry | null;
   }, [works]);
-  // Frames since the lights last changed; the pass runs once they have settled (the new weather's lights are in).
-  const frames = useRef(0);
-  useEffect(() => {
-    frames.current = 0;
-  }, [lightKey]);
-  useFrame(() => {
-    frames.current += 1;
-    if (frames.current !== SETTLE_FRAMES) return;
-    scene.add(stage);
-    // The lights are read now; only the linking finishes in the background.
-    gl.compileAsync(scene, camera).catch((error: unknown) => console.warn('Skill warm-up failed', error));
-    scene.remove(stage);
-  });
-  return createPortal(
-    <OffstageContext.Provider value>
+  return (
+    <BackgroundWarmup lightKey={lightKey} name="Skill">
       {SHIP_TYPE_IDS.map((type) => (
         <ShipModel key={type} type={type} color={WARM_COLOR} night={false} underway={false} skill />
       ))}
@@ -77,8 +53,7 @@ export function SkillWarmup({ lightKey }: { readonly lightKey: string }) {
         <ShipModel key={`${type}-night`} type={type} color={WARM_COLOR} night underway={false} skill />
       ))}
       <DockWorksMaterials piece={piece} />
-    </OffstageContext.Provider>,
-    stage,
+    </BackgroundWarmup>
   );
 }
 

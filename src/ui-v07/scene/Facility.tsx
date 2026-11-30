@@ -4,7 +4,7 @@ import { useMemo, useRef } from 'react';
 import { Vector3, type BufferGeometry, type Group, type Mesh, type MeshBasicMaterial } from 'three';
 import { playerIslandHeading } from '../../ui/scene/islandShape';
 import { seatPosition } from '../../ui/scene/layout';
-import type { V08BuildingId } from '../../v07/game';
+import { V08_BUILDING_IDS, type V08BuildingId } from '../../v07/game';
 import { Burst, fan } from './beatFx';
 import { FACILITY_LOT, FACILITY_SCALE } from './facilityLot';
 import { RAISE_SECONDS, markRaising } from './facilityLanding';
@@ -16,6 +16,9 @@ import { RAISE_SECONDS, markRaising } from './facilityLanding';
 // back of the island, the side its owner sees.
 
 const url = (id: V08BuildingId): string => `${import.meta.env.BASE_URL}models/facilities/${id}.glb`;
+
+/** Every building's file, for whoever wants them loaded ahead (preloadModels.ts). */
+export const FACILITY_MODEL_URLS: readonly string[] = V08_BUILDING_IDS.map(url);
 
 /** The island's flat top (src/ui/scene/Islands.tsx PLATEAU). */
 const PLATEAU = 2.6;
