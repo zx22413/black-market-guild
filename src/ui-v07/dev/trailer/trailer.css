@@ -245,6 +245,17 @@ html.trailer-tall .end-facts {
   line-height: 1.5;
 }
 
+/* The English code has 41 modules (not 37): whole-pixel modules keep the pixelated scaling crisp. */
+.end-qr img.en {
+  width: 164px;
+  height: 164px;
+}
+
+html.trailer-tall .end-qr img.en {
+  width: 123px;
+  height: 123px;
+}
+
 html.trailer-tall .end-qr img {
   width: 120px;
   height: 120px;

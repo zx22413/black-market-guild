@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import { CinnabarChop, GameTitle } from '../../skin/titleMark';
 import qrUrl from './qr-video.svg';
+import qrUrlEn from './qr-video-en.svg';
 
 // The trailer's overlays (/v07.html?dev=trailer&part=card&card=…), saved as transparent PNGs by
 // scripts/trailer/still.ts and laid over the footage by the edit:
 //   card=caption&text=…   one line at the foot of the frame (&place=top: at the top); [brackets] mark the gold words
 //   card=genre            what kind of game this is, over the opening's crane
-//   card=end              the title, how to play and the QR code (to ?src=video); &lines=v08: the V0.8 trailer's lines
+//   card=end              the title, how to play and the QR code (to ?src=video; &lang=en: to ?src=video&lang=en); &lines=v08: the V0.8 trailer's lines
 
 /** The lines and QR code, as the edit lays them (scripts/trailer/edit.ts asks for the same ones). */
 export const END_LINES = { hook: '誰在護航？誰在打劫？', facts: '單人對電腦約 10 分鐘・免註冊・瀏覽器免費玩', scan: '掃描立即玩' } as const;
@@ -82,7 +83,7 @@ function End({ lines: END_LINES, en }: { readonly lines: EndLines; readonly en: 
           <span>{END_LINES.facts.slice(cut + sep.length)}</span>
         </p>
         <figure className="end-qr">
-          <img src={qrUrl} alt="" />
+          <img src={en ? qrUrlEn : qrUrl} className={en ? 'en' : undefined} alt="" />
           <figcaption>{END_LINES.scan}</figcaption>
         </figure>
       </div>

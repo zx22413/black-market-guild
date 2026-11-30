@@ -19,7 +19,7 @@
 
 - 影片說明欄：`https://contrabay.lbdog.uk/?src=yt`
 - Shorts 說明欄：`https://contrabay.lbdog.uk/?src=yt-short`
-- 影片結尾的 QR Code 是 `?src=video`，不分平台。
+- 影片結尾的 QR Code 是 `?src=video`，不分平台（英文版是 `?src=video&lang=en`）。
 
 ## 標題
 
