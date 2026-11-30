@@ -6,6 +6,7 @@ import { soundEngine } from '../audio/soundEngine';
 import { useSoundOnce } from '../audio/useUiSounds';
 import { BrassCorner } from '../skin/ornaments';
 import { goodDetail, marketRule } from '../table/goodText';
+import { howToEntries } from '../table/howToText';
 import { roleDetail } from '../table/roleText';
 import { shipDetail, shipRuleIntro } from '../table/shipText';
 import { FACILITY_LABELS, SKILL_LABELS, facilityShield, facilityText, skillText } from '../table/v08Text';
@@ -24,9 +25,9 @@ import './rulesBook.css';
 // book's thumb-index tabs are the chapter tabs (rulesBook.css). Every sentence comes from the texts
 // the table already uses (labels.ts, roleText.ts, goodText.ts), so the book can never say something else.
 
-export type RulesTab = 'roles' | 'islands' | 'ships' | 'buildings' | 'goods' | 'events' | 'score' | 'online';
+export type RulesTab = 'howto' | 'roles' | 'islands' | 'ships' | 'buildings' | 'goods' | 'events' | 'score' | 'online';
 
-const RULES_TAB_IDS: readonly RulesTab[] = ['roles', 'islands', 'ships', 'buildings', 'goods', 'events', 'score', 'online'];
+const RULES_TAB_IDS: readonly RulesTab[] = ['howto', 'roles', 'islands', 'ships', 'buildings', 'goods', 'events', 'score', 'online'];
 const RULES_TAB_LABELS = labels<RulesTab>('resolve.rulesTab', RULES_TAB_IDS);
 
 export const RULES_TABS: readonly { readonly id: RulesTab; readonly label: string }[] = RULES_TAB_IDS.map((id) => ({
@@ -70,6 +71,17 @@ function deckRules(rules: Rules): readonly { readonly title: string; readonly te
 /** The entries of one chapter, as `<li>`s. */
 export function RulesEntries({ tab }: { readonly tab: RulesTab }) {
   switch (tab) {
+    case 'howto':
+      return (
+        <>
+          {howToEntries(RULES_CURRENT).map((item) => (
+            <li key={item.id}>
+              <b>{item.title}</b>
+              <p>{item.text}</p>
+            </li>
+          ))}
+        </>
+      );
     case 'roles':
       return (
         <>
@@ -221,8 +233,8 @@ interface RulesPanelProps {
 }
 
 export function RulesPanel({ onClose: close, where = 'table' }: RulesPanelProps) {
-  const [tab, setTab] = useState<RulesTab>('roles');
-  // Which chapters people look up: a hint at what confuses them. The book opens on the roles page by
+  const [tab, setTab] = useState<RulesTab>('howto');
+  // Which chapters people look up: a hint at what confuses them. The book opens on the how-to page by
   // itself, so that first view is logged as 'open' and only a chapter picked after it counts as a read.
   const opened = useRef(false);
   useEffect(() => {

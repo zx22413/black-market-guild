@@ -88,6 +88,6 @@ describe('resolution texts in Chinese', () => {
     expect(inspectionLabel({ crates: 2, value: 40 })).toBe('查扣軍火 2 箱，少賺 40 G');
     expect(gambleText({ dice: [4, 4], kept: 0, value: 4, tie: true }, true)).toEqual({ title: '取高的 4', note: '兩顆都是 4' });
     expect(gambleText({ dice: [2, 5], kept: 1, value: 5, tie: false }, true).note).toBe('擲出 2 與 5');
-    expect(RULES_TABS.map((tab) => tab.label).join('')).toBe('角色島嶼船建築貨品事件計分連線');
+    expect(RULES_TABS.map((tab) => tab.label).join('')).toBe('玩法角色島嶼船建築貨品事件計分連線');
   });
 });
