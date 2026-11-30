@@ -1,0 +1,13 @@
+# Cache rules for the static files (Cloudflare Workers static assets).
+# Built code and styles carry a hash in their names, so a new build is a new address.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Models, art and sound keep their names between deploys: an hour, so a returning player
+# skips the round trips and an update still reaches everyone within the hour.
+/models/*
+  Cache-Control: public, max-age=3600
+/art/*
+  Cache-Control: public, max-age=3600
+/audio/*
+  Cache-Control: public, max-age=3600

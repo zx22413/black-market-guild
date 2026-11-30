@@ -1,7 +1,12 @@
 import { useGLTF } from '@react-three/drei';
 import type { ThreeElements } from '@react-three/fiber';
 import { useMemo } from 'react';
-import type { Mesh, Object3D } from 'three';
+import { Cache, type Mesh, type Object3D } from 'three';
+
+// Every kit model points at the same outside texture (Textures/colormap.png). Without the loader
+// cache each model asks for it again and the browser queues those requests one after another,
+// which held the menu scene back by seconds. With it, one request serves them all.
+Cache.enabled = true;
 
 const base = `${import.meta.env.BASE_URL}models/pirate-kit/`;
 
