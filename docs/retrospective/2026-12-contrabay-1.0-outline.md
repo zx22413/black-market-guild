@@ -237,7 +237,7 @@ git worktree add ../contrabay-shot-A1 54646b1
 - [ ] 打 `v1.0` tag，宣告功能凍結（只修 bug）
 - [x] 從 `/stats` 取得數字，補進第 0 節（2026-12-01）
 - [x] 依第 7 節拍截圖（2026-12-01，存在 `promo-out/retro/`，不進版本控制；索引見該資料夾的 `README.md`。F1、G4、K1 沒拍，原因寫在索引裡）
-- [x] 把本大綱寫成完整回顧（初稿：[`2026-12-contrabay-retrospective.md`](2026-12-contrabay-retrospective.md)，2.1 節待作者補）
+- [x] 把本大綱寫成完整回顧（初稿：[`2026-12-contrabay-retrospective.md`](2026-12-contrabay-retrospective.md)）
 - [ ] 做展示頁：主視覺、前後對照、回顧連結、可玩連結
 - [ ] 在之前發過文的地方發「1.0 完成」貼文
 - [ ] 線上版保持運作
