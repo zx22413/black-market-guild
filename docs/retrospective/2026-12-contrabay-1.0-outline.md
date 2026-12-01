@@ -239,5 +239,5 @@ git worktree add ../contrabay-shot-A1 54646b1
 - [x] 依第 7 節拍截圖（2026-12-01，存在 `promo-out/retro/`，不進版本控制；索引見該資料夾的 `README.md`。F1、G4、K1 沒拍，原因寫在索引裡）
 - [x] 把本大綱寫成完整回顧（初稿：[`2026-12-contrabay-retrospective.md`](2026-12-contrabay-retrospective.md)）
 - [x] 做展示頁：主視覺、前後對照、回顧連結、可玩連結（2026-12-01 上線：<https://lbdog.uk/contrabay>）
-- [ ] 在之前發過文的地方發「1.0 完成」貼文
+- [x] ~~在之前發過文的地方發「1.0 完成」貼文~~（2026-12-01 決定不發）
 - [ ] 線上版保持運作
