@@ -75,4 +75,9 @@ export const menuEn: Catalog<keyof typeof menuZh> = {
   'menu.setup.bot3': 'Golden Anchor Guild',
   'menu.setup.bot4': 'Mistport Traders',
   'menu.seat.botJoins': 'Bot joins',
+
+  'menu.webgl.title': "This browser can't draw the 3D table",
+  'menu.webgl.text': 'Try Chrome, turn on hardware acceleration in its settings, then reload the page.',
+  'menu.webgl.reload': 'Reload',
+  'menu.webgl.back': 'Back to menu',
 };

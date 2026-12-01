@@ -72,4 +72,9 @@ export const menuZh = {
   'menu.setup.bot3': '金錨公會',
   'menu.setup.bot4': '霧港商團',
   'menu.seat.botJoins': '電腦補上',
+
+  'menu.webgl.title': '這個瀏覽器顯示不了 3D 桌面',
+  'menu.webgl.text': '改用 Chrome 試試，並在瀏覽器設定裡打開「硬體加速」，再重新整理。',
+  'menu.webgl.reload': '重新整理',
+  'menu.webgl.back': '回主選單',
 } as const;

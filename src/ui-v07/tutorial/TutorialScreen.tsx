@@ -11,6 +11,8 @@ import { markLessonDone } from './progress';
 import { track } from '../analytics/track';
 import { useOnDemand } from '../onDemand';
 import { table3DCode } from '../table3d/loadTable3D';
+import { webglSupported } from '../webgl';
+import { WebGLNotice } from '../WebGLNotice';
 import './tutorial.css';
 
 // One lesson on the ordinary 3D table, with the host's card beside it. Remounted (by key) to replay.
@@ -110,6 +112,7 @@ export function TutorialScreen({ script, next, onReplay, onNext, onExit }: Tutor
     ...(next ? [{ label: t('tutui.end.next', { title: lessonTitle(next.id) }), primary: true, onClick: onNext }] : []),
   ];
 
+  if (!webglSupported()) return <WebGLNotice onExit={onExit} />;
   return (
     <>
       {!Table3DScreen && <div style={LOADING_STYLE}>{t('tutui.screen.loading')}</div>}

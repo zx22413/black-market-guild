@@ -4,6 +4,8 @@ import type { GameSession } from '../session/gameSession';
 import { useOnDemand } from '../onDemand';
 import { table3DCode } from '../table3d/loadTable3D';
 import type { Rematch } from '../table3d/ResultCard';
+import { webglSupported } from '../webgl';
+import { SceneGuard, WebGLNotice } from '../WebGLNotice';
 import { TableScreen } from './TableScreen';
 
 // The match screen: the 3D table (loaded on demand, it is the heavy part of the app), or the plain
@@ -32,6 +34,11 @@ export function MatchView({ session, onExit, rematch, autoAdvanceSeconds, specta
   const { onReady } = useMatchAnalytics(session, !spectator);
   const Table3DScreen = useOnDemand(table3DCode);
   if (panelUi()) return <TableScreen session={session} onExit={onExit} />;
+  if (!webglSupported()) return <WebGLNotice onExit={onExit} />;
   if (!Table3DScreen) return <div style={LOADING_STYLE}>{t('shared.match.loading')}</div>;
-  return <Table3DScreen session={session} onExit={onExit} rematch={rematch} onReady={onReady} spectator={spectator} fromStart={fromStart} {...(onReplaying === undefined ? {} : { onReplaying })} {...(autoAdvanceSeconds === undefined ? {} : { autoAdvanceSeconds })} />;
+  return (
+    <SceneGuard fallback={<WebGLNotice onExit={onExit} />}>
+      <Table3DScreen session={session} onExit={onExit} rematch={rematch} onReady={onReady} spectator={spectator} fromStart={fromStart} {...(onReplaying === undefined ? {} : { onReplaying })} {...(autoAdvanceSeconds === undefined ? {} : { autoAdvanceSeconds })} />
+    </SceneGuard>
+  );
 }
