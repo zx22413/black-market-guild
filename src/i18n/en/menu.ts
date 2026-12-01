@@ -6,7 +6,7 @@ import type { menuZh } from '../zh/menu';
 export const menuEn: Catalog<keyof typeof menuZh> = {
   'menu.start.prompt': 'Tap to Start',
   'menu.pitch': 'Scheme in secret. Let the dice decide.',
-  'menu.subtitle': 'Solo vs bots · No sign-up · V0.8 demo',
+  'menu.subtitle': 'Solo vs bots · No sign-up · V1.0',
   'menu.aria': 'Main menu',
   'menu.rejoin': 'Back to Room',
   'menu.local': 'Single Player',

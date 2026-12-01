@@ -4,7 +4,7 @@
 export const menuZh = {
   'menu.start.prompt': '點擊開始遊戲',
   'menu.pitch': '各懷鬼胎，讓骰子決定命運',
-  'menu.subtitle': '可單人對電腦・免註冊・V0.8 試玩版',
+  'menu.subtitle': '可單人對電腦・免註冊・V1.0',
   'menu.aria': '主選單',
   'menu.rejoin': '回到房間',
   'menu.local': '單機對局',
