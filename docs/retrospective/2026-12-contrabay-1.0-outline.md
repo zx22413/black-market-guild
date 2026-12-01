@@ -240,4 +240,4 @@ git worktree add ../contrabay-shot-A1 54646b1
 - [x] 把本大綱寫成完整回顧（初稿：[`2026-12-contrabay-retrospective.md`](2026-12-contrabay-retrospective.md)）
 - [x] 做展示頁：主視覺、前後對照、回顧連結、可玩連結（2026-12-01 上線：<https://lbdog.uk/contrabay>）
 - [x] ~~在之前發過文的地方發「1.0 完成」貼文~~（2026-12-01 決定不發）
-- [ ] 線上版保持運作
+- [x] 線上版保持運作（2026-12-02 確認正式站正常，主選單副標改為 V1.0 並重新部署）
