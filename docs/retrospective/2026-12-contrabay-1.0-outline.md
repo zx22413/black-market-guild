@@ -233,7 +233,7 @@ git worktree add ../contrabay-shot-A1 54646b1
 
 控制在一到兩週，不要拖成新的專案。
 
-- [x] 整理目前手上的小問題，決定哪些在 1.0 前修、哪些放掉（清單：[`2026-12-contrabay-1.0-fix-list.md`](2026-12-contrabay-1.0-fix-list.md)，C 類待決定）
+- [x] 整理目前手上的小問題，決定哪些在 1.0 前修、哪些放掉（清單：[`2026-12-contrabay-1.0-fix-list.md`](2026-12-contrabay-1.0-fix-list.md)，A 類已修並上線，C 類已決定）
 - [ ] 打 `v1.0` tag，宣告功能凍結（只修 bug）
 - [x] 從 `/stats` 取得數字，補進第 0 節（2026-12-01）
 - [x] 依第 7 節拍截圖（2026-12-01，存在 `promo-out/retro/`，不進版本控制；索引見該資料夾的 `README.md`。F1、G4、K1 沒拍，原因寫在索引裡）
