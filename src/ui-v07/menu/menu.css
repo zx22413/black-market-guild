@@ -50,7 +50,6 @@
 /* A panel with more below its fold (data-more, set by scrollHint.ts): a fade and a bobbing chevron at its foot.
    The pseudo-element takes no room: its negative margin cancels its height and the column gap. */
 .menu-panel[data-more='true']::after,
-.rules-spread[data-more='true']::after,
 .coach[data-more='true']::after {
   content: '▾';
   position: sticky;
@@ -75,14 +74,12 @@
   }
 }
 /* Block containers have no column gap to cancel. */
-.rules-spread[data-more='true']::after,
 .coach[data-more='true']::after {
   margin-top: -36px;
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-panel[data-more='true']::after,
-  .rules-spread[data-more='true']::after,
-  .coach[data-more='true']::after {
+    .coach[data-more='true']::after {
     animation: none;
   }
 }

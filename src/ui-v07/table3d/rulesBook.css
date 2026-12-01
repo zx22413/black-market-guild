@@ -123,8 +123,10 @@
   --rb-gutter: 72px;
   position: relative;
   height: min(520px, 70vh);
-  overflow: auto;
-  padding: 24px 36px 28px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 24px 36px 12px;
   border-radius: 3px;
   background:
     linear-gradient(90deg, transparent calc(50% - 44px), rgb(90 55 20 / 0.3) 50%, transparent calc(50% + 44px)),
@@ -134,8 +136,6 @@
   background-size: auto, auto, 160px 160px, auto;
   color: var(--rb-ink);
   box-shadow: 0 0 0 1px #3a1a10, 0 3px 0 #e6d6ae, 0 4px 0 #b9a074, 0 6px 0 #e0cc9f, 0 7px 0 #3a1a10;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(110 70 20 / 0.45) transparent;
 }
 /* A running head over each page: the book on the left, the chapter on the right. */
 .rules-run {
@@ -154,10 +154,54 @@
 .rules-run span:last-child {
   text-align: right;
 }
+/* A chapter's text in columns of the viewport's height: what does not fit spills into more columns to
+   the right, and a page is the viewport's width of them (useRulesPages moves it). */
+.rules-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
 .rules-list.rules-pages {
   display: block;
+  height: 100%;
   columns: 2;
+  column-fill: auto;
   column-gap: var(--rb-gutter);
+}
+.rules-pager {
+  flex: none;
+  height: 30px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  color: var(--rb-soft);
+  font-size: 12px;
+  letter-spacing: 0.15em;
+}
+.rules-flip {
+  width: 28px;
+  height: 26px;
+  padding: 0 0 3px;
+  border: 1px solid rgb(138 100 32 / 0.55);
+  border-radius: 4px;
+  background: rgb(255 244 214 / 0.6);
+  color: var(--rb-ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.rules-flip:hover:not(:disabled) {
+  background: var(--rb-cream);
+  border-color: var(--rb-gold-dark);
+}
+.rules-flip:focus-visible {
+  outline: 2px solid var(--rb-gold-dark);
+  outline-offset: 2px;
+}
+.rules-flip:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 .rules-list.rules-pages li {
   break-inside: avoid;
@@ -261,7 +305,7 @@
   }
   .rules-spread {
     --rb-gutter: 0px;
-    padding: 18px 16px 22px;
+    padding: 18px 16px 10px;
     background:
       linear-gradient(90deg, rgb(90 55 20 / 0.25), transparent 6%),
       var(--rb-grain),

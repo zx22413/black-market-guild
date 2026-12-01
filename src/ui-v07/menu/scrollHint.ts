@@ -24,8 +24,8 @@ export function watchScrollHint(panel: HTMLElement): () => void {
   };
 }
 
-/** Panels that may scroll on a small screen: the menu pages, the rules book's spread and the tutorial host's card. */
-const PANELS = '.menu-panel, .rules-spread, .coach';
+/** Panels that may scroll on a small screen: the menu pages and the tutorial host's card. */
+const PANELS = '.menu-panel, .coach';
 
 /** Watches every such panel that appears on the page (pages, the lobby and the book come and go); returns the cleanup. */
 export function watchMenuPanels(): () => void {

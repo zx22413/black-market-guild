@@ -17,6 +17,7 @@ import { CloseIcon, IconDisc } from './icons';
 import { IslandGlance } from './IslandGlance';
 import { roleIconUrl } from './RoleBadges';
 import { RulesPageTurn, type PageTurn } from './RulesPageTurn';
+import { pageOffset, useRulesPages } from './useRulesPages';
 import { onlineRules } from '../online/clockText';
 import { track } from '../analytics/track';
 import './rulesBook.css';
@@ -24,6 +25,12 @@ import './rulesBook.css';
 // The rules, for looking things up, as a ship's handbook: one chapter per kind of thing, and the
 // book's thumb-index tabs are the chapter tabs (rulesBook.css). Every sentence comes from the texts
 // the table already uses (labels.ts, roleText.ts, goodText.ts), so the book can never say something else.
+
+/** A place in the book: a chapter and a page of it (the turning leaf shows two of these). */
+interface RulesView {
+  readonly tab: RulesTab;
+  readonly page: number;
+}
 
 export type RulesTab = 'howto' | 'roles' | 'islands' | 'ships' | 'buildings' | 'goods' | 'events' | 'score' | 'online';
 
@@ -248,23 +255,30 @@ export function RulesPanel({ onClose: close, where = 'table' }: RulesPanelProps)
   }, [close]);
   // A chapter change turns a real page (RulesPageTurn), unless motion is turned down.
   const spread = useRef<HTMLDivElement>(null);
-  const [turn, setTurn] = useState<(PageTurn<RulesTab> & { readonly key: number }) | null>(null);
-  const turnTo = (next: RulesTab) => {
-    if (next === tab) return;
+  // A chapter longer than one spread runs over to more pages: wheel, arrow keys, swipe or the buttons.
+  const viewport = useRef<HTMLDivElement>(null);
+  const [turn, setTurn] = useState<(PageTurn<RulesView> & { readonly key: number }) | null>(null);
+  // Turns a leaf from one view of the book to another (a chapter, or a page of the same chapter);
+  // false while one is still under way, so a flip is refused until it has landed.
+  const startTurn = (from: RulesView, to: RulesView): boolean => {
+    if (turn) return false;
     soundEngine.playSfx('book-flip');
     const el = spread.current;
-    if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.scrollTop = 0;
-      const order = (id: RulesTab) => RULES_TABS.findIndex((r) => r.id === id);
-      setTurn({
-        key: performance.now(),
-        from: tab,
-        to: next,
-        forward: order(next) > order(tab),
-        single: matchMedia('(max-width: 640px)').matches,
-        box: { top: el.offsetTop, left: el.offsetLeft, width: el.offsetWidth, height: el.offsetHeight },
-      });
-    }
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    const order = (v: RulesView) => RULES_TABS.findIndex((r) => r.id === v.tab) * 1000 + v.page;
+    setTurn({
+      key: performance.now(),
+      from,
+      to,
+      forward: order(to) > order(from),
+      single: matchMedia('(max-width: 640px)').matches,
+      box: { top: el.offsetTop, left: el.offsetLeft, width: el.offsetWidth, height: el.offsetHeight },
+    });
+    return true;
+  };
+  const pages = useRulesPages(viewport, tab, (from, to) => startTurn({ tab, page: from }, { tab, page: to }));
+  const turnTo = (next: RulesTab) => {
+    if (next === tab || !startTurn({ tab, page: pages.index }, { tab: next, page: 0 })) return;
     setTab(next);
   };
   useSoundOnce('book-open');
@@ -275,15 +289,32 @@ export function RulesPanel({ onClose: close, where = 'table' }: RulesPanelProps)
   }, [onClose]);
   const labelOf = (id: RulesTab) => RULES_TABS.find((r) => r.id === id)?.label ?? '';
   const label = labelOf(tab);
-  const page = (id: RulesTab): ReactNode => (
+  // The pager's row is there on every copy of the page (the turning leaf's too) so the text breaks
+  // at the same place; only the live page has its buttons.
+  const page = (view: RulesView, live = false): ReactNode => (
     <>
       <header className="rules-run">
         <span>{t('resolve.menu.rules')}</span>
-        <span>{labelOf(id)}</span>
+        <span>{labelOf(view.tab)}</span>
       </header>
-      <ul className="rules-list rules-pages">
-        <RulesEntries tab={id} />
-      </ul>
+      <div ref={live ? viewport : (el) => { el?.scrollTo({ left: pageOffset(el, view.page), behavior: 'instant' }); }} className="rules-viewport">
+        <ul className="rules-list rules-pages">
+          <RulesEntries tab={view.tab} />
+        </ul>
+      </div>
+      <footer className="rules-pager">
+        {live && pages.count > 1 && (
+          <>
+            <button type="button" className="rules-flip" aria-label={t('resolve.rules.prev')} title={t('resolve.rules.prev')} disabled={pages.index === 0} onClick={() => { soundEngine.playSfx('book-flip'); pages.flip(-1); }}>
+              ‹
+            </button>
+            <span aria-live="polite">{t('resolve.rules.pageOf', { n: pages.index + 1, total: pages.count })}</span>
+            <button type="button" className="rules-flip" aria-label={t('resolve.rules.next')} title={t('resolve.rules.next')} disabled={pages.index === pages.count - 1} onClick={() => { soundEngine.playSfx('book-flip'); pages.flip(1); }}>
+              ›
+            </button>
+          </>
+        )}
+      </footer>
     </>
   );
   return (
@@ -298,9 +329,9 @@ export function RulesPanel({ onClose: close, where = 'table' }: RulesPanelProps)
         </nav>
         <div className="rules-cover">
           <div ref={spread} className="rules-spread" role="tabpanel" aria-label={label}>
-            {page(tab)}
+            {page({ tab, page: pages.index }, true)}
           </div>
-          {turn && <RulesPageTurn key={turn.key} turn={turn} page={page} onDone={() => setTurn(null)} />}
+          {turn && <RulesPageTurn key={turn.key} turn={turn} page={(view) => page(view)} onDone={() => setTurn(null)} />}
           <button type="button" className="rules-close" aria-label={t('resolve.rules.close')} title={t('resolve.rules.close')} onClick={onClose}>
             <CloseIcon />
           </button>
