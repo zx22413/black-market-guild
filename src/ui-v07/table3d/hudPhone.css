@@ -365,6 +365,23 @@
     z-index: 5;
     width: auto;
   }
+
+  /*
+   * Two columns whatever the names are: each owner takes half the row, and the name tag gives up a little size to fit it.
+   * Left to their content, a long name (English 「Golden Anchor Guild」) widened its column until the grid became one card per row.
+   */
+  :root:root:root .isle-reveal .isle-deal .isle-owner {
+    flex: 0 0 calc(50% - 8px);
+    min-width: 0;
+  }
+  :root:root:root .isle-reveal .isle-owner-tag {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 3px 8px 3px 10px;
+    font-size: 13px;
+    line-height: 1.2;
+    text-align: center;
+  }
 }
 
 /*

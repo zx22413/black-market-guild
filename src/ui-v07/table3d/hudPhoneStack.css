@@ -548,6 +548,18 @@
     padding: 3px 7px 3px 4px;
     font-size: 12px;
   }
+  /* A long English name (「Black Market Rush」) goes on a second line, and is cut there, before it reaches the round label; the chip's tap says the rest. */
+  :root:root:root .hud-events > .event-chip > b {
+    display: -webkit-box;
+    max-width: 56px;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1.05;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
 }
 
 /*
