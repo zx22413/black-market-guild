@@ -2,7 +2,11 @@ import './i18n/boot';
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { installPreloadRecovery } from './preloadRecovery';
 import './v07.css';
+
+// A tab left open across a deploy asks for files that no longer exist: reload once.
+installPreloadRecovery();
 
 // Dev-only: the ship-resolution beat prototypes (src/ui-v07/dev): the card at /v07.html?dev=beat,
 // played on the 3D table at /v07.html?dev=beat3d.
