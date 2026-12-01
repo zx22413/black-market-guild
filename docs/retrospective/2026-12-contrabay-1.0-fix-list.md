@@ -1,6 +1,6 @@
 # 暗潮商戰｜1.0 小修清單（2026-12-01）
 
-**狀態：** 待使用者決定 C 類，A 類確認後動手。本文件不定義 gameplay，規則以 [`game-design.md`](../game-design.md) 為準；1.0 是功能凍結，只修 bug，不改規則。
+**狀態：** A1～A3 已修（2026-12-01，commit `1f4ddb7`、`2a65f26`、`c865d49`），尚未部署；待使用者決定 C 類。本文件不定義 gameplay，規則以 [`game-design.md`](../game-design.md) 為準；1.0 是功能凍結，只修 bug，不改規則。
 
 來源：`/stats` 最近 30 天的錯誤紀錄（2026-12-01 讀取）、[`docs/online/backlog.md`](../online/backlog.md)、程式碼裡的 TODO、上線後的留言與漏斗數據（[大綱](2026-12-contrabay-1.0-outline.md)第 0.1 節）。
 
