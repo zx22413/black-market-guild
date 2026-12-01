@@ -5,6 +5,7 @@
 import { FADE, INTERLUDE, MIX, SFX_GAIN, SFX_GIVE_WAY, SOUND_FILES, musicNow, type AmbienceId, type EventBedId, type MusicId, type SfxId, type Soundscape } from './soundPlan';
 
 type SoundId = keyof typeof SOUND_FILES;
+import { resumeQuietly, suspendQuietly } from './safeAudio';
 import { isMuted, subscribeMuted } from './soundSettings';
 
 type Slot = 'music' | 'ambience';
@@ -73,7 +74,7 @@ class SoundEngine {
       this.unsubscribeMute = subscribeMuted(() => this.applyMute());
       for (const id of this.preloading) void this.sound(id);
     }
-    void this.ctx.resume().then(() => this.apply());
+    void resumeQuietly(this.ctx).then((running) => running && this.apply());
   }
 
   /**
@@ -83,8 +84,8 @@ class SoundEngine {
    */
   setPageVisible(visible: boolean): void {
     if (!this.ctx) return;
-    if (visible) void this.ctx.resume().then(() => this.apply());
-    else void this.ctx.suspend();
+    if (visible) void resumeQuietly(this.ctx).then((running) => running && this.apply());
+    else void suspendQuietly(this.ctx);
   }
 
   /** Silence and release everything (the engine is not used again). */
@@ -92,7 +93,7 @@ class SoundEngine {
     this.clearRest();
     for (const layer of Object.values(this.layers)) layer?.source.stop();
     this.unsubscribeMute?.();
-    void this.ctx?.close();
+    this.ctx?.close().catch(() => undefined);
     this.ctx = null;
     this.master = null;
   }
