@@ -78,6 +78,6 @@ describe('tutorial screens in Chinese', () => {
     for (const word of ['新手教學', '基礎', '成長與暗潮', '開局', '返回', '1 / 2', '基礎：出航、買賣與選船', '未完成']) expect(menu).toContain(word);
     for (const word of ['離開教學', '下一步', '1／3', '教學說明']) expect(screens[0]![1]()).toContain(word);
     const die = screens[1]![1]();
-    for (const word of ['最終值 4 到 6 抵達，1 到 3 沉沒', '起始骰', '沉沒', '抵達']) expect(die).toContain(word);
+    for (const word of ['最終值 4 到 6 抵達（可能掉貨），1 到 3 沉沒', '起始骰', '沉沒', '抵達']) expect(die).toContain(word);
   });
 });
