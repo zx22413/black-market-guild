@@ -139,11 +139,11 @@ export function MaterialPanel({ cards, chosen, onPick, owned, protects, protect,
       </span>
       {/* The card itself goes to the close-up too. */}
       {onLook ? (
-        <button type="button" className={`mat-card own ${looking ? 'sel' : ''}`} aria-label={t('invest.material.closeUp', { name: FACILITY_LABELS[owned] })} onClick={() => onLook(true)}>
+        <button type="button" className={`mat-card own ${looking ? 'sel' : ''}`} title={`${FACILITY_LABELS[owned]}：${facilityText(rules, owned)}`} aria-label={t('invest.material.closeUp', { name: FACILITY_LABELS[owned] })} onClick={() => onLook(true)}>
           {ownBody}
         </button>
       ) : (
-        <div className="mat-card own">{ownBody}</div>
+        <div className="mat-card own" title={`${FACILITY_LABELS[owned]}：${facilityText(rules, owned)}`}>{ownBody}</div>
       )}
     </div>
   );

@@ -100,7 +100,8 @@
     right: 8px;
   }
 }
-@media (max-width: 380px) {
+/* Below this the round label, its pips and the buttons leave no room for the event's name beside its icon. */
+@media (max-width: 340px) {
   :root:root:root .event-chip b {
     display: none;
   }

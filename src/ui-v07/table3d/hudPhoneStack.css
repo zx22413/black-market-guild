@@ -491,9 +491,88 @@
   }
 }
 
-/* The advance cards' pips hang under the round label (advancePips.css): on a phone the market strip starts a little lower to leave them their line. */
+/*
+ * The advance cards' pips on a phone (advancePips.css): they sit beside the round label on its own row, not under it, so
+ * the market strip keeps its place and nothing hangs down over the table. A tap still opens the cards' names below.
+ */
 @media (max-width: 640px) {
-  :root:root:root:root:has(.advance-pips) .inv-market {
-    top: calc(max(8px, env(safe-area-inset-top)) + 58px);
+  :root:root:root .t3-round-wrap {
+    align-items: center;
+    gap: 6px;
+  }
+  :root:root:root .advance-pips {
+    position: relative;
+    top: auto;
+    left: auto;
+    gap: 7px;
+    padding: 0 3px;
+    transform: none;
+  }
+  :root:root:root .advance-pip {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+/*
+ * On the narrowest phones (375 and below) the round, its pips and the five buttons take nearly the whole row, and the
+ * weather chip's name has to fit beside them (an icon alone does not say what the weather is). Everything on the row
+ * gives up a few pixels so a four-character name still fits.
+ */
+@media (max-width: 400px) {
+  :root:root:root .t3-menu {
+    gap: 3px;
+  }
+  :root:root:root .t3-menu .t3-round {
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+  :root:root:root .t3-menu button,
+  :root:root:root .t3-menu .rank-fold {
+    min-width: 29px;
+    padding: 3px 5px;
+  }
+  :root:root:root .t3-round-wrap {
+    gap: 3px;
+  }
+  :root:root:root .advance-pips {
+    gap: 5px;
+    padding: 0 1px;
+  }
+  :root:root:root .advance-pip {
+    width: 9px;
+    height: 9px;
+  }
+  :root:root:root .hud-events > .event-chip {
+    gap: 3px;
+    padding: 3px 7px 3px 4px;
+    font-size: 12px;
+  }
+}
+
+/*
+ * The building that stands, on a phone: its picture alone (the name and what it does are one tap away in its close-up,
+ * and in its title), so it neither fills a row of its own nor lies over the ship. Beside the warehouse it shares the
+ * row; while loading it is a small tile at the right.
+ */
+@media (max-width: 640px) {
+  :root:root:root .mat-panel:has(.mat-own) {
+    width: auto;
+    padding: 4px;
+  }
+  :root:root:root .side-stack > .mat-panel:has(.mat-own) {
+    flex: none;
+  }
+  :root:root:root .mat-own .mat-cap-row,
+  :root:root:root .mat-own .mat-body {
+    display: none;
+  }
+  :root:root:root .mat-card.own {
+    grid-template-columns: 40px;
+    padding: 2px;
+  }
+  :root:root:root .mat-card.own .mat-art {
+    width: 40px;
+    height: 40px;
   }
 }
