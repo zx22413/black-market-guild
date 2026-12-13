@@ -134,15 +134,29 @@ html:not(.camera-flying) :is(.beat3d-labels, .rank-rail, .rank-fold, .dep-dock, 
   animation: arrival-fade 300ms linear var(--bar-delay, 0ms) backwards;
 }
 
+/* Reduced motion: the same beats, as fades only. The title and the hand come up in place (no scaling, sliding or tilting),
+   and the labels, standings and bar keep their fade-in. */
 @media (prefers-reduced-motion: reduce) {
-  .step-arrival {
-    display: none;
+  .step-arrival-title {
+    animation-name: arrival-title-fade;
   }
-  .dep-hand.arriving,
-  .dep-hand.arriving .dep-card,
-  .dep-strip.arriving,
-  .beat-preview:has(.step-arrival) .inv-bar > *,
-  html:not(.camera-flying) :is(.beat3d-labels, .rank-rail, .rank-fold, .dep-dock, .inv-bar) {
-    animation: none;
+  .dep-hand.arriving .dep-card {
+    animation: arrival-fade 300ms linear backwards;
+    animation-delay: var(--deal-delay, 0ms);
+  }
+  .dep-strip.arriving {
+    animation: arrival-fade 300ms linear var(--deal-delay, 0ms) backwards;
+  }
+}
+@keyframes arrival-title-fade {
+  0% {
+    opacity: 0;
+  }
+  18%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }

@@ -16,8 +16,6 @@ export const DEAL_STEP_MS = 70 * SLOWMO;
 /** The cards come in this long after the title (ms). */
 const DEAL_DELAY_MS = 180 * SLOWMO;
 
-const reducedMotion = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /** The CSS variables that time a hand's deal (stepArrival.css `.dep-hand.arriving`), `delay` ms from now. */
 export function dealStyle(delay: number): CSSProperties {
   return { '--deal-delay': `${delay}ms`, '--deal-step': `${DEAL_STEP_MS}ms` } as CSSProperties;
@@ -50,13 +48,13 @@ export function ArrivalTitle({ round, text, delay, dealDelay }: ArrivalTitleProp
 /**
  * A step's arrival for `key` (one per decision, e.g. the request id): `waiting` while the camera still flies (the hand
  * stays hidden, so it never shows before it is dealt), then `playing` the title and the deal; a tap or a key ends it at
- * once. Both off when `key` is null or motion is unwelcome.
+ * once. Both off when `key` is null. Under reduced motion it still plays, as fades only (stepArrival.css).
  */
 export function useStepArrival(key: string | number | null): StepArrival {
   const flying = useSyncExternalStore(subscribeFlight, isFlying, () => false);
   const [startedFor, setStartedFor] = useState<string | number | null>(null);
   const [doneFor, setDoneFor] = useState<string | number | null>(null);
-  const live = key !== null && doneFor !== key && !reducedMotion();
+  const live = key !== null && doneFor !== key;
   const playing = live && startedFor === key;
   // Read the flight itself, not the render's copy, and only two frames on: the camera rigs live in the canvas, whose
   // tree commits after the page's, so the flight that goes with this step may start just after the step does.
